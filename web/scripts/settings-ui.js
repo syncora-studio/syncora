@@ -84,6 +84,7 @@ function syncSettingsModalControls() {
 }
 
 export function openSettingsModal() {
+  if (!$("auth-view")?.classList.contains("hidden")) return;
   syncSettingsModalControls();
   $("settings-modal")?.classList.remove("hidden");
 }
@@ -148,7 +149,6 @@ export function initWebSettings() {
     }
   });
 
-  $("landing-settings-btn")?.addEventListener("click", openSettingsModal);
   $("lobby-settings-btn")?.addEventListener("click", openSettingsModal);
   $("room-settings-btn")?.addEventListener("click", openSettingsModal);
   $("settings-close-btn")?.addEventListener("click", () => $("settings-modal")?.classList.add("hidden"));

@@ -602,21 +602,6 @@ button,
   border-radius: var(--ds-r-pill);
 }
 
-#auth-view #landing-settings-btn {
-  min-height: 34px;
-  padding: 0 12px;
-  background: transparent;
-  border-color: var(--ds-hairline);
-  color: var(--ds-ink-2);
-  font-size: 13px;
-}
-
-#auth-view #landing-settings-btn:hover {
-  color: var(--ds-ink);
-  background: var(--ds-surface-raised);
-  border-color: var(--ds-hairline-strong);
-}
-
 #auth-view #nav-signin-btn {
   min-height: 34px;
   padding: 0 16px;
@@ -768,18 +753,6 @@ html[dir="rtl"] #auth-view .studio-hero-copy h1 {
 
 #auth-view #nav-signin-btn:hover {
   background-color: var(--ds-cta-bg-hover) !important;
-}
-
-#auth-view #landing-settings-btn {
-  background-color: transparent !important;
-  border-color: var(--ds-hairline) !important;
-  color: var(--ds-ink-2) !important;
-}
-
-#auth-view #landing-settings-btn:hover {
-  color: var(--ds-ink) !important;
-  background-color: var(--ds-surface-raised) !important;
-  border-color: var(--ds-hairline-strong) !important;
 }
 
 /* Hero Live Screening Preview — single crisp hardware-like frame */
@@ -1713,15 +1686,6 @@ textarea:focus {
 
   #auth-view .studio-header-actions {
     gap: 6px;
-  }
-
-  #auth-view .settings-btn-label {
-    display: none;
-  }
-
-  #auth-view #landing-settings-btn {
-    width: 36px;
-    padding: 0;
   }
 
   #auth-view #landing-lang-select {

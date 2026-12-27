@@ -897,28 +897,6 @@ select optgroup {
   cursor: pointer;
 }
 
-#landing-settings-btn {
-  width: 40px;
-  height: 40px;
-  min-height: 40px;
-  padding: 0 !important;
-  border-radius: 50%;
-  background: transparent !important;
-  border: 1px solid var(--velvet-border) !important;
-  color: var(--ink-secondary) !important;
-  box-shadow: none !important;
-}
-
-#landing-settings-btn:hover {
-  background: var(--velvet-surface-raised) !important;
-  color: var(--ink-primary) !important;
-  border-color: var(--velvet-border-strong) !important;
-}
-
-#landing-settings-btn .settings-btn-label {
-  display: none !important;
-}
-
 #nav-signin-btn {
   height: 40px;
   min-height: 40px;

@@ -60,10 +60,6 @@
             <option value="fr">Français</option>
             <option value="es">Español</option>
           </select>
-          <button id="landing-settings-btn" class="studio-signin" type="button" title="Settings" aria-label="Settings" data-i18n-title="nav.settings" data-i18n-aria="nav.settings">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.78 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span class="settings-btn-label" data-i18n="nav.settings">Settings</span>
-          </button>
           <button id="nav-signin-btn" class="studio-signin" type="button" data-i18n="nav.signin">Sign in</button>
         </div>
       </div>
@@ -85,11 +81,18 @@
           <button id="google-signin-btn" class="studio-primary" type="button">Get started <span aria-hidden="true">↗</span></button>
           <a class="studio-secondary" href="#download"><span data-i18n="hero.getApp">Get the app</span> <span aria-hidden="true">↓</span></a>
         </div>
+        <div class="cp-hero-apk-row">
+          <a href="https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-debug.apk" class="cp-hero-apk-link" data-apk-download>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+            <span data-i18n="hero.downloadApk">Download Android APK</span>
+            <span class="cp-hero-apk-meta" data-i18n="dl.androidMeta">Android 8.0+ · APK</span>
+          </a>
+        </div>
         <div id="auth-error" class="error-box hidden" role="alert"></div>
       </div>
       <aside class="cp-live-preview" aria-label="Live watch room preview">
         <div class="cp-preview-head">
-          <span class="cp-preview-badge"><span class="cp-preview-dot" aria-hidden="true"></span><span data-i18n="room.status.locked">In sync</span></span>
+          <span class="cp-preview-badge"><span class="cp-preview-dot" aria-hidden="true"></span><span data-i18n="room.status.synced">In sync</span></span>
           <span class="cp-preview-code">SYNC42</span>
         </div>
         <div class="cp-preview-stage">
@@ -267,6 +270,17 @@
             </div>
           </div>
         </div>
+        <div class="cp-phone-apk-bar" id="cp-phone-apk-bar">
+          <div class="cp-phone-apk-copy">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+            <span data-i18n="dl.androidTitle">Syncora for Android</span>
+            <span class="cp-device-badge" data-i18n="dl.androidMeta">Android 8.0+ · APK</span>
+          </div>
+          <a href="https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-debug.apk" class="studio-secondary cp-phone-apk-btn" data-apk-download>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            <span data-i18n="hero.downloadApk">Download Android APK</span>
+          </a>
+        </div>
       </div>
     </section>
     <footer class="studio-footer"><span>Syncora</span><span data-i18n="footer.roomsLine">Watch rooms · Web, TV &amp; Android</span></footer>
@@ -288,8 +302,8 @@
         </nav>
       </div>
       <div class="topbar-right" data-workspace-label="Syncora">
-        <a href="https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-debug.apk" class="btn-ghost hide-xs" data-apk-download>
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        <a href="https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-debug.apk" class="btn-ghost lobby-apk-btn" data-apk-download title="Download Android APK" aria-label="Download Android APK" data-i18n-title="hero.downloadApk" data-i18n-aria="hero.downloadApk">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
           <span data-i18n="nav.apk">APK</span>
         </a>
         <button id="open-add-library-btn" class="btn-ghost hidden" type="button">

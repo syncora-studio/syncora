@@ -56,12 +56,6 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #f1f3f6;
 }
-#landing-settings-btn {
-  padding: 0 14px;
-}
-@media (max-width: 520px) {
-  #landing-settings-btn .settings-btn-label { display: none; }
-}
 .studio-signin, .studio-primary, .studio-secondary {
   min-height: 44px;
   display: inline-flex;
