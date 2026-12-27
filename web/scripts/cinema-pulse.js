@@ -2,7 +2,6 @@
  * GPU-friendly animations:
  *  - One-shot cold-boot logo splash (< 820ms, skippable, sessionStorage-gated, reduced-motion safe)
  *  - Staggered scroll & dynamic room-card entrance observer
- *  - Subtle cursor-tracked coral light sheen on primary CTAs
  *  - Gentle live timecode pulse on the Hero Live Room Preview card
  */
 (function initCinemaPulse() {
@@ -106,26 +105,6 @@
     }
   }
 
-  // 3. Magnetic light sheen cursor tracking on primary Cinema Pulse buttons
-  function setupSheenTracking() {
-    if (prefersReduced || !window.matchMedia("(hover: hover)").matches) return;
-    const selector = ".studio-primary, .nx-btn-primary, #nav-signin-btn, .featured-watch-btn, #open-create-btn";
-    document.addEventListener(
-      "pointermove",
-      (ev) => {
-        const target = ev.target && ev.target.closest ? ev.target.closest(selector) : null;
-        if (!target) return;
-        const rect = target.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
-        const x = ((ev.clientX - rect.left) / rect.width) * 100;
-        const y = ((ev.clientY - rect.top) / rect.height) * 100;
-        target.style.setProperty("--mx", `${x.toFixed(1)}%`);
-        target.style.setProperty("--my", `${y.toFixed(1)}%`);
-      },
-      { passive: true }
-    );
-  }
-
   // 4. Subtle live preview timer inside the Hero Live Room card
   function setupHeroPreviewClock() {
     const timeEl = document.getElementById("cp-preview-time");
@@ -187,7 +166,6 @@
   runSplash();
   const boot = () => {
     setupReveals();
-    setupSheenTracking();
     setupHeroPreviewClock();
     setupDeviceHub();
   };

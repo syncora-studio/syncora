@@ -45,32 +45,47 @@ and room follow the active theme through the tokens above.
   hero player mock and the sync tile. Unsplash (`photo-1595769816263-9b910be24d5f`).
 - `web/assets/cinema-devices.webp|jpg` — dark laptop/device photo for the ecosystem
   section. Unsplash (`photo-1517336714731-489689fd1ca8`).
-- `web/assets/syncora-mark.svg` — signal-red rounded tile, open white sync ring, white
-  play glyph and end dot. Same mark drives favicon, splash, header and lobby brand.
-- Legacy `poster-*.webp|jpg`, `*-new.jpg` remain in git history only; not referenced.
+- `web/assets/syncora-mark.svg` — flat single-colour signal-red glyph: open sync ring,
+  ring end dot and play triangle on transparent. No tile, no gradient, no glow. The
+  same glyph drives favicon, splash, header, lobby brand and the Android
+  `ic_syncora_mark` vector plus `SyncoraAnimatedEmblem`.
+- Legacy `poster-*.webp|jpg`, `*-new.jpg`, `syncora-hero-cinema.jpg`,
+  `syncora-devices-3d.jpg` and `syncora-ribbon.webp` remain in git history only;
+  not referenced.
 
 ## Shape & depth
 
-- Cards and panels: 16–26px radius, 1px hairline border, soft near-black shadow on hover.
-- Buttons, tabs, inputs, chips: full pills (999px); segmented controls on a recessed
-  dark track with the active item in white-on-black (inverted in light theme).
+- Cards and panels: 16–26px radius, 1px hairline border, 6–14px hairline shadows.
+- Action buttons (primary, secondary, ghost, shield, icon-text): one 12px control
+  radius (`--nx-control-r`), no coloured glow or drop shadow. Device tabs are
+  underline tabs in a rule, not pills. True circles stay only for play discs and
+  avatars; segmented tracks keep their inset pills.
 - No hard offset shadows, no paper/print textures, no sprocket decoration. The only
   remaining perforation is a faint hairline in the Android backdrop.
 
 ## Motion
 
-- Hover lift −4px on cards, scale 1.02–1.04 on buttons, 160–240ms `cubic-bezier(.22,1,.36,1)`.
-- Splash: mark scales in, wordmark rises, then the scene fades in.
-- All motion is GPU-only (transform/opacity) and disabled under `prefers-reduced-motion`.
+- One curve (`cubic-bezier(.22,1,.36,1)`): 160ms for colour, border and opacity, 120ms
+  for transform. Every control on landing, lobby, room and modals shares this set.
+- Hover changes colour or surface only; nothing lifts, tilts, scales or zooms.
+  Press dips a control to 0.97. Same behaviour at 320px, tablet and desktop.
+- No looping decoration: no Ken Burns, no pulsing dots or play discs, no floating or
+  cycling bubbles, no equaliser or progress loops, no sheen tracking.
+- Kept motion: one staggered hero entrance, one screen entrance, scroll reveal for
+  tiles/steps/room cards, splash mark pop, and the ticking hero preview clock.
+- GPU-only (transform, opacity, colour) and disabled under `prefers-reduced-motion`.
 
 ## Nocturne v2 — "Projection Room" layout layer (`web/styles/nocturne.css`)
 
 Loaded after `poster.css`; it replaces the landing markup and re-frames lobby/room.
 
 - **Hero**: full-bleed cinema photo, left editorial headline ("Same film. / Same
-  second." with a muted second line), square-cornered CTA buttons (14px radius, not
-  pills), APK row, and a glass player window on the right with live clock, chat
-  bubbles, voice pill and an animated progress bar.
+  second." with a muted second line), 12px-radius CTA buttons (not pills), a quiet
+  start-aligned APK row, and a glass player window on the right with live clock,
+  chat bubbles, voice pill and a ticking progress bar.
+- **Buttons on phones**: hero CTAs stack full width; lobby keeps the "New room"
+  label beside APK/settings/profile/sign-out (40px targets); the room drops the
+  topbar "Load video" while the empty stage already shows its own loader.
 - **Features**: asymmetric bento — one tall "sync" tile with a TV + phone visual
   using real cinema stills, plus two stacked tiles (voice wave + reactions, room
   rows). No icon-left cards; nothing overlaps text.
@@ -81,13 +96,17 @@ Loaded after `poster.css`; it replaces the landing markup and re-frames lobby/ro
 - **Room**: full-height cinema grid — stage fills the left column with the transport
   attached, comms panel fills the right column. No dead space under the controls.
   "+ Save title" and "+ Add link" are dashed glass rows, not full-width pills.
+- **Download hub**: device tabs sit under the heading, left aligned (start in RTL),
+  with an underline for the active tab. The Android tab keeps one APK action: the
+  persistent phone APK bar below it becomes the primary button for that tab.
+  The device photo is grayscale so it stays inside the palette.
 
 ## Motion (web)
 
-- Hero: staggered copy rise, screen scale-in, slow Ken Burns on the photo, pulsing
-  play disc, shimmering live dot, looping chat bubbles, equalizer bars, moving
-  playhead. Bento tiles and step rows reveal on scroll via `cinema-pulse.js`.
-- All motion is transform/opacity only and stops under `prefers-reduced-motion`.
+- Hero: staggered copy rise and screen entrance. Bento tiles and step rows reveal on
+  scroll via `cinema-pulse.js`. The hero preview clock ticks the time and bar.
+- Controls: one shared transition set, colour-only hover, 0.97 press dip, 2px
+  focus-visible ring. See the Motion section above; looping decoration is removed.
 
 ## Glass budget (web)
 
@@ -100,5 +119,9 @@ blur.
 
 - `Color.kt` defines the Nocturne palette (names kept for callers); `Type.kt` holds
   Inter Tight / Inter / IBM Plex Arabic / JetBrains Mono; `Theme.kt` sets radius
-  8/12/16/22/28dp; `ScreenMotion.kt` draws the new dark-tile emblem and backdrop.
+  8/12/16/22/28dp; `ScreenMotion.kt` draws the flat red emblem (same glyph as the
+  web mark) and backdrop.
+- Launcher icon: `ic_launcher_background` is `#0E0E11`; `ic_launcher_foreground`,
+  `mipmap-anydpi/ic_launcher(_round).xml` and the PNG mipmaps (48–192px) all carry
+  the same flat red glyph. No old ribbon icon remains.
 - Auth screen keeps the "no Settings before sign-in" guard and APK focus.

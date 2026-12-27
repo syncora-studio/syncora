@@ -12,6 +12,9 @@
   --nx-pad: clamp(20px, 5vw, 64px);
   --nx-r: 26px;
   --nx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nx-fast: 120ms;
+  --nx-quick: 160ms;
+  --nx-control-r: 12px;
 }
 
 /* ============================================================================
@@ -19,26 +22,41 @@
  * ========================================================================== */
 
 #auth-view .studio-header-inner { max-width: 1360px !important; min-height: 76px !important; }
+/* Flat logo glyph: no tile, no glow, no hover trick */
+#auth-view .studio-brand img,
+#lobby-view .brand-mark,
+.modal-card .brand-mark,
+.nc-splash-mark {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#auth-view .studio-brand:hover img,
+#lobby-view .brand-lockup:hover .brand-mark {
+  transform: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
 #auth-view .studio-brand img {
   width: 34px !important;
   height: 34px !important;
-  border-radius: 10px !important;
-  box-shadow: 0 6px 18px rgba(255, 45, 58, 0.28);
 }
 #auth-view .studio-brand span { letter-spacing: -0.03em !important; }
 
 #nav-signin-btn {
-  border-radius: 12px !important;
+  border-radius: var(--nx-control-r) !important;
   background: var(--rr-ember) !important;
-  color: #ffffff !important;
+  color: var(--rr-ember-ink) !important;
   min-height: 40px !important;
   padding: 0 20px !important;
-  box-shadow: 0 8px 22px rgba(255, 45, 58, 0.3) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
 }
 #nav-signin-btn:hover {
   background: var(--rr-ember-hi) !important;
-  color: #ffffff !important;
-  transform: translateY(-1px) !important;
+  color: var(--rr-ember-ink) !important;
 }
 /* Header sits on the always-dark hero before scroll: keep the language select dark */
 #auth-view .studio-header:not(.rr-scrolled) #landing-lang-select.setting-select {
@@ -67,8 +85,7 @@
   width: 100%; height: 100%;
   object-fit: cover;
   object-position: 64% 42%;
-  transform: scale(1.03);
-  animation: nx-kenburns 18s ease-out both;
+  transform: none;
 }
 .nx-hero-bg::after {
   content: "";
@@ -111,15 +128,13 @@
   font-family: var(--rr-mono);
   font-size: 11.5px;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-transform: none;
 }
 .nx-kicker-dot {
-  width: 7px; height: 7px;
+  width: 6px; height: 6px;
   border-radius: 50%;
   background: var(--rr-ember);
-  box-shadow: 0 0 0 4px rgba(255, 45, 58, 0.18), 0 0 14px rgba(255, 45, 58, 0.85);
-  animation: nx-live-red 2.4s ease-in-out infinite;
 }
 [dir="rtl"] .nx-kicker { letter-spacing: 0; text-transform: none; font-family: var(--rr-ui); font-size: 13px; font-weight: 600; }
 
@@ -166,7 +181,7 @@
   gap: 10px;
   min-height: 54px;
   padding: 0 28px;
-  border-radius: 14px;
+  border-radius: var(--nx-control-r);
   border: 1px solid transparent;
   font-family: var(--rr-ui);
   font-size: 15.5px;
@@ -176,28 +191,23 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: transform 220ms var(--nx-ease), background-color 200ms ease, border-color 200ms ease, box-shadow 260ms ease, color 200ms ease;
+  transition: background-color var(--nx-quick) var(--nx-ease), border-color var(--nx-quick) var(--nx-ease), color var(--nx-quick) var(--nx-ease), opacity var(--nx-quick) var(--nx-ease), transform var(--nx-fast) var(--nx-ease);
 }
 .nx-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
 .nx-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
 .nx-btn-primary {
   background: var(--rr-ember);
   color: #ffffff;
-  box-shadow: 0 16px 38px rgba(255, 45, 58, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
-.nx-btn-primary:hover {
-  background: #ff4250;
-  transform: translateY(-2px);
-  box-shadow: 0 22px 48px rgba(255, 45, 58, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-}
-.nx-btn-primary:active { transform: translateY(0) scale(0.98); }
+.nx-btn-primary:hover { background: #ff4250; }
+.nx-btn-primary:active { transform: scale(0.97); }
 .nx-btn-ghost {
   background: rgba(255, 255, 255, 0.08);
   color: #f5f5f7;
   border-color: rgba(255, 255, 255, 0.22);
 }
-.nx-btn-ghost:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-2px); }
-.nx-btn-ghost:active { transform: translateY(0) scale(0.98); }
+.nx-btn-ghost:hover { background: rgba(255, 255, 255, 0.16); }
+.nx-btn-ghost:active { transform: scale(0.97); }
 
 #auth-view .nx-hero .cp-hero-apk-row {
   margin: 28px 0 0;
@@ -250,7 +260,6 @@
 .nx-screen-live i {
   width: 7px; height: 7px; border-radius: 50%;
   background: #34d399;
-  animation: nx-live 2s ease-in-out infinite;
 }
 .nx-screen-name {
   flex: 1;
@@ -292,7 +301,6 @@
   background: rgba(255, 255, 255, 0.94);
   color: #0b0b0e;
   z-index: 2;
-  animation: nx-play-pulse 3.2s ease-out infinite;
 }
 .nx-screen-play svg { margin-inline-start: 3px; }
 .nx-bubbles {
@@ -317,9 +325,8 @@
   font-size: 12px;
   color: rgba(245, 245, 247, 0.82);
   white-space: nowrap;
-  animation: nx-bubble 7s ease-in-out infinite;
 }
-.nx-bubble-alt { animation-delay: 1.6s; }
+.nx-bubble-alt { opacity: 0.86; }
 .nx-bubble strong { color: #ffffff; font-weight: 600; margin-inline-end: 4px; }
 .nx-avatar {
   width: 22px; height: 22px;
@@ -327,12 +334,12 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(135deg, #ff5b64, #c40812);
+  background: var(--rr-ember);
   color: #ffffff;
   font-size: 10px;
   font-weight: 700;
 }
-.nx-avatar-2 { background: linear-gradient(135deg, #38bdf8, #2563eb); }
+.nx-avatar-2 { background: #4b4b55; }
 .nx-voice {
   position: absolute;
   inset-inline-end: 14px;
@@ -351,15 +358,13 @@
 }
 .nx-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
 .nx-eq i {
-  width: 2.5px; height: 100%;
+  width: 2.5px; height: 40%;
   border-radius: 2px;
   background: #34d399;
-  transform-origin: bottom;
-  animation: nx-bar 900ms ease-in-out infinite;
 }
-.nx-eq i:nth-child(2) { animation-delay: 140ms; }
-.nx-eq i:nth-child(3) { animation-delay: 280ms; }
-.nx-eq i:nth-child(4) { animation-delay: 70ms; }
+.nx-eq i:nth-child(2) { height: 80%; }
+.nx-eq i:nth-child(3) { height: 55%; }
+.nx-eq i:nth-child(4) { height: 100%; }
 .nx-screen-controls {
   display: flex;
   align-items: center;
@@ -390,7 +395,7 @@
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #ff2d3a, #ff6a73);
+  background: var(--rr-ember);
   transform-origin: left center;
   transform: scaleX(0.27);
 }
@@ -468,13 +473,9 @@
   border: 1px solid var(--rr-line);
   background: var(--rr-house);
   overflow: hidden;
-  transition: transform 420ms var(--nx-ease), border-color 300ms ease, box-shadow 360ms ease;
+  transition: border-color var(--nx-quick) var(--nx-ease);
 }
-.nx-tile:hover {
-  transform: translateY(-4px);
-  border-color: var(--rr-line-strong);
-  box-shadow: var(--rr-shadow);
-}
+.nx-tile:hover { border-color: var(--rr-line-strong); }
 .nx-tile-sync {
   grid-row: span 2;
   justify-content: space-between;
@@ -556,7 +557,7 @@
   border-radius: inherit;
   background: var(--rr-ember);
   transform-origin: left center;
-  animation: nx-playhead 5.5s ease-in-out infinite;
+  transform: scaleX(0.62);
 }
 [dir="rtl"] .nx-sync-progress i { transform-origin: right center; }
 .nx-sync-phone {
@@ -570,22 +571,11 @@
   background: #0a0a0d;
   box-shadow: 0 24px 46px rgba(0, 0, 0, 0.55);
   overflow: hidden;
-  animation: nx-float 6s ease-in-out infinite;
 }
 .nx-sync-phone .nx-sync-scene { background-image: url("../assets/cinema-hero.webp"); filter: brightness(0.86); }
 .nx-sync-phone .nx-sync-progress { inset-inline: 7px; bottom: 7px; height: 3px; }
 .nx-sync-phone .nx-sync-progress i { animation-delay: 0s; }
-.nx-sync-ring {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 45, 58, 0.4);
-  pointer-events: none;
-  animation: nx-ring 4.5s ease-out infinite;
-}
-.nx-sync-ring-a { width: 44px; height: 44px; top: 8%; left: 6%; }
-.nx-sync-ring-b { width: 26px; height: 26px; top: 16%; left: 12%; animation-delay: 1.4s; }
-[dir="rtl"] .nx-sync-ring-a { left: auto; right: 6%; }
-[dir="rtl"] .nx-sync-ring-b { left: auto; right: 12%; }
+.nx-sync-ring { display: none; }
 
 /* Voice + reaction visual */
 .nx-visual-talk {
@@ -600,25 +590,15 @@
   background: var(--rr-lamp);
   min-height: 84px;
 }
-.nx-wave { display: inline-flex; align-items: center; gap: 3px; height: 34px; }
+.nx-wave { display: inline-flex; align-items: flex-end; gap: 3px; height: 34px; }
 .nx-wave i {
-  width: 3.5px; height: 100%;
+  width: 3.5px; height: 42%;
   border-radius: 4px;
-  background: linear-gradient(180deg, #ff4a56, #ff2d3a);
-  transform-origin: center;
-  animation: nx-bar 1100ms ease-in-out infinite;
+  background: var(--rr-ember);
 }
-.nx-wave i:nth-child(1) { animation-delay: 0ms; }
-.nx-wave i:nth-child(2) { animation-delay: 140ms; }
-.nx-wave i:nth-child(3) { animation-delay: 260ms; }
-.nx-wave i:nth-child(4) { animation-delay: 80ms; }
-.nx-wave i:nth-child(5) { animation-delay: 340ms; }
-.nx-wave i:nth-child(6) { animation-delay: 200ms; }
-.nx-wave i:nth-child(7) { animation-delay: 40ms; }
-.nx-wave i:nth-child(8) { animation-delay: 300ms; }
-.nx-wave i:nth-child(9) { animation-delay: 160ms; }
-.nx-wave i:nth-child(10) { animation-delay: 240ms; }
-.nx-wave i:nth-child(11) { animation-delay: 100ms; }
+.nx-wave i:nth-child(3n) { height: 92%; }
+.nx-wave i:nth-child(3n + 1) { height: 64%; }
+.nx-wave i:nth-child(4n) { height: 100%; }
 .nx-reactions { display: inline-flex; gap: 6px; }
 .nx-reactions b {
   width: 32px; height: 32px;
@@ -629,12 +609,7 @@
   border: 1px solid var(--rr-line);
   font-size: 15px;
   font-weight: 400;
-  animation: nx-float 3.6s ease-in-out infinite;
 }
-.nx-reactions b:nth-child(2) { animation-delay: 300ms; }
-.nx-reactions b:nth-child(3) { animation-delay: 600ms; }
-.nx-reactions b:nth-child(4) { animation-delay: 900ms; }
-.nx-reactions b:nth-child(5) { animation-delay: 1200ms; }
 
 /* Rooms visual */
 .nx-visual-rooms { display: flex; flex-direction: column; gap: 8px; }
@@ -654,9 +629,9 @@
   width: 44px; height: 30px;
   flex: 0 0 44px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #ff5b64 0%, #3b1f2a 55%, #18181c 100%);
+  background: var(--rr-seat-hi);
 }
-.nx-room-row-alt .nx-room-thumb { background: linear-gradient(135deg, #38bdf8, #1e293b 70%); }
+.nx-room-row-alt .nx-room-thumb { background: var(--rr-seat); }
 .nx-room-lines { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .nx-room-lines i { display: block; height: 7px; border-radius: 4px; background: var(--rr-seat-hi); }
 .nx-room-lines i:last-child { width: 46%; opacity: 0.7; }
@@ -752,49 +727,6 @@
   from { opacity: 0; transform: translateY(36px) scale(0.97); }
   to { opacity: 1; transform: none; }
 }
-@keyframes nx-kenburns {
-  from { transform: scale(1.08); }
-  to { transform: scale(1.03); }
-}
-@keyframes nx-live {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5); }
-  50% { opacity: 0.55; box-shadow: 0 0 0 5px rgba(52, 211, 153, 0); }
-}
-@keyframes nx-live-red {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-@keyframes nx-play-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55); }
-  70% { box-shadow: 0 0 0 24px rgba(255, 255, 255, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
-}
-@keyframes nx-bar {
-  0%, 100% { transform: scaleY(0.32); }
-  50% { transform: scaleY(1); }
-}
-@keyframes nx-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-@keyframes nx-bubble {
-  0% { opacity: 0; transform: translateY(10px) scale(0.96); }
-  9%, 86% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-4px); }
-}
-@keyframes nx-playhead {
-  0% { transform: scaleX(0.16); }
-  55% { transform: scaleX(0.76); }
-  100% { transform: scaleX(0.16); }
-}
-@keyframes nx-ring {
-  0% { opacity: 0.7; transform: scale(0.6); }
-  100% { opacity: 0; transform: scale(1.8); }
-}
-@keyframes nx-scene {
-  from { filter: hue-rotate(0deg) saturate(1); }
-  to { filter: hue-rotate(-14deg) saturate(1.15); }
-}
 
 /* ============================================================================
  * 2. LOBBY
@@ -871,9 +803,7 @@
   width: 100%; height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 600ms var(--nx-ease);
 }
-#lobby-view .room-card:hover .stream-card-media img { transform: scale(1.05); }
 #lobby-view .room-card-body {
   display: flex;
   flex-direction: column;
@@ -1194,8 +1124,8 @@
   font-family: var(--rr-mono) !important;
   font-size: 11.5px !important;
   font-weight: 500 !important;
-  letter-spacing: 0.16em !important;
-  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  text-transform: none !important;
 }
 #auth-view .studio-section-heading .studio-kicker::before { display: none !important; content: none !important; }
 [dir="rtl"] #download .studio-section-heading .studio-kicker {
@@ -1207,7 +1137,82 @@
 }
 #auth-view #download .rr-device-art {
   width: min(1040px, 100%) !important;
-  filter: saturate(0.92) contrast(1.04) brightness(0.94);
+  filter: grayscale(1) contrast(1.06) brightness(0.9);
+}
+
+/* Device tabs: left-aligned underline tabs that match the section heading */
+#auth-view #download .cp-device-tabs {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-start !important;
+  gap: 0 4px !important;
+  margin: 0 0 24px !important;
+  padding: 0 !important;
+  max-width: 100%;
+  overflow-x: auto;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--rr-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#auth-view #download .cp-device-tab {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--rr-ink-2) !important;
+  font-family: var(--rr-ui);
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  white-space: nowrap;
+}
+#auth-view #download .cp-device-tab::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset-inline: 14px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--rr-ember);
+  transform: scaleX(0);
+  transition: transform var(--nx-quick) var(--nx-ease);
+}
+#auth-view #download .cp-device-tab:hover {
+  background: transparent !important;
+  color: var(--rr-ink) !important;
+}
+#auth-view #download .cp-device-tab.active {
+  background: transparent !important;
+  color: var(--rr-ink) !important;
+}
+#auth-view #download .cp-device-tab.active::after { transform: scaleX(1); }
+#auth-view #download .cp-device-tab svg { color: var(--rr-ink-3); }
+#auth-view #download .cp-device-tab.active svg { color: var(--rr-ember); }
+
+/* One loader on an empty stage: the topbar button waits until a video is loaded */
+#room-view:has(#empty-stage:not(.hidden)) .topbar-right #open-load-btn { display: none !important; }
+
+/* Android tab: the persistent APK bar already carries the download, so the panel
+   keeps its copy only and the bar button becomes the primary action for that tab */
+#auth-view .cp-device-panel[data-device-panel="android"] .cp-device-actions { display: none !important; }
+#auth-view #cp-device-hub:has([data-device-panel="android"].active) .cp-phone-apk-btn {
+  background: var(--rr-ember) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+#auth-view #cp-device-hub:has([data-device-panel="android"].active) .cp-phone-apk-btn:hover {
+  background: var(--rr-ember-hi) !important;
+}
+@media (max-width: 700px) {
+  #auth-view #download .cp-desktop-tab { display: none !important; }
 }
 
 /* ============================================================================
@@ -1247,7 +1252,19 @@
   .nx-lede { font-size: 15.5px; margin-bottom: 26px; }
   .nx-cta-row { flex-direction: column; align-items: stretch; }
   .nx-cta-row .nx-btn { width: 100%; min-height: 52px; }
-  .nx-hero .cp-hero-apk-row { margin-top: 22px; }
+  .nx-hero .cp-hero-apk-row { margin-top: 22px; max-width: none; }
+  #auth-view .nx-hero .cp-hero-apk-link {
+    width: auto !important;
+    justify-content: flex-start !important;
+    text-align: start;
+    min-height: 44px;
+  }
+  /* Lobby: keep the primary label on phones, icons stay 40px touch targets */
+  #lobby-view .topbar-right > * { min-height: 40px !important; }
+  #lobby-view #open-create-btn { min-width: 0 !important; padding: 0 12px !important; }
+  #lobby-view #open-create-btn span { display: inline !important; }
+  /* Room: touch targets in the topbar */
+  #room-view .room-topbar .topbar-right > * { min-height: 40px !important; }
   .nx-screen-bar { padding: 10px 12px; font-size: 11.5px; }
   .nx-screen-play { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
   .nx-screen-controls { padding: 11px 12px 12px; gap: 10px; }
@@ -1266,25 +1283,97 @@
   #room-view .stage-pane, #room-view .comms-pane, #room-view .stage-controls-wrap { border-radius: 14px !important; }
 }
 
+/* ============================================================================
+ * 5. UNSLOP CONTROL MOTION — one curve, quiet hover, tactile press.
+ *    Same feedback at every viewport. Hover never moves a control; press dips 3%.
+ * ========================================================================== */
+#auth-view .studio-primary,
+#auth-view .studio-secondary,
+#auth-view .btn-solid,
+#auth-view .btn-outline,
+#auth-view .btn-ghost,
+#auth-view #nav-signin-btn,
+#lobby-view .btn-solid,
+#lobby-view .btn-outline,
+#lobby-view .btn-ghost,
+#room-view .btn-solid,
+#room-view .btn-outline,
+#room-view .btn-ghost,
+#room-view .btn-shield,
+#room-view .voice-quick-btn,
+.modal-backdrop .btn-solid,
+.modal-backdrop .btn-outline,
+.modal-backdrop .btn-ghost {
+  border-radius: var(--nx-control-r) !important;
+  box-shadow: none !important;
+}
+
+/* Sheen layers from older layers are gone */
+#auth-view .studio-primary::before,
+#nav-signin-btn::before,
+.featured-watch-btn::before,
+#open-create-btn::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* Every control on landing, lobby, room and modals shares one transition set */
+#auth-view button, #auth-view a, #auth-view select,
+#lobby-view button, #lobby-view a, #lobby-view select,
+#room-view button, #room-view a, #room-view select,
+.modal-backdrop button, .modal-backdrop a, .modal-backdrop select,
+#network-banner button, #update-banner button {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--nx-quick) var(--nx-ease),
+    border-color var(--nx-quick) var(--nx-ease),
+    color var(--nx-quick) var(--nx-ease),
+    box-shadow var(--nx-quick) var(--nx-ease),
+    opacity var(--nx-quick) var(--nx-ease),
+    transform var(--nx-fast) var(--nx-ease) !important;
+}
+
+/* Visible keyboard focus on every control, in both themes */
+:is(#auth-view, #lobby-view, #room-view, .modal-backdrop, #network-banner, #update-banner)
+  :is(button, a, select, [role="tab"], [tabindex]):focus-visible {
+  outline: 2px solid var(--rr-ink) !important;
+  outline-offset: 3px !important;
+}
+#auth-view .studio-header:not(.rr-scrolled) :is(button, a, select):focus-visible,
+#auth-view .nx-hero :is(button, a):focus-visible {
+  outline-color: #f5f5f7 !important;
+}
+
+/* Hover: colour and surface only. Nothing lifts, tilts or zooms. */
+@media (hover: hover) {
+  :is(#auth-view, #lobby-view, #room-view, .modal-backdrop, #network-banner, #update-banner)
+    :is(button, a):hover,
+  #lobby-view .room-card:hover,
+  #lobby-view .stream-card:hover .stream-card-media > img {
+    transform: none !important;
+  }
+}
+
+/* Press: a 3% dip on every control, at every viewport */
+:is(#auth-view, #lobby-view, #room-view, .modal-backdrop, #network-banner, #update-banner)
+  :is(button:not(.stage-pause-overlay):not(.brand-btn), a.nx-btn, a.btn-solid, a.btn-outline, a.btn-ghost,
+      a.studio-primary, a.studio-secondary, a.lobby-apk-btn, a.cp-phone-apk-btn):active:not(:disabled) {
+  transform: scale(0.97) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .nx-hero-bg img,
   .nx-hero-copy > *,
   .nx-hero-screen,
   .nx-tile.cp-in,
-  .nx-step.cp-in,
-  .nx-screen-live i,
-  .nx-screen-play,
-  .nx-bubble,
-  .nx-eq i,
-  .nx-sync-scene,
-  .nx-sync-progress i,
-  .nx-sync-ring,
-  .nx-sync-phone,
-  .nx-wave i,
-  .nx-reactions b,
-  .nx-kicker-dot {
+  .nx-step.cp-in {
     animation: none !important;
   }
   .nx-screen-fill { transform: scaleX(0.42); }
-  .nx-bubble { opacity: 1; }
+  #auth-view button, #auth-view a, #auth-view select,
+  #lobby-view button, #lobby-view a, #lobby-view select,
+  #room-view button, #room-view a, #room-view select,
+  .modal-backdrop button, .modal-backdrop a, .modal-backdrop select {
+    transition-duration: 0.01ms !important;
+  }
+  #auth-view .cp-device-tab::after { transition: none !important; }
 }

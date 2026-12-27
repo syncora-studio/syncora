@@ -75,8 +75,9 @@ fun Modifier.cinemaPressScale(
 }
 
 /**
- * "Nocturne" Syncora emblem: dark rounded tile, white reel ring,
- * signal-red play triangle and a small red cue dot. One-shot scale-in, no glow.
+ * "Nocturne" Syncora emblem, flat: open signal-red sync ring, ring end dot and
+ * play triangle in one colour on transparent. Same glyph as web `syncora-mark.svg`.
+ * One-shot scale-in, no tile and no glow.
  */
 @Composable
 fun SyncoraAnimatedEmblem(
@@ -87,19 +88,14 @@ fun SyncoraAnimatedEmblem(
 ) {
     val discScale = remember { Animatable(if (animateOnMount) 0.86f else 1f) }
     val alpha = remember { Animatable(if (animateOnMount) 0f else 1f) }
-    val cueAlpha = remember { Animatable(if (animateOnMount) 0f else 1f) }
 
     LaunchedEffect(animateOnMount) {
         if (animateOnMount) {
             discScale.animateTo(1f, tween(durationMillis = 340, easing = FastOutSlowInEasing))
             alpha.animateTo(1f, tween(durationMillis = 220, easing = FastOutSlowInEasing))
-            cueAlpha.animateTo(1f, tween(durationMillis = 180, easing = FastOutSlowInEasing))
         }
     }
 
-    val ink = Color(0xFFF5F5F7)
-    val tile = Color(0xFF18181C)
-    val tileEdge = Color(0x40FFFFFF)
     val red = Color(0xFFFF2D3A)
 
     Canvas(modifier = modifier.size(size)) {
@@ -108,50 +104,37 @@ fun SyncoraAnimatedEmblem(
         val a = alpha.value
         val cx = w * 0.5f
         val cy = h * 0.5f
+        val radius = w * 0.289f
+        val ring = w * 0.094f
 
         scale(scaleX = discScale.value, scaleY = discScale.value, pivot = Offset(cx, cy)) {
-            // Dark rounded tile
-            val corner = w * 0.26f
-            drawRoundRect(
-                color = tile,
-                topLeft = Offset(0f, 0f),
-                size = Size(w, h),
-                cornerRadius = CornerRadius(corner, corner),
+            // Open sync ring: 270 degrees, gap in the top-left quadrant
+            drawArc(
+                color = red,
+                startAngle = -90f,
+                sweepAngle = 270f,
+                useCenter = false,
+                topLeft = Offset(cx - radius, cy - radius),
+                size = Size(radius * 2f, radius * 2f),
+                style = Stroke(width = ring, cap = StrokeCap.Round),
                 alpha = a
             )
-            drawRoundRect(
-                color = tileEdge,
-                topLeft = Offset(w * 0.03f, h * 0.03f),
-                size = Size(w * 0.94f, h * 0.94f),
-                cornerRadius = CornerRadius(corner * 0.9f, corner * 0.9f),
-                style = Stroke(width = w * 0.03f),
-                alpha = a
-            )
-            // White reel ring
+            // Ring end dot at left-center
             drawCircle(
-                color = ink,
-                radius = w * 0.27f,
-                center = Offset(cx, cy),
-                style = Stroke(width = w * 0.085f),
+                color = red,
+                radius = w * 0.072f,
+                center = Offset(cx - radius, cy),
                 alpha = a
             )
-            // Signal-red play triangle
+            // Play triangle
             val tri = Path().apply {
-                moveTo(w * 0.42f, h * 0.34f)
-                lineTo(w * 0.42f, h * 0.66f)
-                lineTo(w * 0.66f, h * 0.50f)
+                moveTo(w * 0.415f, h * 0.351f)
+                lineTo(w * 0.415f, h * 0.649f)
+                lineTo(w * 0.665f, h * 0.50f)
                 close()
             }
             drawPath(tri, color = red, alpha = a)
         }
-
-        // Red cue dot, top-right corner
-        drawCircle(
-            color = red,
-            radius = w * 0.07f,
-            center = Offset(w * 0.80f, h * 0.20f),
-            alpha = cueAlpha.value
-        )
     }
 }
 
