@@ -2,68 +2,74 @@ package com.syncora.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Syncora Unified Design System Palette (DESIGN.md — Apple TV x Linear x Unslop)
-// OLED theater obsidian ladder + warm ivory primary + anamorphic amber-coral accent.
-// High-contrast comfort across Phone, Foldable, Tablet, and Android TV.
-val CarbonVoid = Color(0xFF050608)
-val ObsidianBg = Color(0xFF08090B)           // Unified canvas
-val GraphiteSurface = Color(0xFF101216)      // Level 1 matte card/panel surface
-val SlateSurfaceElevated = Color(0xFF171A20) // Level 2 elevated surface
-val SlateSurfaceHigh = Color(0xFF1F232B)     // Hover/active surface
-val HairlineBorder = Color(0x29F5F2EB)       // 16% quiet strong hairline
-val HairlineBorderSubtle = Color(0x14F5F2EB) // 8% quiet hairline divider
+// Syncora — "Nocturne" palette (cinematic modern identity)
+// Deep black glass, one vivid red signal, crisp neutral type.
+// Shared with web/styles/poster.css (lamp #060607, house #0E0E11, seat #18181C,
+// ink #F5F5F7, signal red #FF2D3A, sync emerald #34D399, amber #FBBF24).
+val CarbonVoid = Color(0xFF050506)
+val ObsidianBg = Color(0xFF060607)           // canvas
+val GraphiteSurface = Color(0xFF0E0E11)      // surface: cards / panels
+val SlateSurfaceElevated = Color(0xFF18181C) // raised: inputs, controls
+val SlateSurfaceHigh = Color(0xFF222228)     // hover / active
+val HairlineBorder = Color(0x2EFFFFFF)       // 18% white hairline
+val HairlineBorderSubtle = Color(0x14FFFFFF) // 8% quiet hairline
 
-// Primary Action — Warm Ivory (dark) / Deep Graphite (light) (>14:1 contrast)
-val PrimaryIvory = Color(0xFFF5F2EB)
-val OnPrimaryIvory = Color(0xFF08090B)
-val PrimaryIvoryContainer = Color(0xFF242830)
+// Primary Action — Signal Red with white text
+val PrimaryIvory = Color(0xFFFF2D3A)
+val OnPrimaryIvory = Color(0xFFFFFFFF)
+val PrimaryIvoryContainer = Color(0xFF3A1014)
 
-// Brand Accent — Anamorphic Amber-Coral (legacy names preserved for callers)
-val OpticalCyan = Color(0xFFE8603C)
-val OpticalCyanDim = Color(0xFFF2724F)
-val OpticalCyanContainer = Color(0xFF2E1A16)
-val OnOpticalCyan = Color(0xFF140906)
+// Brand accent aliases (legacy names kept for callers)
+val OpticalCyan = Color(0xFFFF2D3A)
+val OpticalCyanDim = Color(0xFFFF4A56)
+val OpticalCyanContainer = Color(0xFF3A1014)
+val OnOpticalCyan = Color(0xFFFFFFFF)
+val SyncoraAqua = Color(0xFF34D399)
+val SyncoraLavender = Color(0xFFF5F5F7)
+val SyncoraOrchid = Color(0xFFFBBF24)
 
-// Unified Brand Tokens (kept aliases for existing callers)
-val SyncoraAqua = Color(0xFFE8603C)
-val SyncoraLavender = Color(0xFFF5F2EB)
-val SyncoraOrchid = Color(0xFFE5A43B)
+// Secondary Signal — Emerald (strictly sync / speaking / live)
+val LockEmerald = Color(0xFF34D399)
+val LockEmeraldContainer = Color(0xFF0D3326)
+val OnLockEmerald = Color(0xFF04231A)
 
-// Secondary Signal Mint (strictly synced / speaking / live)
-val LockEmerald = Color(0xFF34C98E)
-val LockEmeraldContainer = Color(0xFF11261E)
-val OnLockEmerald = Color(0xFF081A12)
+// Warning — Amber (drift / adjusting / ducking)
+val DriftAmber = Color(0xFFFBBF24)
+val DriftAmberContainer = Color(0xFF382B0C)
 
-// Warning Warm Amber (drift / adjusting / ducking)
-val DriftAmber = Color(0xFFE5A43B)
-val DriftAmberContainer = Color(0xFF2B2112)
+// Destructive / live record
+val SignalCrimson = Color(0xFFFF453A)
+val SignalCrimsonContainer = Color(0xFF451311)
 
-// Destructive / Live Record Soft Crimson
-val SignalCrimson = Color(0xFFE05252)
-val SignalCrimsonContainer = Color(0xFF2E1717)
+// Neutral inks on black (three roles)
+val InkPrimary = Color(0xFFF5F5F7)
+val InkSecondary = Color(0xFFA1A1A8)
+val InkMuted = Color(0xFF6E6E77)
+val InkDisabled = Color(0xFF4A4A52)
 
-// Warm Ivory Inks (3 roles only)
-val InkPrimary = Color(0xFFF4F2EE)
-val InkSecondary = Color(0xFFB0B3BA)
-val InkMuted = Color(0xFF838893)
-val InkDisabled = Color(0xFF565B66)
-
-// Clean Warm Paper Light Mode
-val LabPaper = Color(0xFFF6F6F4)
+// Light mode (Apple-like neutral: soft grey canvas, white surfaces)
+val LabPaper = Color(0xFFF5F5F7)
 val LabSurface = Color(0xFFFFFFFF)
-val LabSurfaceHigh = Color(0xFFECECE8)
-val LabBorder = Color(0xFFDADAD2)
-val LabCyan = Color(0xFFC84326)
-val LabLink = Color(0xFF16794F)
-val LabInk = Color(0xFF141517)
-val LabInkSecondary = Color(0xFF52565E)
+val LabSurfaceHigh = Color(0xFFEFEFF2)
+val LabBorder = Color(0xFF1D1D1F)
+val LabCyan = Color(0xFFE50914)
+val LabLink = Color(0xFF0E8F5A)
+val LabInk = Color(0xFF1D1D1F)
+val LabInkSecondary = Color(0xFF515154)
 
-// Translucent Glass tokens (reserved strictly for floating chrome & sheets)
-val GlassDarkSurface = Color(0xE0121417)
-val GlassDarkElevated = Color(0xEC181B20)
-val GlassLightSurface = Color(0xEBFFFFFF)
-val GlassLightElevated = Color(0xF2F6F6F4)
-val GlassSpecularTop = Color(0x1FF4F2EE)
-val GlassSpecularBottom = Color(0x08F4F2EE)
-val DiscordGreen = Color(0xFF2EC282)
-val DiscordGreenGlow = Color(0xFF5BD4A0)
+// Floating chrome and sheets
+val GlassDarkSurface = Color(0xF20E0E11)
+val GlassDarkElevated = Color(0xF518181C)
+val GlassLightSurface = Color(0xF7FFFFFF)
+val GlassLightElevated = Color(0xF5F5F5F7)
+val GlassSpecularTop = Color(0x24FFFFFF)
+val GlassSpecularBottom = Color(0x0AFFFFFF)
+val DiscordGreen = Color(0xFF34D399)
+val DiscordGreenGlow = Color(0xFF6EE7B7)
+
+// Legacy poster print constants kept for callers
+val PosterCream = Color(0xFFF5F5F7)
+val PosterNavy = Color(0xFF0E0E11)
+val PosterTomato = Color(0xFFFF2D3A)
+val PosterTeal = Color(0xFF34D399)
+val PosterButter = Color(0xFFFBBF24)

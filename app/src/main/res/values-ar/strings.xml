@@ -92,9 +92,9 @@
     <string name="lobby_tab_rooms">الغرف</string>
     <string name="lobby_tab_library">المكتبة</string>
     <string name="lobby_tab_library_count">المكتبة (%1$d)</string>
-    <string name="lobby_hero_title">ابدأ سهرة جديدة</string>
+    <string name="lobby_hero_title">افتح غرفة عرض</string>
     <string name="lobby_join_title">الانضمام إلى غرفة</string>
-    <string name="lobby_join_subtitle">أدخل رمز الدعوة المكوّن من 6 أحرف</string>
+    <string name="lobby_join_subtitle">اكتب الرمز المكوّن من ستة أحرف من صديق</string>
     <string name="lobby_your_rooms">غرفك</string>
     <string name="lobby_active_count">%1$d نشطة</string>
     <string name="lobby_no_rooms_title">لا توجد غرف بعد</string>
@@ -107,7 +107,7 @@
     <string name="lobby_host">مضيف</string>
     <string name="lobby_guest">ضيف</string>
     <string name="lobby_watch_action">مشاهدة</string>
-    <string name="create_room_title">بدء غرفة مشاهدة</string>
+    <string name="create_room_title">افتح غرفة عرض</string>
     <string name="create_room_name_label">اسم الغرفة</string>
     <string name="create_room_name_hint">مثال: ليلة الأفلام</string>
     <string name="create_room_url_label">رابط الفيديو الأولي (اختياري)</string>
@@ -271,12 +271,12 @@
     <!-- Login Tutorial -->
     <string name="auth_tut_kicker">%1$d / 3</string>
     <string name="auth_tut_skip">تخطي</string>
-    <string name="auth_tut_step1_title">شاهدوا معاً بنفس اللحظة</string>
-    <string name="auth_tut_step1_body">افتح غرفة أو أدخل رمز صديقك وابدأ المشاهدة فوراً.</string>
-    <string name="auth_tut_step2_title">صوت واضح وهادئ</string>
-    <string name="auth_tut_step2_body">ينخفض صوت الفيديو تلقائياً عندما يتحدث أحد.</string>
-    <string name="auth_tut_step3_title">دردشة بسيطة بملء الشاشة</string>
-    <string name="auth_tut_step3_body">المس الشاشة للأزرار ورد دون الخروج من الفيديو.</string>
+    <string name="auth_tut_step1_title">شاشة واحدة والجميع في الغرفة</string>
+    <string name="auth_tut_step1_body">افتح غرفة أو انضم إلى واحدة برمز من ستة أحرف. كل جهاز يهبط على الإطار نفسه.</string>
+    <string name="auth_tut_step2_title">تحدّث فوق الفيلم</string>
+    <string name="auth_tut_step2_body">يخفض الفيلم صوته كلما تحدّث صديق، ثم يعود إلى مستواه.</string>
+    <string name="auth_tut_step3_title">دردشة على الشاشة</string>
+    <string name="auth_tut_step3_body">لمسة واحدة تُظهر الأدوات. رُد أو تفاعل أو أرسل رسالة صوتية دون مغادرة الفيلم.</string>
     <string name="auth_tut_next">التالي</string>
     <string name="auth_tut_prev">السابق</string>
 

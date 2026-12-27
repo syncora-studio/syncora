@@ -123,7 +123,7 @@ internal fun FullscreenTopHudBar(
             StatusPill(
                 label = stringResource(R.string.audio_ducking),
                 color = DriftAmber,
-                containerColor = Color(0xCC18181B),
+                containerColor = Color(0xCC18181C),
                 dotActive = true
             )
         }
@@ -132,14 +132,14 @@ internal fun FullscreenTopHudBar(
             StatusPill(
                 label = stringResource(R.string.audio_on_phone_badge),
                 color = MaterialTheme.colorScheme.primary,
-                containerColor = Color(0xCC18181B),
+                containerColor = Color(0xCC18181C),
                 dotActive = true
             )
         } else if (tvQuietChatActive) {
             StatusPill(
                 label = stringResource(R.string.tv_chat_on_phone),
                 color = MaterialTheme.colorScheme.onBackground,
-                containerColor = Color(0xCC18181B),
+                containerColor = Color(0xCC18181C),
                 dotActive = false
             )
         }
@@ -151,7 +151,7 @@ internal fun FullscreenTopHudBar(
                 SyncLockStatus.DRIFT -> DriftAmber
                 else -> MaterialTheme.colorScheme.onBackground
             },
-            containerColor = Color(0xCC18181B),
+            containerColor = Color(0xCC18181C),
             dotActive = syncStatus != SyncLockStatus.STANDBY
         )
 
@@ -367,7 +367,7 @@ internal fun FullscreenBottomTimelineDock(
                         Icon(
                             imageVector = if (telemetry.playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
                             contentDescription = stringResource(R.string.cd_play_pause),
-                            tint = Color(0xFF09090B)
+                            tint = Color(0xFF0E0E11)
                         )
                     }
                 }
@@ -379,7 +379,7 @@ internal fun FullscreenBottomTimelineDock(
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 Surface(
-                    color = Color(0xB8141418),
+                    color = Color(0xB8060607),
                     shape = CircleShape,
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
                     modifier = Modifier
@@ -412,7 +412,7 @@ internal fun FullscreenBottomTimelineDock(
                 }
 
                 Surface(
-                    color = Color(0xB8141418),
+                    color = Color(0xB8060607),
                     shape = CircleShape,
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
                     modifier = Modifier
@@ -436,7 +436,7 @@ internal fun FullscreenBottomTimelineDock(
                 }
 
                 Surface(
-                    color = Color(0xB8141418),
+                    color = Color(0xB8060607),
                     shape = CircleShape,
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
                     modifier = Modifier
@@ -482,7 +482,7 @@ internal fun LiveBroadcastBubble(
         Text(
             text = msg.text,
             style = MaterialTheme.typography.labelSmall.copy(shadow = textShadow),
-            color = Color(0xFFD4D2CC),
+            color = Color(0xFFF5F5F7),
             modifier = Modifier
                 .background(Color.Black.copy(alpha = 0.36f), RoundedCornerShape(8.dp))
                 .padding(horizontal = 8.dp, vertical = 2.dp)
@@ -490,10 +490,10 @@ internal fun LiveBroadcastBubble(
         return
     }
 
-    val authorColor = if (isSelf) Color(0xFFF2F1ED) else DiscordGreen
+    val authorColor = if (isSelf) Color(0xFFF5F5F7) else DiscordGreen
     Column(
         modifier = Modifier
-            .background(Color(0x70101014), RoundedCornerShape(12.dp))
+            .background(Color(0x7018181C), RoundedCornerShape(12.dp))
             .border(0.75.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(12.dp))
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -520,7 +520,7 @@ internal fun LiveBroadcastBubble(
             else -> Text(
                 text = msg.text,
                 style = MaterialTheme.typography.bodyMedium.copy(shadow = textShadow),
-                color = Color(0xFFF6F5F2),
+                color = Color(0xFFF5F5F7),
                 lineHeight = 18.sp
             )
         }

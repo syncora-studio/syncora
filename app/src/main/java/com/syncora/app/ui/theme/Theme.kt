@@ -7,9 +7,11 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 
+// Nocturne: deep black surfaces, one signal red, emerald sync, amber drift.
 private val CinemaDarkColorScheme = darkColorScheme(
     primary = PrimaryIvory,
     onPrimary = OnPrimaryIvory,
@@ -19,7 +21,7 @@ private val CinemaDarkColorScheme = darkColorScheme(
     onSecondary = OnLockEmerald,
     secondaryContainer = LockEmeraldContainer,
     onSecondaryContainer = LockEmerald,
-    tertiary = OpticalCyan,
+    tertiary = SyncoraOrchid,
     onTertiary = OnOpticalCyan,
     tertiaryContainer = OpticalCyanContainer,
     onTertiaryContainer = InkPrimary,
@@ -37,21 +39,21 @@ private val CinemaDarkColorScheme = darkColorScheme(
     outline = HairlineBorder,
     outlineVariant = HairlineBorderSubtle,
     error = SignalCrimson,
-    onError = InkPrimary,
+    onError = Color(0xFF2B0605),
     errorContainer = SignalCrimsonContainer,
     onErrorContainer = InkPrimary
 )
 
 private val CinemaLightColorScheme = lightColorScheme(
-    primary = LabInk,
-    onPrimary = LabSurface,
+    primary = LabCyan,
+    onPrimary = OnPrimaryIvory,
     primaryContainer = LabSurfaceHigh,
     onPrimaryContainer = LabInk,
     secondary = LabLink,
     onSecondary = LabSurface,
     secondaryContainer = LabSurfaceHigh,
     onSecondaryContainer = LabInk,
-    tertiary = LabCyan,
+    tertiary = Color(0xFFB45309),
     onTertiary = LabSurface,
     tertiaryContainer = LabSurfaceHigh,
     onTertiaryContainer = LabInk,
@@ -65,20 +67,20 @@ private val CinemaLightColorScheme = lightColorScheme(
     surfaceContainerLow = LabSurface,
     surfaceContainer = LabSurfaceHigh,
     surfaceContainerHigh = LabSurfaceHigh,
-    surfaceContainerHighest = LabBorder,
-    outline = LabBorder,
-    outlineVariant = LabBorder,
-    error = SignalCrimson,
+    surfaceContainerHighest = LabSurfaceHigh,
+    outline = Color(0x2E1D1D1F),
+    outlineVariant = Color(0x141D1D1F),
+    error = Color(0xFFD70015),
     onError = LabSurface,
     errorContainer = LabSurfaceHigh,
-    onErrorContainer = SignalCrimson
+    onErrorContainer = Color(0xFFD70015)
 )
 
-// Smooth cinema corners
+// Nocturne corners: soft 40% squircle cards, pill buttons and chips.
 val PhaseSyncShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
+    medium = RoundedCornerShape(16.dp),
     large = RoundedCornerShape(22.dp),
     extraLarge = RoundedCornerShape(28.dp)
 )

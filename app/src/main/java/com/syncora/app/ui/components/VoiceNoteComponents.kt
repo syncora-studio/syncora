@@ -58,7 +58,7 @@ fun VoiceNoteBubble(
     modifier: Modifier = Modifier
 ) {
     val accent = DiscordGreen
-    val bgColor = if (compact) Color(0x9E141418) else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.86f)
+    val bgColor = if (compact) Color(0x9E18181C) else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.86f)
     val borderColor = when {
         isPlaying -> accent.copy(alpha = 0.75f)
         compact -> Color.White.copy(alpha = 0.18f)
@@ -149,7 +149,7 @@ fun VoiceRecordingBar(
     )
 
     Surface(
-        color = Color(0xD92B1214),
+        color = Color(0xD93A1014),
         shape = CircleShape,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.72f)),
         modifier = modifier.fillMaxWidth()

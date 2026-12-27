@@ -46,12 +46,12 @@ data class AvatarPreset(
 )
 
 val AVATAR_PRESETS = listOf(
-    AvatarPreset("preset:silver", "Silver", Color(0xFFCFD6E0), Color(0xFF5D6674)),
-    AvatarPreset("preset:aurora", "Aurora", Color(0xFF67E8F9), Color(0xFF4F46E5)),
-    AvatarPreset("preset:cobalt", "Cobalt", Color(0xFF60A5FA), Color(0xFF1E3A8A)),
-    AvatarPreset("preset:emerald", "Emerald", Color(0xFF6EE7B7), Color(0xFF065F46)),
-    AvatarPreset("preset:amber", "Amber", Color(0xFFFCD34D), Color(0xFFB45309)),
-    AvatarPreset("preset:slate", "Slate", Color(0xFF94A3B8), Color(0xFF1E293B))
+    AvatarPreset("preset:silver", "Silver", Color(0xFFF5F5F7), Color(0xFF0E0E11)),
+    AvatarPreset("preset:aurora", "Aurora", Color(0xFF34D399), Color(0xFF18181C)),
+    AvatarPreset("preset:cobalt", "Cobalt", Color(0xFFFBBF24), Color(0xFF0E0E11)),
+    AvatarPreset("preset:emerald", "Emerald", Color(0xFF34D399), Color(0xFF060607)),
+    AvatarPreset("preset:amber", "Amber", Color(0xFFFF2D3A), Color(0xFF0E0E11)),
+    AvatarPreset("preset:slate", "Slate", Color(0xFFA1A1A8), Color(0xFF0E0E11))
 )
 
 /**

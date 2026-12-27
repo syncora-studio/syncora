@@ -99,7 +99,7 @@ internal fun SplitFullscreenComposerOverlay(
     }
 
     val glassPanelFill = remember {
-        Brush.verticalGradient(listOf(Color(0x9A14141A), Color(0x780A0A0E)))
+        Brush.verticalGradient(listOf(Color(0x9A060607), Color(0x78050506)))
     }
     val glassSpecularBorder = remember {
         Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.08f)))
@@ -176,7 +176,7 @@ internal fun SplitFullscreenComposerOverlay(
                                     Text(
                                         text = phrase,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = Color(0xFFF5F4F0),
+                                        color = Color(0xFFF5F5F7),
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                     )
                                 }
@@ -218,7 +218,7 @@ internal fun SplitFullscreenComposerOverlay(
                     ) {
                         if (showSplitKb) {
                             Surface(
-                                color = Color(0x52060609),
+                                color = Color(0x52050506),
                                 shape = RoundedCornerShape(14.dp),
                                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
                                 modifier = Modifier
@@ -235,7 +235,7 @@ internal fun SplitFullscreenComposerOverlay(
                                     Text(
                                         text = if (draft.isEmpty()) stringResource(R.string.fs_write_placeholder) else "$draft│",
                                         style = MaterialTheme.typography.bodyMedium.copy(
-                                            color = if (draft.isEmpty()) Color.White.copy(alpha = 0.56f) else Color(0xFFF7F6F3),
+                                            color = if (draft.isEmpty()) Color.White.copy(alpha = 0.56f) else Color(0xFFF5F5F7),
                                             fontWeight = FontWeight.Medium
                                         ),
                                         maxLines = 2,
@@ -254,7 +254,7 @@ internal fun SplitFullscreenComposerOverlay(
                                     )
                                 },
                                 textStyle = MaterialTheme.typography.bodyMedium.copy(
-                                    color = Color(0xFFF7F6F3),
+                                    color = Color(0xFFF5F5F7),
                                     fontWeight = FontWeight.Medium
                                 ),
                                 maxLines = 2,
@@ -263,8 +263,8 @@ internal fun SplitFullscreenComposerOverlay(
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = Color.White.copy(alpha = 0.42f),
                                     unfocusedBorderColor = Color.White.copy(alpha = 0.22f),
-                                    focusedContainerColor = Color(0x52060609),
-                                    unfocusedContainerColor = Color(0x52060609)
+                                    focusedContainerColor = Color(0x52050506),
+                                    unfocusedContainerColor = Color(0x52050506)
                                 ),
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier
@@ -345,7 +345,7 @@ private fun SplitLiquidGlassKeyboard(
         }
     }
 
-    val wingFill = remember { Brush.verticalGradient(listOf(Color(0x6E121218), Color(0x4E0A0A0E))) }
+    val wingFill = remember { Brush.verticalGradient(listOf(Color(0x6E060607), Color(0x4E050506))) }
     val wingBorder = remember { Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.08f))) }
 
     val renderKey: @Composable (String, Modifier) -> Unit = { token, mod ->
@@ -451,15 +451,15 @@ private fun SplitKbKey(
 ) {
     val bg = when {
         isPrimary -> MaterialTheme.colorScheme.primary.copy(alpha = 0.94f)
-        active -> Color(0xDDF4F3EF)
+        active -> Color(0xDDF5F5F7)
         isFunction -> Color.White.copy(alpha = 0.08f)
         else -> Color.White.copy(alpha = 0.16f)
     }
     val fg = when {
-        active -> Color(0xFF101014)
+        active -> Color(0xFF0E0E11)
         isPrimary -> MaterialTheme.colorScheme.onPrimary
-        isFunction -> Color(0xFFE0DFDA)
-        else -> Color(0xFFFAF9F6)
+        isFunction -> Color(0xFF3A3A42)
+        else -> Color(0xFFF5F5F7)
     }
     val shadow = remember {
         Shadow(color = Color.Black.copy(alpha = 0.7f), offset = Offset(0f, 1f), blurRadius = 3f)

@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0E0F13" />
+  <meta name="theme-color" content="#15110C" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Syncora — Watch Together</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="./styles/base.css" />
   <link rel="stylesheet" href="./styles/mobile.css" />
   <link rel="stylesheet" href="./styles/cinema.css" />
@@ -18,28 +18,18 @@
   <link rel="stylesheet" href="./styles/studio.css" />
   <link rel="stylesheet" href="./styles/video-explorer.css" />
   <link rel="stylesheet" href="./styles/cinema-pulse.css" />
+  <link rel="stylesheet" href="./styles/reelroom.css" />
+  <link rel="stylesheet" href="./styles/poster.css" />
   <link rel="icon" type="image/svg+xml" href="./assets/syncora-mark.svg" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
   <script src="https://www.youtube.com/iframe_api" defer></script>
 </head>
 <body>
-  <div id="cp-splash" class="cp-splash" aria-hidden="true">
+  <div id="cp-splash" class="cp-splash" role="status" aria-label="Syncora">
     <div class="cp-splash-mark-wrap">
-      <span class="cp-splash-ring"></span>
-      <svg class="cp-splash-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="cp-splash-grad" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#FF5C3D"/>
-            <stop offset="0.52" stop-color="#FF934F"/>
-            <stop offset="1" stop-color="#FFD166"/>
-          </linearGradient>
-        </defs>
-        <path class="cp-splash-fill" fill="url(#cp-splash-grad)" d="M49 11H28C16.5 11 9.5 17.5 9.5 26.8c0 8.5 6.8 13 18.2 13h8.1c3.8 0 5.7 1.3 5.7 3.8 0 2.7-2.8 4.4-8.3 4.4H13.5l5.4 6.5h15.2C46.5 54.5 54.5 48.2 54.5 39c0-8.6-6.8-13.2-19-13.2h-7c-3.8 0-5.8-1.5-5.8-4.2 0-2.6 2.7-4.4 7.8-4.4H44L49 11Z"/>
-        <path class="cp-splash-stroke" stroke="url(#cp-splash-grad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M49 11H28C16.5 11 9.5 17.5 9.5 26.8c0 8.5 6.8 13 18.2 13h8.1c3.8 0 5.7 1.3 5.7 3.8 0 2.7-2.8 4.4-8.3 4.4H13.5l5.4 6.5h15.2C46.5 54.5 54.5 48.2 54.5 39c0-8.6-6.8-13.2-19-13.2h-7c-3.8 0-5.8-1.5-5.8-4.2 0-2.6 2.7-4.4 7.8-4.4H44L49 11Z"/>
-        <path class="cp-splash-fill" d="M29.2 28.4L36.2 32.5L29.2 36.6Z" fill="#0E0F13" fill-opacity="0.5"/>
-      </svg>
+      <img class="nc-splash-mark" src="./assets/syncora-mark.svg" alt="" width="76" height="76" />
+      <span class="cp-splash-word">Syncora</span>
     </div>
-    <span class="cp-splash-word">Syncora</span>
   </div>
   <main id="auth-view" class="studio-landing">
     <header class="studio-header">
@@ -68,15 +58,15 @@
     <section id="top" class="studio-hero">
       <div class="studio-hero-art" aria-hidden="true">
         <picture>
-          <source media="(max-width: 700px)" srcset="./assets/friends-movie-night-760.webp" />
-          <img src="./assets/friends-movie-night-1400.webp" alt="" width="1400" height="933" fetchpriority="high" />
+          <source type="image/webp" srcset="./assets/cinema-hero.webp" />
+          <img src="./assets/cinema-hero.jpg" alt="" width="1392" height="752" fetchpriority="high" />
         </picture>
         <span class="studio-photo-caption" data-i18n="hero.photoCaption">Syncora · Watch together</span>
       </div>
       <div class="studio-hero-copy">
-        <p class="studio-kicker"><span class="kicker-dot" aria-hidden="true"></span><span class="kicker-text" data-i18n="hero.kicker">SYNCORA WATCH ROOMS</span></p>
-        <h1 data-i18n-html="hero.headline">Watch together.<br /><em>Stay in sync.</em></h1>
-        <p class="studio-lede" data-i18n="hero.lede">A private space for movies and live chat with your friends.</p>
+        <p class="studio-kicker"><span class="kicker-dot" aria-hidden="true"></span><span class="kicker-text" data-i18n="hero.kicker">Showtime, wherever you are</span></p>
+        <h1 data-i18n-html="hero.headline">One screen.<br /><span class="rr-accent">Everyone in the room.</span></h1>
+        <p class="studio-lede" data-i18n="hero.lede">A private screening room for your friends. The film stays in frame, the chat stays alive, and every phone, TV and laptop runs on the same clock.</p>
         <div class="studio-actions">
           <button id="google-signin-btn" class="studio-primary" type="button">Get started <span aria-hidden="true">↗</span></button>
           <a class="studio-secondary" href="#download"><span data-i18n="hero.getApp">Get the app</span> <span aria-hidden="true">↓</span></a>
@@ -96,7 +86,7 @@
           <span class="cp-preview-code">SYNC42</span>
         </div>
         <div class="cp-preview-stage">
-          <img src="./assets/family-movie-night-900.webp" alt="" width="900" height="600" loading="eager" decoding="async" />
+          <picture><source type="image/webp" srcset="./assets/cinema-hero.webp" /><img src="./assets/cinema-hero.jpg" alt="" width="1392" height="752" loading="lazy" decoding="async" /></picture>
           <span class="cp-preview-play" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg>
           </span>
@@ -114,6 +104,17 @@
         </div>
       </aside>
     </section>
+
+    <div class="rr-marquee" aria-hidden="true">
+      <div class="rr-marquee-track" id="rr-marquee-track">
+        <span class="rr-marquee-item" data-i18n="lobby.rooms">Rooms</span>
+        <span class="rr-marquee-item" data-i18n="room.sync">In sync</span>
+        <span class="rr-marquee-item" data-i18n="room.tab.voice">Voice</span>
+        <span class="rr-marquee-item" data-i18n="room.tab.chat">Chat</span>
+        <span class="rr-marquee-item" data-i18n="dl.tab.tv">Smart TV</span>
+        <span class="rr-marquee-item" data-i18n="dl.tab.android">Android Phone</span>
+      </div>
+    </div>
 
     <section id="features" class="studio-section">
       <div class="studio-section-heading">
@@ -282,6 +283,7 @@
           </a>
         </div>
       </div>
+      <picture><source type="image/webp" srcset="./assets/cinema-devices.webp" /><img class="rr-device-art" src="./assets/cinema-devices.jpg" alt="" width="1392" height="752" loading="lazy" decoding="async" /></picture>
     </section>
     <footer class="studio-footer"><span>Syncora</span><span data-i18n="footer.roomsLine">Watch rooms · Web, TV &amp; Android</span></footer>
   </main>
@@ -1012,6 +1014,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+  <script src="./scripts/reelroom.js" defer></script>
   <script src="./scripts/cinema-pulse.js" defer></script>
   <script src="./scripts/cinema.js" defer></script>
   <script src="./scripts/mobile.js" defer></script>

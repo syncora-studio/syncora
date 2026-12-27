@@ -335,7 +335,7 @@ fun FullscreenStageWithLiveChat(
                 verticalArrangement = Arrangement.spacedBy(5.dp),
                 modifier = if (showFullHistory) {
                     Modifier
-                        .background(Color(0xCC101014), RoundedCornerShape(14.dp))
+                        .background(Color(0xCC18181C), RoundedCornerShape(14.dp))
                         .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
                         .padding(horizontal = 10.dp, vertical = 8.dp)
                 } else {
@@ -364,7 +364,7 @@ fun FullscreenStageWithLiveChat(
                 .widthIn(max = 320.dp)
         ) {
             Surface(
-                color = Color(0xDC141418),
+                color = Color(0xDC18181C),
                 shape = RoundedCornerShape(16.dp),
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f))
             ) {

@@ -1,82 +1,72 @@
-# Syncora Design System
+# Syncora — Design System: "Nocturne"
 
-Direction synthesized from **VoltAgent/awesome-design-md** (**Linear** software precision × **Runway** cinema-first darkness × **Apple** gallery clarity & light mode × **Spotify** tactile media transport ergonomics) and disciplined by **heydamir/unslop** craft rules.
+Cinematic modern identity, in the spirit of the best streaming and premium hardware apps:
+deep black glass, one vivid red signal, crisp neutral typography and full-bleed
+cinematic photography. Implemented on the web by `web/styles/poster.css`
+(loaded last, after `reelroom.css`) and on Android by `ui/theme/*`,
+`ui/motion/ScreenMotion.kt` and the hardcoded-hex remap across screens.
 
-## Visual Character
+## Palette
 
-Syncora is a private screening room shared across phones, foldables, tablets, desktops, and Android TV. The chrome stays quiet and nearly invisible so the video frame, room thumbnails, and people's voices carry the color and warmth.
+| Role | Dark | Light |
+| --- | --- | --- |
+| Canvas (`--rr-lamp`) | `#060607` | `#F5F5F7` |
+| Surface (`--rr-house`) | `#0E0E11` | `#FFFFFF` |
+| Raised (`--rr-seat`) | `#18181C` | `#EFEFF2` |
+| Raised high (`--rr-seat-hi`) | `#222228` | `#E3E3E8` |
+| Primary ink (`--rr-ink`) | `#F5F5F7` | `#1D1D1F` |
+| Secondary ink (`--rr-ink-2`) | `#A1A1A8` | `#515154` |
+| Muted ink (`--rr-ink-3`) | `#6E6E77` | `#86868B` |
+| Hairline (`--rr-line`) | `rgba(255,255,255,.08)` | `rgba(0,0,0,.08)` |
+| Strong hairline | `rgba(255,255,255,.18)` | `rgba(0,0,0,.18)` |
+| Signal red (`--rr-ember`) | `#FF2D3A` | `#E50914` |
+| Red hover (`--rr-ember-hi`) | `#FF4A56` | `#C40812` |
+| Sync emerald (`--rr-sync`) | `#34D399` | `#0E8F5A` |
+| Warning amber (`--rr-warn`) | `#FBBF24` | `#B45309` |
+| Danger (`--rr-danger`) | `#FF453A` | `#D70015` |
 
-- **Surfaces**: Tinted neutral obsidian-graphite ladder — zero purple casts, zero neon glows, zero hue gradients on UI surfaces.
-- **Depth**: Achieved through surface steps and `1px` quiet hairlines (`rgba(244, 242, 238, 0.08)` dark / `rgba(20, 21, 23, 0.09)` light). Soft neutral elevation is reserved strictly for floating overlays (modals, dropdowns, floating fullscreen HUD).
-- **Primary Action**: Crisp warm ivory pill (`#F4F2EE`) with deep obsidian ink (`#0B0C0E`) in dark mode, and deep graphite (`#141517`) with pure white ink (`#FFFFFF`) in light mode (>14:1 contrast).
-- **Brand Accent**: Restrained cinema vermilion (`#E85D3F` dark / `#C84326` light), used sparingly for the brand mark, active playback scrubber fill, selected indicator bars, and active tab underlines.
-- **Semantic Colors**:
-  - Live / In sync: `#2EC282` (dark) / `#16794F` (light)
-  - Warning / Drift / Ducking: `#E5A43B` (dark) / `#9A630A` (light)
-  - Error / Destructive / Recording: `#E05252` (dark) / `#B83232` (light)
-
-## Color Tokens
-
-| Role | Dark | Light | Usage |
-| --- | --- | --- | --- |
-| `canvas` | `#0B0C0E` | `#F6F6F4` | App background, TV overscan safe canvas |
-| `surface` | `#121417` | `#FFFFFF` | Cards, panels, sidebar, header |
-| `surface-raised` | `#181B20` | `#ECECE8` | Inputs, secondary buttons, controls |
-| `surface-hover` | `#21252C` | `#E2E2DC` | Hover / active states |
-| `hairline` | `rgba(244,242,238,0.08)` | `rgba(20,21,23,0.09)` | Card borders, dividers |
-| `hairline-strong` | `rgba(244,242,238,0.16)` | `rgba(20,21,23,0.18)` | Focused/active borders, inputs |
-| `ink` | `#F4F2EE` | `#141517` | Primary headlines, labels, body |
-| `ink-2` | `#B0B3BA` | `#52565E` | Secondary copy, inactive nav |
-| `ink-3` | `#7A7F8A` | `#6E737D` | Metadata, hints, timestamps |
-| `cta-bg` / `cta-ink` | `#F4F2EE` / `#0B0C0E` | `#141517` / `#FFFFFF` | Primary button |
-| `accent` | `#E85D3F` | `#C84326` | Scrubber fill, active indicator, brand mark |
-| `sync` | `#2EC282` | `#16794F` | Live sync & speaking state only |
-| `amber` | `#E5A43B` | `#9A630A` | Drift & audio ducking state only |
-| `danger` | `#E05252` | `#B83232` | Errors, destructive actions, recording |
+The landing hero is always dark (it sits on the cinematic photo); sections, lobby
+and room follow the active theme through the tokens above.
 
 ## Typography
 
-- **UI Family (Latin / Global)**: `Plus Jakarta Sans`, `system-ui`, `-apple-system`, sans-serif, with multi-script fallbacks (`Noto Sans`, `PingFang SC`, `Hiragino Sans`, `Apple SD Gothic Neo`, `Noto Sans Devanagari`).
-- **UI Family (Arabic / RTL)**: `IBM Plex Sans Arabic`, `Plus Jakarta Sans`, system-ui, sans-serif.
-- **Mono Family**: `JetBrains Mono` strictly for 6-character room codes, friend codes, timecodes (`00:42 / 02:32`), and drift diagnostics (`+12ms`), always with `font-variant-numeric: tabular-nums`.
-- **Weights**: `400` (regular), `500` (medium), `600` (semibold). Avoid heavy `700–900` shouty display weights.
-- **Casing & Tracking**: Sentence case everywhere. Tight tracking (`-0.02em` to `-0.03em`) only on large Latin display headlines (`>= 28px`). Strictly `letter-spacing: 0` on Arabic (`[dir="rtl"]`, `[lang="ar"]`). No italic emphasis.
-- **Spacing Scale**: 4px grid (`4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96`).
+- Display (Latin): **Inter Tight** 700, tight tracking (`-0.03em`).
+- UI (Latin): **Inter** 400/500/600.
+- Arabic display + UI: **IBM Plex Sans Arabic** 400–700, zero tracking.
+- Mono (room codes, timecodes, diagnostics): **JetBrains Mono**.
+- Headlines use tight leading (≈1.0) and balance across lines; body copy is 15–19px
+  with 1.55 line height and secondary ink color.
 
-## Multi-Device & Adaptive Layout
+## Imagery
 
-| Form Factor | Breakpoint / Detection | Layout Behavior |
-| --- | --- | --- |
-| Compact Phone | `<= 480px` (`320px+` safe) | Single-column, `44px` min tap targets, floating bottom-safe controls, zero horizontal overflow |
-| Large Phone / Cover | `481px – 679px` | Compact top bar, stacked hero preview, 1–2 column grids |
-| Foldable Tabletop | `vertical-viewport-segments: 2` / Android `FOLDABLE_TABLETOP` | Video stage locked cleanly in top pane above the hinge; chat/transport docked below |
-| Foldable Book | `horizontal-viewport-segments: 2` / Android `FOLDABLE_BOOK` | Two-pane split respecting the physical hinge gap |
-| Tablet | `680px – 1279px` / Android `TABLET_EXPANDED` | Adaptive 2–3 column grids, side rail on Android, comfortable touch spacing |
-| Desktop | `1280px – 1919px` | Asymmetric split hero (55/45), 1440px max-width shell, keyboard shortcut keycaps |
-| 4K / TV (10-foot) | `>= 1920px` / `data-tv-mode="true"` / `UI_MODE_TYPE_TELEVISION` | Overscan-safe padding, `48–56px` D-pad targets, crisp high-contrast `#F4F2EE` focus ring with subtle `1.02` lift |
+- `web/assets/cinema-hero.webp|jpg` — hero scene (dark home theater, friends, big screen).
+- `web/assets/cinema-devices.webp|jpg` — Apple-style dark device trio for the ecosystem section.
+- `web/assets/syncora-mark.svg` — dark rounded tile, white reel ring, red play triangle.
+- Legacy `poster-*.webp|jpg`, `*-new.jpg` remain in git history only; not referenced.
 
-## Motion Rules (Web GSAP + Android Compose)
+## Shape & depth
 
-- **Single curve**: `power3.out` (`cubic-bezier(0.22, 1, 0.36, 1)`) on Web; `FastOutSlowInEasing` on Android.
-- **No slop motion**: No infinite pulsing splash rings, no glowing blobs, no bouncing springs on buttons, no magnetic cursor sheen gradients.
-- **GPU only**: Animate `transform` and `opacity` only; never animate layout width/height/margin.
-- **Reduced motion**: Immediate bypass when `prefers-reduced-motion: reduce` is active.
-- **Duration discipline**: Micro-interactions `140–180ms`, entrances `260–420ms`, modals `220ms`.
+- Cards and panels: 16–26px radius, 1px hairline border, soft near-black shadow on hover.
+- Buttons, tabs, inputs, chips: full pills (999px); segmented controls on a recessed
+  dark track with the active item in white-on-black (inverted in light theme).
+- No hard offset shadows, no paper/print textures, no sprocket decoration. The only
+  remaining perforation is a faint hairline in the Android backdrop.
 
-## Unslop Copy Guardrails
+## Motion
 
-- Sentence case across all supported languages (`en`, `ar`, `fr`, `es`).
-- No exclamation marks in interface chrome.
-- No trailing periods on headlines, buttons, labels, badges, or single-line captions.
-- No hype words (`effortlessly`, `unreal`, `magic`, `seamless`, `revolutionize`).
-- Zero emoji in UI chrome — use uniform `1.5–1.8px` line icons from one set.
-- Every visible string, placeholder, `title`, and `aria-label` is bound to `i18n.js` (`data-i18n*`).
+- Hover lift −4px on cards, scale 1.02–1.04 on buttons, 160–240ms `cubic-bezier(.22,1,.36,1)`.
+- Splash: mark scales in, wordmark rises, then the scene fades in.
+- All motion is GPU-only (transform/opacity) and disabled under `prefers-reduced-motion`.
 
-## Do's and Don'ts
+## Glass budget (web)
 
-- **Do** keep chrome achromatic so video frames and posters stand out.
-- **Do** use logical CSS properties (`margin-inline`, `padding-inline`, `inset-inline`) for seamless RTL mirroring.
-- **Do** preserve `tabular-nums` for every code, timer, counter, and latency readout.
-- **Don't** add nested `backdrop-filter` blur layers (cap at header, modal scrim, and fullscreen HUD).
-- **Don't** add colored box-shadows, neon borders, or radial color washes behind content.
-- **Don't** hardcode untranslated English strings in HTML or JS templates.
+At most three active `backdrop-filter` layers: scrolled landing header, hero preview
+card, modal backdrop. Lobby topbar, room chrome and fullscreen HUD are opaque or
+translucent without blur.
+
+## Android mapping
+
+- `Color.kt` defines the Nocturne palette (names kept for callers); `Type.kt` holds
+  Inter Tight / Inter / IBM Plex Arabic / JetBrains Mono; `Theme.kt` sets radius
+  8/12/16/22/28dp; `ScreenMotion.kt` draws the new dark-tile emblem and backdrop.
+- Auth screen keeps the "no Settings before sign-in" guard and APK focus.

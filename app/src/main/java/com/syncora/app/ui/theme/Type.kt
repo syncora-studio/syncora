@@ -8,6 +8,30 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.syncora.app.R
 
+// "Nocturne" type: Inter Tight for display, Inter for UI, IBM Plex Sans Arabic
+// for Arabic UI + display, JetBrains Mono for readouts.
+val InterTightFontFamily = FontFamily(
+    Font(R.font.intertight_semibold, FontWeight.SemiBold),
+    Font(R.font.intertight_bold, FontWeight.Bold)
+)
+
+val InterFontFamily = FontFamily(
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.intertight_bold, FontWeight.Bold)
+)
+
+// Legacy family aliases kept so existing callers compile unchanged
+val BricolageFontFamily = InterTightFontFamily
+
+val LalezarFontFamily = FontFamily(
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.Bold)
+)
+
+val SpaceGroteskFontFamily = InterFontFamily
+
+// Legacy families kept so existing callers compile unchanged
 val IbmPlexArabicFontFamily = FontFamily(
     Font(R.font.ibm_plex_sans_arabic, FontWeight.Normal),
     Font(R.font.ibm_plex_sans_arabic, FontWeight.Medium),
@@ -56,7 +80,6 @@ val MonoReadoutSmall = TextStyle(
     fontFeatureSettings = "tnum"
 )
 
-// Raised from 10sp/1.2sp mono to comfortable 12sp tabular for legibility across all scripts
 val MonoMicroLabel = TextStyle(
     fontFamily = JetBrainsMonoFontFamily,
     fontWeight = FontWeight.Medium,
@@ -66,46 +89,53 @@ val MonoMicroLabel = TextStyle(
     fontFeatureSettings = "tnum"
 )
 
+/** Display style: Inter Tight (Latin) or IBM Plex Sans Arabic Bold (Arabic). */
+fun displayFamily(isArabic: Boolean): FontFamily =
+    if (isArabic) IbmPlexArabicFontFamily else InterTightFontFamily
+
+fun displayWeight(isArabic: Boolean): FontWeight = FontWeight.Bold
+
 /**
- * Builds locale-aware Typography pairing IBM Plex Sans Arabic for Arabic UI
- * and Plus Jakarta Sans for Latin UI (English, French, Spanish).
- * Zero letter-spacing on Arabic preserves ligature harmony.
+ * Builds locale-aware Typography: Inter Tight / IBM Plex Arabic display heads,
+ * Inter or IBM Plex Sans Arabic UI text. Zero tracking on Arabic keeps ligatures intact.
  */
 fun buildSyncoraTypography(isArabic: Boolean): Typography {
-    val uiFamily = if (isArabic) IbmPlexArabicFontFamily else PlusJakartaFontFamily
+    val uiFamily = if (isArabic) IbmPlexArabicFontFamily else InterFontFamily
+    val display = displayFamily(isArabic)
+    val displayW = displayWeight(isArabic)
     val tightTrack = if (isArabic) 0.sp else (-0.4).sp
-    val displayTrack = if (isArabic) 0.sp else (-0.6).sp
+    val displayTrack = if (isArabic) 0.sp else (-0.8).sp
     val subtleTrack = if (isArabic) 0.sp else 0.1.sp
-    val labelTrack = if (isArabic) 0.sp else 0.15.sp
+    val labelTrack = if (isArabic) 0.sp else 0.1.sp
 
     return Typography(
         displayLarge = TextStyle(
-            fontFamily = uiFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 32.sp,
-            lineHeight = 40.sp,
+            fontFamily = display,
+            fontWeight = displayW,
+            fontSize = 38.sp,
+            lineHeight = if (isArabic) 54.sp else 40.sp,
             letterSpacing = displayTrack
         ),
         headlineLarge = TextStyle(
-            fontFamily = uiFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 26.sp,
-            lineHeight = 34.sp,
-            letterSpacing = tightTrack
+            fontFamily = display,
+            fontWeight = displayW,
+            fontSize = 30.sp,
+            lineHeight = if (isArabic) 44.sp else 34.sp,
+            letterSpacing = displayTrack
         ),
         headlineMedium = TextStyle(
-            fontFamily = uiFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 22.sp,
-            lineHeight = 30.sp,
-            letterSpacing = tightTrack
+            fontFamily = display,
+            fontWeight = displayW,
+            fontSize = 24.sp,
+            lineHeight = if (isArabic) 36.sp else 29.sp,
+            letterSpacing = if (isArabic) 0.sp else (-0.6).sp
         ),
         headlineSmall = TextStyle(
-            fontFamily = uiFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 19.sp,
-            lineHeight = 26.sp,
-            letterSpacing = 0.sp
+            fontFamily = display,
+            fontWeight = displayW,
+            fontSize = 20.sp,
+            lineHeight = if (isArabic) 30.sp else 26.sp,
+            letterSpacing = if (isArabic) 0.sp else (-0.4).sp
         ),
         titleLarge = TextStyle(
             fontFamily = uiFamily,

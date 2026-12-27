@@ -86,7 +86,7 @@ internal fun LobbyHeroJoinStrip(
     val createPrimaryBtn: @Composable (Modifier) -> Unit = { mod ->
         Button(
             onClick = onCreateRoomClick,
-            shape = CircleShape,
+            shape = RoundedCornerShape(10.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
@@ -147,7 +147,7 @@ internal fun LobbyHeroJoinStrip(
         Button(
             onClick = onJoinSubmit,
             enabled = ready,
-            shape = CircleShape,
+            shape = RoundedCornerShape(10.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = MaterialTheme.colorScheme.onSurface,
@@ -268,10 +268,10 @@ internal fun LobbyHeroJoinStrip(
 
 private fun cinemaFallbackBrush(seed: String): Brush {
     val palettes = listOf(
-        listOf(Color(0xFF281619), Color(0xFF141824)),
-        listOf(Color(0xFF1F162B), Color(0xFF121822)),
-        listOf(Color(0xFF261A13), Color(0xFF11151E)),
-        listOf(Color(0xFF142124), Color(0xFF181421))
+        listOf(Color(0xFF222228), Color(0xFF18181C)),
+        listOf(Color(0xFF0D3326), Color(0xFF18181C)),
+        listOf(Color(0xFF3A1014), Color(0xFF18181C)),
+        listOf(Color(0xFF0D3326), Color(0xFF18181C))
     )
     val idx = abs(seed.hashCode()) % palettes.size
     return Brush.linearGradient(palettes[idx])
@@ -329,9 +329,9 @@ internal fun FeaturedRoomBanner(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color(0x400E0F13),
-                                Color(0xB80E0F13),
-                                Color(0xF00E0F13)
+                                Color(0x4018181C),
+                                Color(0xB818181C),
+                                Color(0xF0060607)
                             )
                         )
                     )
@@ -342,7 +342,7 @@ internal fun FeaturedRoomBanner(
                     .background(
                         Brush.horizontalGradient(
                             colors = listOf(
-                                Color(0x38FF5C3D),
+                                Color(0x33FBBF24),
                                 Color.Transparent
                             )
                         )
@@ -363,11 +363,11 @@ internal fun FeaturedRoomBanner(
                     StatusPill(
                         label = statusText,
                         color = statusColor,
-                        containerColor = Color(0xD90E0F13),
+                        containerColor = Color(0xD9060607),
                         dotActive = room.playing
                     )
                     Surface(
-                        color = Color(0xCC1F222C),
+                        color = Color(0xCC222228),
                         shape = CircleShape
                     ) {
                         Text(
@@ -383,7 +383,7 @@ internal fun FeaturedRoomBanner(
                     text = room.title,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFF5F2EC),
+                    color = Color(0xFFF5F5F7),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -423,7 +423,7 @@ internal fun FeaturedRoomBanner(
                     Text(
                         text = viewersLabel,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xCCF5F2EC),
+                        color = Color(0xCCF5F5F7),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -499,7 +499,7 @@ internal fun RoomCard(
                             Text(
                                 text = room.mediaTitle,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xCCF5F2EC),
+                                color = Color(0xCCF5F5F7),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -520,7 +520,7 @@ internal fun RoomCard(
                 StatusPill(
                     label = statusText,
                     color = statusColor,
-                    containerColor = Color(0xD90E0F13),
+                    containerColor = Color(0xD9060607),
                     dotActive = room.playing,
                     modifier = Modifier
                         .align(Alignment.TopEnd)

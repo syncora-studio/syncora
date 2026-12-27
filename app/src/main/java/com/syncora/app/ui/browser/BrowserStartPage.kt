@@ -99,13 +99,13 @@ private data class StartPageTile(
 )
 
 private val START_PAGE_TILES = listOf(
-    StartPageTile("Google", "Web search", "https://www.google.com/?hl=en", Icons.Outlined.Public, Color(0xFFFF5C3D)),
-    StartPageTile("YouTube", "Videos & live", "https://m.youtube.com", Icons.Outlined.PlayCircleOutline, Color(0xFFFFB84D)),
-    StartPageTile("Archive.org", "Open cinema", "https://archive.org/details/movies", Icons.Outlined.VideoLibrary, Color(0xFF2FE098)),
-    StartPageTile("Vimeo", "Explore films", "https://vimeo.com/watch", Icons.Outlined.Movie, Color(0xFFC9D2DF)),
-    StartPageTile("Dailymotion", "Clips & shows", "https://www.dailymotion.com", Icons.Outlined.Language, Color(0xFFC9D2DF)),
-    StartPageTile("Video Lab", "Playback tests", "https://syncora-studio.github.io/syncora/lab/", Icons.Outlined.VideoLibrary, Color(0xFFC9D2DF)),
-    StartPageTile("Sintel", "Direct MP4", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4", Icons.Outlined.Movie, Color(0xFFC9D2DF))
+    StartPageTile("Google", "Web search", "https://www.google.com/?hl=en", Icons.Outlined.Public, Color(0xFFFF2D3A)),
+    StartPageTile("YouTube", "Videos & live", "https://m.youtube.com", Icons.Outlined.PlayCircleOutline, Color(0xFFFBBF24)),
+    StartPageTile("Archive.org", "Open cinema", "https://archive.org/details/movies", Icons.Outlined.VideoLibrary, Color(0xFF34D399)),
+    StartPageTile("Vimeo", "Explore films", "https://vimeo.com/watch", Icons.Outlined.Movie, Color(0xFFA1A1A8)),
+    StartPageTile("Dailymotion", "Clips & shows", "https://www.dailymotion.com", Icons.Outlined.Language, Color(0xFFA1A1A8)),
+    StartPageTile("Video Lab", "Playback tests", "https://syncora-studio.github.io/syncora/lab/", Icons.Outlined.VideoLibrary, Color(0xFFA1A1A8)),
+    StartPageTile("Sintel", "Direct MP4", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4", Icons.Outlined.Movie, Color(0xFFA1A1A8))
 )
 
 /**

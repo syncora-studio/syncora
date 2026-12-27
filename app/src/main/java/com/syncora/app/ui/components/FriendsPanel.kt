@@ -141,7 +141,7 @@ fun RoomInvitesBanner(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = LockEmerald,
-                    contentColor = Color(0xFF0A1410)
+                    contentColor = Color(0xFF04231A)
                 ),
                 modifier = Modifier
                     .height(48.dp)
@@ -780,7 +780,7 @@ private fun IncomingRequestCard(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = LockEmerald,
-                    contentColor = Color(0xFF0A1410)
+                    contentColor = Color(0xFF04231A)
                 ),
                 modifier = Modifier
                     .height(48.dp)
@@ -951,7 +951,7 @@ private fun FriendRowCard(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = LockEmerald,
-                        contentColor = Color(0xFF0A1410)
+                        contentColor = Color(0xFF04231A)
                     ),
                     modifier = Modifier
                         .height(48.dp)
@@ -1058,7 +1058,7 @@ private fun FriendDetailPane(
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = LockEmerald,
-                        contentColor = Color(0xFF0A1410)
+                        contentColor = Color(0xFF04231A)
                     ),
                     modifier = Modifier
                         .fillMaxWidth()

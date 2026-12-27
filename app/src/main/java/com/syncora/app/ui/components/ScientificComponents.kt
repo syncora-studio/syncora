@@ -286,7 +286,7 @@ fun Modifier.liquidGlass(
             Brush.verticalGradient(
                 listOf(
                     Color.White.copy(alpha = 0.55f),
-                    Color(0x2E202530)
+                    Color(0x2E222228)
                 )
             )
         }

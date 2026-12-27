@@ -83,11 +83,12 @@ internal fun PhoneLobbyNavigation(
     ) {
         Surface(
             color = Color.Transparent,
-            shape = CircleShape,
+            shape = RoundedCornerShape(18.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 520.dp)
-                .liquidGlass(shape = CircleShape, elevated = true)
+                .liquidGlass(shape = RoundedCornerShape(18.dp), elevated = true)
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp))
         ) {
             Row(
                 modifier = Modifier
@@ -105,13 +106,18 @@ internal fun PhoneLobbyNavigation(
                             .weight(1f)
                             .minimumInteractiveComponentSize()
                             .heightIn(min = 50.dp)
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(12.dp))
                             .background(
                                 if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
                                 else Color.Transparent,
-                                CircleShape
+                                RoundedCornerShape(12.dp)
                             )
-                            .tvFocusHalo(CircleShape)
+                            .border(
+                                width = if (selected) 1.dp else 0.dp,
+                                color = if (selected) MaterialTheme.colorScheme.tertiary else Color.Transparent,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                            .tvFocusHalo(RoundedCornerShape(12.dp))
                             .clickable { onSelectTab(index) }
                             .padding(vertical = 6.dp, horizontal = 2.dp)
                             .testTag("lobby_tab_${tags[index]}")
@@ -194,7 +200,8 @@ internal fun AdaptiveGlassSideRail(
                 top = if (compactVertical) 4.dp else 10.dp,
                 bottom = if (compactVertical) 4.dp else 10.dp
             )
-            .liquidGlass(shape = RoundedCornerShape(if (compactVertical) 20.dp else 24.dp), elevated = true)
+            .liquidGlass(shape = RoundedCornerShape(18.dp), elevated = true)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp))
             .verticalScroll(rememberScrollState())
             .padding(
                 horizontal = when {
@@ -241,7 +248,7 @@ internal fun AdaptiveGlassSideRail(
 
         Button(
             onClick = onPrimaryAction,
-            shape = CircleShape,
+            shape = RoundedCornerShape(10.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
@@ -250,7 +257,7 @@ internal fun AdaptiveGlassSideRail(
             modifier = Modifier
                 .then(if (expanded) Modifier.fillMaxWidth() else Modifier.size(48.dp))
                 .height(48.dp)
-                .tvFocusHalo(CircleShape)
+                .tvFocusHalo(RoundedCornerShape(10.dp))
                 .testTag(if (primaryActionIsLibrary) "add_library_fab" else "create_room_fab")
         ) {
             Icon(
@@ -284,7 +291,7 @@ internal fun AdaptiveGlassSideRail(
 
         labels.forEachIndexed { index, label ->
             val selected = activeTab == index
-            val itemShape = RoundedCornerShape(14.dp)
+            val itemShape = RoundedCornerShape(10.dp)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = if (expanded) Arrangement.spacedBy(12.dp) else Arrangement.Center,
@@ -300,7 +307,7 @@ internal fun AdaptiveGlassSideRail(
                     )
                     .border(
                         width = if (selected) 1.dp else 0.dp,
-                        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+                        color = if (selected) MaterialTheme.colorScheme.tertiary
                         else Color.Transparent,
                         shape = itemShape
                     )
@@ -350,7 +357,7 @@ internal fun AdaptiveGlassSideRail(
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF0A1410),
+                                color = Color(0xFF04231A),
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }

@@ -92,9 +92,9 @@
     <string name="lobby_tab_rooms">Salas</string>
     <string name="lobby_tab_library">Biblioteca</string>
     <string name="lobby_tab_library_count">Biblioteca (%1$d)</string>
-    <string name="lobby_hero_title">Empieza una noche</string>
+    <string name="lobby_hero_title">Abrir una sala de proyección</string>
     <string name="lobby_join_title">Unirse a una sala</string>
-    <string name="lobby_join_subtitle">Ingresa un código de invitación de 6 caracteres</string>
+    <string name="lobby_join_subtitle">Escribe el código de seis letras de un amigo</string>
     <string name="lobby_your_rooms">Tus salas</string>
     <string name="lobby_active_count">%1$d activas</string>
     <string name="lobby_no_rooms_title">Aún no hay salas</string>
@@ -107,7 +107,7 @@
     <string name="lobby_host">Anfitrión</string>
     <string name="lobby_guest">Invitado</string>
     <string name="lobby_watch_action">Ver</string>
-    <string name="create_room_title">Nueva sala</string>
+    <string name="create_room_title">Abrir una sala de proyección</string>
     <string name="create_room_name_label">Nombre de la sala</string>
     <string name="create_room_name_hint">ej. Noche de cine</string>
     <string name="create_room_url_label">Enlace inicial (Opcional)</string>
@@ -269,12 +269,12 @@
 
     <string name="auth_tut_kicker">%1$d / 3</string>
     <string name="auth_tut_skip">Omitir</string>
-    <string name="auth_tut_step1_title">Miren juntos</string>
-    <string name="auth_tut_step1_body">Crea una sala o ingresa el código de un amigo.</string>
-    <string name="auth_tut_step2_title">Voz clara y suave</string>
-    <string name="auth_tut_step2_body">El volumen baja suavemente cuando alguien habla.</string>
-    <string name="auth_tut_step3_title">Chat simple en pantalla completa</string>
-    <string name="auth_tut_step3_body">Toca la pantalla para responder sin salir del video.</string>
+    <string name="auth_tut_step1_title">Una pantalla, todos en la sala</string>
+    <string name="auth_tut_step1_body">Abre una sala o únete a una con un código de seis letras. Cada dispositivo cae en el mismo fotograma.</string>
+    <string name="auth_tut_step2_title">Habla sobre la película</string>
+    <string name="auth_tut_step2_body">La película baja su volumen cuando habla un amigo y luego vuelve a subir.</string>
+    <string name="auth_tut_step3_title">Chat sobre la imagen</string>
+    <string name="auth_tut_step3_body">Un toque muestra los controles. Responde, reacciona o envía una nota de voz sin salir de la película.</string>
     <string name="auth_tut_next">Siguiente</string>
     <string name="auth_tut_prev">Atrás</string>
 

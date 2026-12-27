@@ -1,23 +1,51 @@
-# Syncora design system
+# Syncora Design System — "Nocturne"
 
-Syncora uses a unified cinema-neutral design language synthesized from **Linear**, **Runway**, **Apple**, and **Spotify** patterns (`awesome-design-md`) and refined with **unslop** craft rules across Phone, Foldable, Tablet, Android TV, and Desktop/Web.
+Cinematic modern identity (dark glass + signal red + Inter typography + cinematic
+photography). The web layer lives in `web/styles/poster.css` (loaded last) with
+`web/styles/reelroom.css` as the structural base. Android mirrors it through
+`ui/theme/Color.kt`, `Type.kt`, `Theme.kt` and `ui/motion/ScreenMotion.kt`.
 
-The full specification lives in [`DESIGN.md`](../DESIGN.md).
+## Tokens
 
-## Surfaces & accents
+- Dark: canvas `#060607`, surface `#0E0E11`, raised `#18181C`, raised-high `#222228`,
+  ink `#F5F5F7`, secondary `#A1A1A8`, muted `#6E6E77`.
+- Light: canvas `#F5F5F7`, surface `#FFFFFF`, raised `#EFEFF2`, ink `#1D1D1F`,
+  secondary `#515154`.
+- Signal red `#FF2D3A` (light `#E50914`), hover `#FF4A56`; sync emerald `#34D399`;
+  amber `#FBBF24`; danger `#FF453A`.
+- Hairlines: white 8% / 18% in dark, black 8% / 18% in light.
+- Web exposes these as `--rr-*`; legacy `--cp-*`, `--studio-*`, `--bg-*`, `--ink*`
+  and `--accent` names are bridged to them in `poster.css`.
 
-- **Dark canvas (default)**: obsidian-graphite ladder (`#0B0C0E` canvas → `#121417` surface → `#181B20` raised → `#21252C` hover) with `1px` quiet hairlines (`rgba(244, 242, 238, 0.08)`).
-- **Light canvas**: calm warm paper (`#F6F6F4` canvas → `#FFFFFF` surface → `#ECECE8` raised → `#141517` ink).
-- **Primary action**: high-contrast warm ivory (`#F4F2EE` / `#0B0C0E` ink) in dark mode and deep graphite (`#141517` / `#FFFFFF` ink) in light mode.
-- **Accent**: restrained cinema vermilion (`#E85D3F` dark / `#C84326` light) reserved strictly for the brand mark, progress scrubber fill, active tab indicator, and selected states.
-- **Semantic colors**: emerald (`#2EC282`) strictly for live sync/connection status; amber (`#E5A43B`) strictly for drift/ducking; crimson (`#E05252`) strictly for errors, destructive actions, and recording indicators.
+## Type
 
-## Adaptive navigation & controls
+Inter Tight 700 (display, tracking −0.03em), Inter 400/500/600 (UI),
+IBM Plex Sans Arabic (Arabic display + UI), JetBrains Mono (codes/timecodes).
+Android font files: `inter_regular`, `inter_medium`, `inter_semibold`,
+`intertight_semibold`, `intertight_bold` (+ existing IBM Plex Arabic, JetBrains Mono).
 
-- **Phone (`< 680dp` Android / `<= 679px` Web)**: single-column layout, `44px+` touch targets, minimal top bar, and safe-area-aware bottom controls.
-- **Foldable (Book & Tabletop)**: Jetpack WindowManager (`FOLDABLE_TABLETOP` / `FOLDABLE_BOOK`) on Android and CSS viewport-segment media queries on Web respect the physical hinge gap.
-- **Tablet (`>= 680dp` Android / `680px – 1279px` Web)**: adaptive side `NavigationRail` on Android and multi-column room grids.
-- **Android TV / 10-foot (`UI_MODE_TYPE_TELEVISION` / `>= 1920px` / `data-tv-mode="true"`)**: expanded rail, `48dp+` D-pad targets, crisp `#F4F2EE` focus halo, overscan-safe padding, and auto-hiding player controls.
-- **Desktop / Web (`>= 1280px`)**: asymmetric split hero, `1440px` max-width workspace shell, clean keyboard shortcut keycaps, and restrained GSAP motion (`web/scripts/motion-gsap.js`).
+## Shape & components
 
-Web tokens, responsive breakpoints, and component overrides live in `web/styles/design-system.css`. Android colors, typography, motion, and adaptive navigation live in `app/src/main/java/com/syncora/app/ui/`.
+- Cards/panels: radius 16–26px, hairline border, soft black shadow on hover.
+- Buttons/tabs/inputs/chips: pills; segmented tabs = recessed track + inverted active pill.
+- Hero: full-bleed cinematic image, dark gradient scrim, white Inter Tight headline,
+  red primary pill + glass secondary pill, floating glass "now playing" card.
+- Sections: centered editorial heading with red uppercase kicker, 3-up soft gradient cards.
+- Lobby: quiet black sidebar/topbar, poster-first cards with hover lift, full-bleed
+  featured banner with directional scrim.
+- Room: black stage, rounded transport with red play, dark chat bubbles, self messages red.
+- Fullscreen HUD and modals: neutral dark glass, red play/primary, pill buttons.
+
+## Motion & performance
+
+GPU-only transform/opacity transitions; `prefers-reduced-motion` collapses all motion.
+Web blur budget: landing header (scrolled), hero preview card, modal backdrop only.
+Android touch targets ≥48dp, `testTag` and `contentDescription` preserved.
+
+## Guardrails kept
+
+- No Settings access before sign-in (web `#auth-view`/Android `AuthScreen`).
+- APK download visible in hero, every device tab, `#cp-phone-apk-bar`, mobile lobby.
+- RTL parity: native Arabic fonts, zero tracking, mirrored scrims/gradients, LTR URL inputs.
+- No changes to Firebase auth/Firestore/WebRTC/sync math, signing or permissions.
+- `strings.xml` parity across EN/AR/FR/ES (445 keys each).

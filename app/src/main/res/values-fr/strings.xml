@@ -92,9 +92,9 @@
     <string name="lobby_tab_rooms">Salons</string>
     <string name="lobby_tab_library">Bibliothèque</string>
     <string name="lobby_tab_library_count">Bibliothèque (%1$d)</string>
-    <string name="lobby_hero_title">Lancer une soirée</string>
+    <string name="lobby_hero_title">Ouvrir un salon de projection</string>
     <string name="lobby_join_title">Rejoindre un salon</string>
-    <string name="lobby_join_subtitle">Saisissez un code d\'invitation à 6 caractères</string>
+    <string name="lobby_join_subtitle">Saisissez le code à six lettres d un ami</string>
     <string name="lobby_your_rooms">Vos salons</string>
     <string name="lobby_active_count">%1$d actifs</string>
     <string name="lobby_no_rooms_title">Aucun salon</string>
@@ -107,7 +107,7 @@
     <string name="lobby_host">Hôte</string>
     <string name="lobby_guest">Invité</string>
     <string name="lobby_watch_action">Regarder</string>
-    <string name="create_room_title">Nouveau salon</string>
+    <string name="create_room_title">Ouvrir un salon de projection</string>
     <string name="create_room_name_label">Nom du salon</string>
     <string name="create_room_name_hint">ex. Soirée cinéma</string>
     <string name="create_room_url_label">Lien vidéo initial (Optionnel)</string>
@@ -269,12 +269,12 @@
 
     <string name="auth_tut_kicker">%1$d / 3</string>
     <string name="auth_tut_skip">Passer</string>
-    <string name="auth_tut_step1_title">Regardez ensemble</string>
-    <string name="auth_tut_step1_body">Créez un salon ou saisissez le code d\'un ami.</string>
-    <string name="auth_tut_step2_title">Voix claire et douce</string>
-    <string name="auth_tut_step2_body">Le son de la vidéo baisse quand quelqu\'un parle.</string>
-    <string name="auth_tut_step3_title">Chat simple en plein écran</string>
-    <string name="auth_tut_step3_body">Touchez l\'écran pour répondre sans quitter la vidéo.</string>
+    <string name="auth_tut_step1_title">Un écran, tout le monde dans la salle</string>
+    <string name="auth_tut_step1_body">Ouvrez un salon ou rejoignez-en un avec un code de six lettres. Chaque appareil se cale sur la même image.</string>
+    <string name="auth_tut_step2_title">Parlez par-dessus le film</string>
+    <string name="auth_tut_step2_body">Le film baisse son volume dès qu un ami parle, puis remonte.</string>
+    <string name="auth_tut_step3_title">Chat sur l’image</string>
+    <string name="auth_tut_step3_body">Un appui pour les contrôles. Répondez, réagissez ou envoyez une note vocale sans quitter le film.</string>
     <string name="auth_tut_next">Suivant</string>
     <string name="auth_tut_prev">Retour</string>
 

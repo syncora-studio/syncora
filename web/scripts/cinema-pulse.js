@@ -39,10 +39,10 @@
       } catch (_) {}
       splash.classList.add("cp-splash-exit");
       document.documentElement.classList.add("cp-ready");
-      window.setTimeout(() => splash.remove(), 360);
+      window.setTimeout(() => splash.remove(), 460);
     };
 
-    const timer = window.setTimeout(dismiss, 780);
+    const timer = window.setTimeout(dismiss, 1320);
     const skip = () => {
       window.clearTimeout(timer);
       dismiss();

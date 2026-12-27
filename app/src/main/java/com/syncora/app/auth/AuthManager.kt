@@ -1,5 +1,7 @@
 package com.syncora.app.auth
 
+import com.syncora.app.ui.motion.BoothBackdrop
+import com.syncora.app.ui.motion.SprocketRule
 import com.syncora.app.ui.motion.SyncoraAnimatedEmblem
 import com.syncora.app.ui.motion.cinemaPressScale
 import com.syncora.app.ui.motion.screenEntrance
@@ -385,21 +387,19 @@ fun AuthScreen(
             .fillMaxSize()
             .background(bgColor)
     ) {
-        // Cinema Pulse theatrical coral-amber ambient stage glow
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(primaryColor.copy(alpha = 0.22f), Color.Transparent),
-                    center = Offset(size.width * 0.5f, size.height * 0.30f),
-                    radius = size.maxDimension * 0.58f
-                )
-            )
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0x1FFFB84D), Color.Transparent),
-                    center = Offset(size.width * 0.82f, size.height * 0.72f),
-                    radius = size.maxDimension * 0.44f
-                )
+        // Broadcast Poster backdrop: navy booth with butter sprocket strips
+        BoothBackdrop(modifier = Modifier.fillMaxSize())
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp, vertical = 22.dp),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            SprocketRule(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp),
+                color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
             )
         }
 
@@ -430,8 +430,7 @@ fun AuthScreen(
                     )
                     Text(
                         text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 1
                     )
@@ -473,17 +472,18 @@ fun AuthScreen(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(112.dp)
-                            .liquidGlass(shape = RoundedCornerShape(32.dp), elevated = true),
-                        contentAlignment = Alignment.Center
+                    Surface(
+                        modifier = Modifier.size(116.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary)
                     ) {
+                        Box(contentAlignment = Alignment.Center) {
                         if (slide.isBrandMark) {
                             SyncoraAnimatedEmblem(
-                                size = 76.dp,
+                                size = 80.dp,
                                 animateOnMount = true,
-                                showPulseRing = true
+                                showPulseRing = false
                             )
                         } else if (slide.icon != null) {
                             Icon(
@@ -493,14 +493,14 @@ fun AuthScreen(
                                 modifier = Modifier.size(44.dp)
                             )
                         }
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(28.dp))
 
                     Text(
                         text = stringResource(slide.titleRes),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                         textAlign = TextAlign.Center
                     )
@@ -533,7 +533,7 @@ fun AuthScreen(
                         val selected = idx == pagerState.currentPage
                         val dotWidth by animateDpAsState(
                             targetValue = if (selected) 24.dp else 8.dp,
-                            animationSpec = spring(dampingRatio = 0.8f),
+                            animationSpec = tween(durationMillis = 220, easing = androidx.compose.animation.core.FastOutSlowInEasing),
                             label = "tut_dot_width"
                         )
                         Box(
@@ -547,8 +547,8 @@ fun AuthScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(width = dotWidth, height = 8.dp)
-                                    .clip(CircleShape)
+                                    .size(width = dotWidth, height = 7.dp)
+                                    .clip(RoundedCornerShape(2.dp))
                                     .background(
                                         if (selected) MaterialTheme.colorScheme.primary
                                         else MaterialTheme.colorScheme.outline
@@ -612,7 +612,7 @@ fun AuthScreen(
                                 }
                             },
                             interactionSource = nextInteraction,
-                            shape = CircleShape,
+                            shape = RoundedCornerShape(10.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = primaryColor,
                                 contentColor = onPrimaryColor
@@ -626,7 +626,7 @@ fun AuthScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.auth_tut_next),
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1
                             )
@@ -637,7 +637,7 @@ fun AuthScreen(
                             onClick = startSignIn,
                             enabled = !isLoading,
                             interactionSource = googleInteraction,
-                            shape = CircleShape,
+                            shape = RoundedCornerShape(10.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = primaryColor,
                                 contentColor = onPrimaryColor,
@@ -670,7 +670,7 @@ fun AuthScreen(
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
                                     text = stringResource(R.string.sign_in_google),
-                                    style = MaterialTheme.typography.labelLarge,
+                                    style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis

@@ -101,7 +101,7 @@ internal fun QuickMomentReactionsBar(
     onDarkSurface: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val containerColor = if (onDarkSurface) Color(0x9A101014) else MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.78f)
+    val containerColor = if (onDarkSurface) Color(0x9A060607) else MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.78f)
     val borderColor = if (onDarkSurface) Color.White.copy(alpha = 0.16f) else MaterialTheme.colorScheme.outlineVariant
 
     Row(
@@ -174,7 +174,7 @@ internal fun TimelineMomentsMarkerOverlay(
             ) {
                 Row(
                     modifier = Modifier
-                        .background(Color(0xDD141418), RoundedCornerShape(99.dp))
+                        .background(Color(0xDD18181C), RoundedCornerShape(99.dp))
                         .padding(horizontal = 5.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -201,7 +201,7 @@ internal fun TimelineMomentsChipStrip(
     modifier: Modifier = Modifier
 ) {
     if (clusters.isEmpty()) return
-    val bgColor = if (onDarkSurface) Color(0x9E141418) else MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.85f)
+    val bgColor = if (onDarkSurface) Color(0x9E18181C) else MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.85f)
     val textColor = if (onDarkSurface) Color.White else MaterialTheme.colorScheme.onSurface
     val subColor = if (onDarkSurface) Color.White.copy(alpha = 0.72f) else MaterialTheme.colorScheme.onSurfaceVariant
     val borderColor = if (onDarkSurface) Color.White.copy(alpha = 0.16f) else MaterialTheme.colorScheme.outlineVariant
