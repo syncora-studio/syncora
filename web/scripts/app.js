@@ -111,7 +111,7 @@ async function handleAuthUserChanged(user) {
   if (heroBtn) {
     const label = user ? t("hero.openRooms") : t("hero.getStarted");
     const span = heroBtn.querySelector("span");
-    if (heroBtn.childNodes.length && heroBtn.firstChild?.nodeType === Node.TEXT_NODE) {
+    if (heroBtn.firstChild?.nodeType === Node.TEXT_NODE && heroBtn.firstChild.textContent.trim()) {
       heroBtn.firstChild.textContent = `${label} `;
     } else if (span && !heroBtn.textContent.includes(label)) {
       span.textContent = label;

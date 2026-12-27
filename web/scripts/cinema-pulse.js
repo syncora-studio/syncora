@@ -54,7 +54,7 @@
   // 2. Staggered IntersectionObserver reveals for landing sections & room cards
   function setupReveals() {
     const revealSelectors =
-      ".studio-features article, .studio-step-card, .stream-card, .featured-room-banner, .studio-download .studio-actions";
+              ".nx-tile, .nx-step, .stream-card, .featured-room-banner, .studio-download .studio-actions";
 
     const markVisible = (el, idx) => {
       if (!el || el.classList.contains("cp-in")) return;
@@ -109,7 +109,7 @@
   // 3. Magnetic light sheen cursor tracking on primary Cinema Pulse buttons
   function setupSheenTracking() {
     if (prefersReduced || !window.matchMedia("(hover: hover)").matches) return;
-    const selector = ".studio-primary, #nav-signin-btn, .featured-watch-btn, #open-create-btn";
+    const selector = ".studio-primary, .nx-btn-primary, #nav-signin-btn, .featured-watch-btn, #open-create-btn";
     document.addEventListener(
       "pointermove",
       (ev) => {

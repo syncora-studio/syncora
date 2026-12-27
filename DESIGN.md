@@ -39,9 +39,14 @@ and room follow the active theme through the tokens above.
 
 ## Imagery
 
-- `web/assets/cinema-hero.webp|jpg` — hero scene (dark home theater, friends, big screen).
-- `web/assets/cinema-devices.webp|jpg` — Apple-style dark device trio for the ecosystem section.
-- `web/assets/syncora-mark.svg` — dark rounded tile, white reel ring, red play triangle.
+- `web/assets/cinema-hero.webp|jpg` — hero scene: cinema audience under red seats.
+  Photo by Unsplash (`photo-1517604931442-7e0c8ed2963c`), Unsplash License, free to use.
+- `web/assets/cinema-screen.webp|jpg` — empty cinema with a lit screen; used inside the
+  hero player mock and the sync tile. Unsplash (`photo-1595769816263-9b910be24d5f`).
+- `web/assets/cinema-devices.webp|jpg` — dark laptop/device photo for the ecosystem
+  section. Unsplash (`photo-1517336714731-489689fd1ca8`).
+- `web/assets/syncora-mark.svg` — signal-red rounded tile, open white sync ring, white
+  play glyph and end dot. Same mark drives favicon, splash, header and lobby brand.
 - Legacy `poster-*.webp|jpg`, `*-new.jpg` remain in git history only; not referenced.
 
 ## Shape & depth
@@ -58,11 +63,38 @@ and room follow the active theme through the tokens above.
 - Splash: mark scales in, wordmark rises, then the scene fades in.
 - All motion is GPU-only (transform/opacity) and disabled under `prefers-reduced-motion`.
 
+## Nocturne v2 — "Projection Room" layout layer (`web/styles/nocturne.css`)
+
+Loaded after `poster.css`; it replaces the landing markup and re-frames lobby/room.
+
+- **Hero**: full-bleed cinema photo, left editorial headline ("Same film. / Same
+  second." with a muted second line), square-cornered CTA buttons (14px radius, not
+  pills), APK row, and a glass player window on the right with live clock, chat
+  bubbles, voice pill and an animated progress bar.
+- **Features**: asymmetric bento — one tall "sync" tile with a TV + phone visual
+  using real cinema stills, plus two stacked tiles (voice wave + reactions, room
+  rows). No icon-left cards; nothing overlaps text.
+- **How it works**: sticky heading column + three numbered rule-separated rows.
+- **Lobby**: featured banner glass pills (status + code), room cards as 16:9 poster
+  cards with a single title, optional distinct media line, and a meta row with code.
+  Room name is never repeated as its own subtitle (fixed in `lobby.js`).
+- **Room**: full-height cinema grid — stage fills the left column with the transport
+  attached, comms panel fills the right column. No dead space under the controls.
+  "+ Save title" and "+ Add link" are dashed glass rows, not full-width pills.
+
+## Motion (web)
+
+- Hero: staggered copy rise, screen scale-in, slow Ken Burns on the photo, pulsing
+  play disc, shimmering live dot, looping chat bubbles, equalizer bars, moving
+  playhead. Bento tiles and step rows reveal on scroll via `cinema-pulse.js`.
+- All motion is transform/opacity only and stops under `prefers-reduced-motion`.
+
 ## Glass budget (web)
 
-At most three active `backdrop-filter` layers: scrolled landing header, hero preview
-card, modal backdrop. Lobby topbar, room chrome and fullscreen HUD are opaque or
-translucent without blur.
+Frosted surfaces are used sparingly: scrolled header / lobby topbar / room topbar,
+hero player window (bar, bubbles, controls), bento tiles, lobby status pills, room
+transport + comms panel, and modal sheets. Fullscreen HUD stays translucent without
+blur.
 
 ## Android mapping
 

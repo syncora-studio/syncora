@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#15110C" />
+  <meta name="theme-color" content="#060607" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Syncora — Watch Together</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="./styles/cinema-pulse.css" />
   <link rel="stylesheet" href="./styles/reelroom.css" />
   <link rel="stylesheet" href="./styles/poster.css" />
+  <link rel="stylesheet" href="./styles/nocturne.css" />
   <link rel="icon" type="image/svg+xml" href="./assets/syncora-mark.svg" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
   <script src="https://www.youtube.com/iframe_api" defer></script>
@@ -31,11 +32,11 @@
       <span class="cp-splash-word">Syncora</span>
     </div>
   </div>
-  <main id="auth-view" class="studio-landing">
-    <header class="studio-header">
+    <main id="auth-view" class="studio-landing">
+    <header class="studio-header nx-header">
       <div class="studio-header-inner">
         <a href="#top" class="studio-brand" aria-label="Syncora home">
-          <img src="./assets/syncora-mark.svg" alt="" width="30" height="30" /><span>Syncora</span>
+          <img src="./assets/syncora-mark.svg" alt="" width="34" height="34" /><span>Syncora</span>
         </a>
         <nav class="studio-nav" aria-label="Main navigation">
           <a href="#features" data-i18n="nav.features">Features</a>
@@ -55,114 +56,160 @@
       </div>
     </header>
 
-    <section id="top" class="studio-hero">
-      <div class="studio-hero-art" aria-hidden="true">
+    <section id="top" class="nx-hero">
+      <div class="nx-hero-bg" aria-hidden="true">
         <picture>
           <source type="image/webp" srcset="./assets/cinema-hero.webp" />
           <img src="./assets/cinema-hero.jpg" alt="" width="1392" height="752" fetchpriority="high" />
         </picture>
-        <span class="studio-photo-caption" data-i18n="hero.photoCaption">Syncora · Watch together</span>
       </div>
-      <div class="studio-hero-copy">
-        <p class="studio-kicker"><span class="kicker-dot" aria-hidden="true"></span><span class="kicker-text" data-i18n="hero.kicker">Showtime, wherever you are</span></p>
-        <h1 data-i18n-html="hero.headline">One screen.<br /><span class="rr-accent">Everyone in the room.</span></h1>
-        <p class="studio-lede" data-i18n="hero.lede">A private screening room for your friends. The film stays in frame, the chat stays alive, and every phone, TV and laptop runs on the same clock.</p>
-        <div class="studio-actions">
-          <button id="google-signin-btn" class="studio-primary" type="button">Get started <span aria-hidden="true">↗</span></button>
-          <a class="studio-secondary" href="#download"><span data-i18n="hero.getApp">Get the app</span> <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="cp-hero-apk-row">
-          <a href="https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-debug.apk" class="cp-hero-apk-link" data-apk-download>
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
-            <span data-i18n="hero.downloadApk">Download Android APK</span>
-            <span class="cp-hero-apk-meta" data-i18n="dl.androidMeta">Android 8.0+ · APK</span>
-          </a>
-        </div>
-        <div id="auth-error" class="error-box hidden" role="alert"></div>
-      </div>
-      <aside class="cp-live-preview" aria-label="Live watch room preview">
-        <div class="cp-preview-head">
-          <span class="cp-preview-badge"><span class="cp-preview-dot" aria-hidden="true"></span><span data-i18n="room.status.synced">In sync</span></span>
-          <span class="cp-preview-code">SYNC42</span>
-        </div>
-        <div class="cp-preview-stage">
-          <picture><source type="image/webp" srcset="./assets/cinema-hero.webp" /><img src="./assets/cinema-hero.jpg" alt="" width="1392" height="752" loading="lazy" decoding="async" /></picture>
-          <span class="cp-preview-play" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg>
-          </span>
-        </div>
-        <div class="cp-preview-bar-wrap">
-          <div class="cp-preview-track"><div id="cp-preview-fill" class="cp-preview-fill"></div></div>
-          <div class="cp-preview-meta">
-            <span>Friday Movie Night</span>
-            <span id="cp-preview-time" class="cp-preview-time">00:42 / 02:32</span>
+      <div class="nx-hero-inner">
+        <div class="nx-hero-copy">
+          <p class="nx-kicker"><span class="nx-kicker-dot" aria-hidden="true"></span><span data-i18n="hero.kicker">Private watch rooms</span></p>
+          <h1 data-i18n-html="hero.headline">Same film.<br /><span class="rr-accent">Same second.</span></h1>
+          <p class="nx-lede" data-i18n="hero.lede">Syncora turns a link into a private cinema for your friends. Press play, pause or seek once — every phone, laptop and TV in the room moves with you.</p>
+          <div class="nx-cta-row">
+            <button id="google-signin-btn" class="nx-btn nx-btn-primary" type="button">
+              <span data-i18n="hero.getStarted">Start a screening</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </button>
+            <a class="nx-btn nx-btn-ghost" href="#download"><span data-i18n="hero.getApp">See the apps</span></a>
           </div>
+          <div class="cp-hero-apk-row">
+            <a href="https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-debug.apk" class="cp-hero-apk-link" data-apk-download>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+              <span data-i18n="hero.downloadApk">Download Android APK</span>
+              <span class="cp-hero-apk-meta" data-i18n="dl.androidMeta">Android 8.0+ · APK</span>
+            </a>
+          </div>
+          <div id="auth-error" class="error-box hidden" role="alert"></div>
         </div>
-        <div class="cp-preview-chat">
-          <span class="cp-preview-avatar" aria-hidden="true">N</span>
-          <span class="cp-preview-msg"><strong>Noor</strong>Ready for the best scene!</span>
-        </div>
-      </aside>
-    </section>
 
-    <div class="rr-marquee" aria-hidden="true">
-      <div class="rr-marquee-track" id="rr-marquee-track">
-        <span class="rr-marquee-item" data-i18n="lobby.rooms">Rooms</span>
-        <span class="rr-marquee-item" data-i18n="room.sync">In sync</span>
-        <span class="rr-marquee-item" data-i18n="room.tab.voice">Voice</span>
-        <span class="rr-marquee-item" data-i18n="room.tab.chat">Chat</span>
-        <span class="rr-marquee-item" data-i18n="dl.tab.tv">Smart TV</span>
-        <span class="rr-marquee-item" data-i18n="dl.tab.android">Android Phone</span>
-      </div>
-    </div>
-
-    <section id="features" class="studio-section">
-      <div class="studio-section-heading">
-        <p class="studio-kicker" data-i18n="features.workspace">Built for watch nights</p>
-        <h2 data-i18n="features.madeFor">Made for shared viewing.</h2>
-      </div>
-      <div class="studio-features">
-        <article>
-          <span class="studio-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>
-          <h3 data-i18n="features.c1Title">Shared playback</h3>
-          <p data-i18n="features.c1Body">Watch supported videos together in a synchronized room.</p>
-        </article>
-        <article>
-          <span class="studio-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 9h8m-8 4h5"/></svg></span>
-          <h3 data-i18n="features.c2Title">Live chat</h3>
-          <p data-i18n="features.c2Body">Share messages and reactions while the video plays.</p>
-        </article>
-        <article>
-          <span class="studio-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5"/></svg></span>
-          <h3 data-i18n="features.c3Title">Friends &amp; rooms</h3>
-          <p data-i18n="features.c3Body">Keep your friends close and return to your saved rooms.</p>
-        </article>
+        <aside class="nx-hero-screen" aria-label="Live room preview">
+          <div class="nx-screen-bar">
+            <span class="nx-screen-live"><i aria-hidden="true"></i><span data-i18n="room.status.synced">In sync</span></span>
+            <span class="nx-screen-name">Friday Movie Night</span>
+            <span class="nx-screen-code">SYNC42</span>
+          </div>
+          <div class="nx-screen-view">
+            <picture>
+              <source type="image/webp" srcset="./assets/cinema-screen.webp" />
+              <img src="./assets/cinema-screen.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async" />
+            </picture>
+            <span class="nx-screen-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg>
+            </span>
+            <div class="nx-bubbles" aria-hidden="true">
+              <div class="nx-bubble"><span class="nx-avatar">N</span><span><strong>Noor</strong> 😍</span></div>
+              <div class="nx-bubble nx-bubble-alt"><span class="nx-avatar nx-avatar-2">O</span><span><strong>Omar</strong> 🔥</span></div>
+            </div>
+            <span class="nx-voice" aria-hidden="true"><span class="nx-eq"><i></i><i></i><i></i><i></i></span><span data-i18n="room.tab.voice">Voice</span></span>
+          </div>
+          <div class="nx-screen-controls">
+            <span class="nx-screen-mini-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+            <span class="nx-screen-track"><span id="cp-preview-fill" class="nx-screen-fill"></span></span>
+            <span id="cp-preview-time" class="nx-screen-time">00:42 / 02:32</span>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <section id="experience" class="studio-section studio-guide">
-      <div class="studio-section-heading">
-        <p class="studio-kicker" data-i18n="guide.kicker">GETTING STARTED</p>
-        <h2 data-i18n="guide.heading">How it works.</h2>
+    <section id="features" class="nx-section nx-features">
+      <div class="nx-head">
+        <p class="nx-kicker" data-i18n="features.workspace">Why Syncora</p>
+        <h2 data-i18n="features.madeFor">A watch party that stays in step.</h2>
+        <p data-i18n="features.intro">No counting down for late friends. No "wait, pause it". Everyone lands on the same frame, and the conversation stays in the room.</p>
       </div>
-      <div class="studio-steps-grid">
-        <div class="studio-step-card">
-          <span class="studio-step-num">01</span>
-          <h3 data-i18n="tut.step1Title">Create or join in 1 tap</h3>
-          <p data-i18n="lobby.roomsSubAlt">Create a room or paste an invite code or link to join.</p>
-        </div>
-        <div class="studio-step-card">
-          <span class="studio-step-num">02</span>
-          <h3 data-i18n="tut.step2Title">Clear voice &amp; auto-ducking</h3>
-          <p data-i18n="features.c2Body">Share messages and reactions while the video plays.</p>
-        </div>
-        <div class="studio-step-card">
-          <span class="studio-step-num">03</span>
-          <h3 data-i18n="tut.step3Title">Friends, history &amp; fullscreen chat</h3>
-          <p data-i18n="features.c3Body">Keep your friends close and return to your saved rooms.</p>
-        </div>
+      <div class="nx-bento">
+        <article class="nx-tile nx-tile-sync">
+          <div class="nx-visual nx-visual-sync" aria-hidden="true">
+            <div class="nx-sync-tv">
+              <span class="nx-sync-scene"></span>
+              <span class="nx-sync-play"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg></span>
+              <span class="nx-sync-progress"><i></i></span>
+            </div>
+            <div class="nx-sync-phone">
+              <span class="nx-sync-scene"></span>
+              <span class="nx-sync-progress"><i></i></span>
+            </div>
+            <span class="nx-sync-ring nx-sync-ring-a"></span>
+            <span class="nx-sync-ring nx-sync-ring-b"></span>
+          </div>
+          <div class="nx-tile-copy">
+            <h3 data-i18n="features.c1Title">One play button for everyone</h3>
+            <p data-i18n="features.c1Body">Press play, pause or jump ahead once. Every device in the room lands on the same frame in a fraction of a second.</p>
+          </div>
+        </article>
+
+        <article class="nx-tile nx-tile-talk">
+          <div class="nx-visual nx-visual-talk" aria-hidden="true">
+            <span class="nx-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="nx-reactions"><b>😍</b><b>🔥</b><b>😂</b><b>❤️</b><b>👏</b></span>
+          </div>
+          <div class="nx-tile-copy">
+            <h3 data-i18n="features.c2Title">Talk, react, stay in the film</h3>
+            <p data-i18n="features.c2Body">Live voice, quick reactions and short voice notes. The film dips while someone speaks.</p>
+          </div>
+        </article>
+
+        <article class="nx-tile nx-tile-rooms">
+          <div class="nx-visual nx-visual-rooms" aria-hidden="true">
+            <div class="nx-room-row">
+              <span class="nx-room-thumb"></span>
+              <span class="nx-room-lines"><i></i><i></i></span>
+              <span class="nx-room-chip"></span>
+            </div>
+            <div class="nx-room-row nx-room-row-alt">
+              <span class="nx-room-thumb"></span>
+              <span class="nx-room-lines"><i></i><i></i></span>
+              <span class="nx-room-chip"></span>
+            </div>
+            <div class="nx-room-row nx-room-row-last">
+              <span class="nx-room-thumb"></span>
+              <span class="nx-room-lines"><i></i><i></i></span>
+              <span class="nx-room-chip"></span>
+            </div>
+          </div>
+          <div class="nx-tile-copy">
+            <h3 data-i18n="features.c3Title">Rooms that wait for you</h3>
+            <p data-i18n="features.c3Body">Your rooms, saved titles, watch history and friends are there on every screen you sign in to.</p>
+          </div>
+        </article>
       </div>
-      <div class="tutorial-card studio-guide-card hidden" id="auth-tutorial-card" aria-live="polite">
+    </section>
+
+    <section id="experience" class="nx-section nx-steps">
+      <div class="nx-steps-grid">
+        <div class="nx-steps-head">
+          <p class="nx-kicker" data-i18n="guide.kicker">How it works</p>
+          <h2 data-i18n="guide.heading">Three steps to lights down.</h2>
+          <p data-i18n="guide.intro">From the first link to the closing credits.</p>
+        </div>
+        <ol class="nx-step-list">
+          <li class="nx-step">
+            <span class="nx-step-no" aria-hidden="true">01</span>
+            <div class="nx-step-copy">
+              <h3 data-i18n="tut.step1Title">Open a room</h3>
+              <p data-i18n="tut.step1Desc">Sign in, create a room or join with a six-character code. Paste any YouTube, HLS or MP4 link.</p>
+            </div>
+          </li>
+          <li class="nx-step">
+            <span class="nx-step-no" aria-hidden="true">02</span>
+            <div class="nx-step-copy">
+              <h3 data-i18n="tut.step2Title">Bring your people</h3>
+              <p data-i18n="tut.step2Desc">Share a code, a link or a QR. Friends join from the web, Android or the TV in seconds.</p>
+            </div>
+          </li>
+          <li class="nx-step">
+            <span class="nx-step-no" aria-hidden="true">03</span>
+            <div class="nx-step-copy">
+              <h3 data-i18n="tut.step3Title">Press play once</h3>
+              <p data-i18n="tut.step3Desc">Syncora keeps every screen on the same frame while you talk, react and save the moments you loved.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+      <div class="tutorial-card hidden" id="auth-tutorial-card" aria-live="polite">
         <div class="tutorial-top">
           <span class="tutorial-kicker" id="tut-kicker">1 / 3</span>
           <div class="tutorial-dots" role="tablist" aria-label="Guide steps">
@@ -285,6 +332,7 @@
       </div>
       <picture><source type="image/webp" srcset="./assets/cinema-devices.webp" /><img class="rr-device-art" src="./assets/cinema-devices.jpg" alt="" width="1392" height="752" loading="lazy" decoding="async" /></picture>
     </section>
+
     <footer class="studio-footer"><span>Syncora</span><span data-i18n="footer.roomsLine">Watch rooms · Web, TV &amp; Android</span></footer>
   </main>
 

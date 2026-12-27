@@ -205,13 +205,18 @@ function renderFeaturedRoom(room) {
   statusRow.appendChild(codeBadge);
   copy.appendChild(statusRow);
 
-  const title = el("h3", "featured-room-title", room.title || "Syncora Room");
+  const featuredTitle = room.title || "Syncora Room";
+  const title = el("h3", "featured-room-title", featuredTitle);
   title.dir = "auto";
   copy.appendChild(title);
 
-  const sub = el("p", "featured-room-sub", room.mediaTitle || t("room.noVideo"));
-  sub.dir = "auto";
-  copy.appendChild(sub);
+  // Never repeat the room name as its own subtitle
+  const featuredSub = room.mediaTitle || (room.title ? "" : t("room.noVideo"));
+  if (featuredSub && featuredSub.trim().toLowerCase() !== featuredTitle.trim().toLowerCase()) {
+    const sub = el("p", "featured-room-sub", featuredSub);
+    sub.dir = "auto";
+    copy.appendChild(sub);
+  }
 
   const actions = el("div", "featured-room-actions");
   const watchBtn = el("button", "btn-solid featured-watch-btn");
@@ -317,13 +322,18 @@ function renderRoomsGrid(rooms) {
     card.appendChild(mediaBox);
 
     const body = el("div", "room-card-body stream-card-body");
-    const titleEl = el("h3", "room-card-title", room.title || "Syncora Room");
+    const cardTitle = room.title || "Syncora Room";
+    const titleEl = el("h3", "room-card-title", cardTitle);
     titleEl.dir = "auto";
     body.appendChild(titleEl);
 
-    const mediaLine = el("p", "room-card-media", room.mediaTitle || t("room.noVideo"));
-    mediaLine.dir = "auto";
-    body.appendChild(mediaLine);
+    // Never repeat the room name as its own media line
+    const cardMedia = room.mediaTitle || (room.title ? "" : t("room.noVideo"));
+    if (cardMedia && cardMedia.trim().toLowerCase() !== cardTitle.trim().toLowerCase()) {
+      const mediaLine = el("p", "room-card-media", cardMedia);
+      mediaLine.dir = "auto";
+      body.appendChild(mediaLine);
+    }
 
     const metaRow = el("div", "stream-card-meta");
     const membersCount = Array.isArray(room.memberUids) ? room.memberUids.length : 1;

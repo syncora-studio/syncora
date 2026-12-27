@@ -56,7 +56,7 @@ export function applyWebLanguage(pref) {
   const heroBtn = $("google-signin-btn");
   if (heroBtn) {
     const label = store.currentUser ? t("hero.openRooms") : t("hero.getStarted");
-    if (heroBtn.childNodes.length && heroBtn.firstChild?.nodeType === Node.TEXT_NODE) {
+    if (heroBtn.firstChild?.nodeType === Node.TEXT_NODE && heroBtn.firstChild.textContent.trim()) {
       heroBtn.firstChild.textContent = `${label} `;
     }
   }
