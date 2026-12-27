@@ -99,9 +99,9 @@ private data class StartPageTile(
 )
 
 private val START_PAGE_TILES = listOf(
-    StartPageTile("Google", "Web search", "https://www.google.com/?hl=en", Icons.Outlined.Public, Color(0xFFC9D2DF)),
-    StartPageTile("YouTube", "Videos & live", "https://m.youtube.com", Icons.Outlined.PlayCircleOutline, Color(0xFFC9D2DF)),
-    StartPageTile("Archive.org", "Open cinema", "https://archive.org/details/movies", Icons.Outlined.VideoLibrary, Color(0xFFC9D2DF)),
+    StartPageTile("Google", "Web search", "https://www.google.com/?hl=en", Icons.Outlined.Public, Color(0xFFFF5C3D)),
+    StartPageTile("YouTube", "Videos & live", "https://m.youtube.com", Icons.Outlined.PlayCircleOutline, Color(0xFFFFB84D)),
+    StartPageTile("Archive.org", "Open cinema", "https://archive.org/details/movies", Icons.Outlined.VideoLibrary, Color(0xFF2FE098)),
     StartPageTile("Vimeo", "Explore films", "https://vimeo.com/watch", Icons.Outlined.Movie, Color(0xFFC9D2DF)),
     StartPageTile("Dailymotion", "Clips & shows", "https://www.dailymotion.com", Icons.Outlined.Language, Color(0xFFC9D2DF)),
     StartPageTile("Video Lab", "Playback tests", "https://syncora-studio.github.io/syncora/lab/", Icons.Outlined.VideoLibrary, Color(0xFFC9D2DF)),
@@ -269,8 +269,8 @@ fun BrowserStartPage(
                         onClick = { onNavigate(selectedEngine.resolve(searchText)) },
                         shape = CircleShape,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.onBackground,
-                            contentColor = MaterialTheme.colorScheme.background
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         modifier = Modifier
                             .height(48.dp)

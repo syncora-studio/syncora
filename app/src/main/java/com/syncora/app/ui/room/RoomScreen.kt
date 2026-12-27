@@ -74,9 +74,9 @@ import com.syncora.app.data.AppSettingsStore
 import com.syncora.app.data.IncomingMediaIntent
 import com.syncora.app.data.rememberIsOnline
 import com.syncora.app.ui.components.AddLibraryItemSheet
-import com.syncora.app.ui.components.IncomingMediaBanner
 import com.syncora.app.ui.components.LibraryGridPanel
 import com.syncora.app.ui.components.OfflineStatusBanner
+import com.syncora.app.ui.components.QuickMediaActionPill
 import com.syncora.app.ui.components.RoomInviteQrDialog
 import com.syncora.app.ui.components.SettingsSheet
 import com.syncora.app.ui.components.liquidGlass
@@ -100,6 +100,7 @@ fun RoomScreen(
     settingsStore: AppSettingsStore? = null,
     incomingMedia: IncomingMediaIntent? = null,
     onConsumeIncomingMedia: () -> Unit = {},
+    onWatchAlone: (IncomingMediaIntent) -> Unit = {},
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -428,15 +429,17 @@ fun RoomScreen(
                     }
 
                     if (incomingMedia != null) {
-                        IncomingMediaBanner(
+                        QuickMediaActionPill(
                             incoming = incomingMedia,
-                            primaryLabel = stringResource(R.string.incoming_load_now),
-                            secondaryLabel = stringResource(R.string.incoming_queue),
-                            onPrimaryAction = { media ->
+                            onWatchAlone = { media ->
+                                onConsumeIncomingMedia()
+                                onWatchAlone(media)
+                            },
+                            onPlayInCurrentRoom = { media ->
                                 viewModel.loadMediaLink(media.url, media.title)
                                 onConsumeIncomingMedia()
                             },
-                            onSecondaryAction = { media ->
+                            onAddToQueue = { media ->
                                 viewModel.enqueueMediaLink(media.url, media.title)
                                 onConsumeIncomingMedia()
                             },

@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.PictureInPictureAlt
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -371,6 +372,46 @@ fun SettingsSheet(
                     checked = settings.adShieldEnabled,
                     tag = "settings_toggle_adshield",
                     onCheckedChange = settingsStore::setAdShieldEnabled
+                )
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                SettingsToggleRow(
+                    icon = Icons.Outlined.PictureInPictureAlt,
+                    accent = DriftAmber,
+                    title = stringResource(R.string.settings_floating_pill),
+                    subtitle = stringResource(R.string.settings_floating_pill_sub),
+                    checked = settings.floatingPillEnabled && android.provider.Settings.canDrawOverlays(context),
+                    tag = "settings_toggle_floating_pill",
+                    onCheckedChange = { enable ->
+                        if (enable) {
+                            if (android.provider.Settings.canDrawOverlays(context)) {
+                                settingsStore.setFloatingPillEnabled(true)
+                                runCatching {
+                                    context.startService(
+                                        Intent(context, com.syncora.app.service.FloatingPillService::class.java)
+                                    )
+                                }
+                            } else {
+                                settingsStore.setFloatingPillEnabled(true)
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(
+                                            android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                            "package:${context.packageName}".toUri()
+                                        )
+                                    )
+                                }
+                            }
+                        } else {
+                            settingsStore.setFloatingPillEnabled(false)
+                            runCatching {
+                                context.stopService(
+                                    Intent(context, com.syncora.app.service.FloatingPillService::class.java)
+                                )
+                            }
+                        }
+                    }
                 )
             }
 

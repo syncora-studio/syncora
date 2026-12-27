@@ -64,7 +64,7 @@ import com.syncora.app.ui.components.StickerPickerStrip
 import kotlinx.coroutines.delay
 
 private const val LIVE_MESSAGE_TTL_MS = 8_000L
-private const val HUD_AUTO_HIDE_MS = 2_500L
+private const val HUD_AUTO_HIDE_MS = 4_000L
 
 @Composable
 fun FullscreenStageWithLiveChat(

@@ -83,6 +83,27 @@ select optgroup {
   color: #f5f2ec !important;
 }
 
+[data-theme="light"] select,
+[data-theme="light"] option,
+[data-theme="light"] optgroup {
+  color-scheme: light;
+}
+
+[data-theme="light"] select,
+[data-theme="light"] #landing-lang-select.setting-select,
+[data-theme="light"] .setting-select,
+[data-theme="light"] .rate-select {
+  background-color: #f4f5f8 !important;
+  color: #14171f !important;
+  border-color: rgba(20, 23, 31, 0.18) !important;
+}
+
+[data-theme="light"] select option,
+[data-theme="light"] select optgroup {
+  background-color: #ffffff !important;
+  color: #14171f !important;
+}
+
 /* Base obsidian canvas — zero fixed-attachment gradient repaints */
 html,
 body,
@@ -367,30 +388,6 @@ textarea,
   cursor: pointer;
 }
 
-#landing-settings-btn {
-  width: 40px;
-  height: 40px;
-  min-height: 40px;
-  padding: 0 !important;
-  border-radius: 50%;
-  background: transparent !important;
-  border: 1px solid var(--cp-border) !important;
-  color: var(--cp-ink-2) !important;
-  box-shadow: none !important;
-  transition: transform 180ms ease, background 180ms ease, color 180ms ease;
-}
-
-#landing-settings-btn:hover {
-  background: var(--cp-surface-2) !important;
-  color: var(--cp-ink) !important;
-  border-color: var(--cp-border-strong) !important;
-  transform: rotate(22deg);
-}
-
-#landing-settings-btn .settings-btn-label {
-  display: none !important;
-}
-
 /* ============================================================================
  * 3. TACTILE CINEMA PULSE BUTTONS (Magnetic Sheen + Spring Press)
  * ============================================================================ */
@@ -648,12 +645,13 @@ textarea,
 }
 
 #auth-view .studio-hero h1 {
-  font-size: clamp(38px, 5vw, 68px);
+  font-size: clamp(36px, 4.6vw, 66px);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.09;
+  line-height: 1.1;
   color: var(--cp-ink);
   margin: 0 0 16px;
+  white-space: normal !important;
 }
 
 #auth-view .studio-hero h1 em {
@@ -689,6 +687,49 @@ textarea,
   height: 52px;
   padding: 0 24px;
   font-size: 15px;
+}
+
+.cp-hero-apk-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.cp-hero-apk-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 184, 77, 0.34);
+  background: rgba(22, 24, 31, 0.78);
+  color: var(--cp-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.cp-hero-apk-link svg {
+  color: var(--cp-amber);
+  flex-shrink: 0;
+}
+
+.cp-hero-apk-link:hover {
+  border-color: rgba(255, 184, 77, 0.68);
+  background: rgba(31, 34, 44, 0.92);
+  transform: translateY(-1px);
+}
+
+.cp-hero-apk-meta {
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cp-amber);
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid rgba(245, 242, 236, 0.16);
 }
 
 /* Interactive Hero Live Room Preview Card (Blur Layer 3 of <= 4) */
@@ -1119,12 +1160,52 @@ textarea,
   text-align: center;
   font-size: 13px;
   letter-spacing: 0.08em;
+  color: var(--cp-ink) !important;
+}
+
+.join-inline-compact #join-code-input::placeholder {
+  color: var(--cp-ink-2);
+  opacity: 0.72;
+  letter-spacing: 0.03em;
 }
 
 .join-inline-compact #join-room-btn,
 .join-inline-compact #open-tv-qr-btn {
   height: 44px;
   padding: 0 16px;
+}
+
+.join-inline-compact #open-tv-qr-btn {
+  border: 1px solid var(--cp-border-strong);
+  background: var(--cp-surface-2);
+  color: var(--cp-ink);
+  font-weight: 550;
+}
+
+.join-inline-compact #open-tv-qr-btn:hover {
+  border-color: rgba(255, 92, 61, 0.48);
+  background: var(--cp-surface-3);
+}
+
+#lobby-view .lobby-apk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 184, 77, 0.34);
+  background: rgba(255, 184, 77, 0.09);
+  color: var(--cp-amber);
+  font-weight: 650;
+  font-size: 12.5px;
+  text-decoration: none;
+  border-radius: 999px;
+}
+
+#lobby-view .lobby-apk-btn:hover {
+  background: rgba(255, 184, 77, 0.16);
+  border-color: rgba(255, 184, 77, 0.62);
+  color: var(--cp-ink);
 }
 
 /* Featured "Continue Watching" Banner */
@@ -1211,8 +1292,10 @@ textarea,
   margin: 2px 0 0;
   font-size: clamp(22px, 2.7vw, 34px);
   font-weight: 700;
-  line-height: 1.16;
+  line-height: 1.18;
   color: var(--cp-ink);
+  text-align: start;
+  overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1399,6 +1482,8 @@ textarea,
   font-weight: 650;
   line-height: 1.32;
   color: var(--cp-ink);
+  text-align: start;
+  overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1594,9 +1679,11 @@ textarea,
     position: fixed;
     z-index: 45;
     inset: auto 12px calc(10px + env(safe-area-inset-bottom)) 12px;
+    display: flex;
+    flex-direction: row !important;
     width: auto;
     max-width: 520px;
-    margin: 0 auto;
+    margin: 0 auto !important;
     padding: 6px;
     border-radius: 999px;
     background: rgba(22, 24, 31, 0.90);
@@ -1611,6 +1698,7 @@ textarea,
     min-height: 48px;
     padding: 4px 2px;
     font-size: 12px;
+    justify-content: center;
   }
   #lobby-view .lobby-container {
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
@@ -1635,6 +1723,331 @@ textarea,
   .join-inline-compact { width: 100%; }
   .join-inline-compact #join-code-input { flex: 1; width: auto !important; }
   .featured-room-banner { min-height: 200px; }
+}
+
+/* ============================================================================
+ * 9. INTERACTIVE 4-DEVICE DOWNLOAD HUB (Android / Desktop / TV / Web)
+ * ============================================================================ */
+#auth-view .cp-device-hub-section {
+  display: block;
+}
+
+.cp-device-hub {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cp-device-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cp-device-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--cp-border);
+  background: var(--cp-surface);
+  color: var(--cp-ink-2);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 160ms ease;
+}
+
+.cp-device-tab:hover {
+  background: var(--cp-surface-2);
+  color: var(--cp-ink);
+  border-color: var(--cp-border-strong);
+}
+
+.cp-device-tab.active {
+  background: linear-gradient(135deg, rgba(255, 92, 61, 0.20), rgba(255, 184, 77, 0.10));
+  border-color: rgba(255, 92, 61, 0.56);
+  color: var(--cp-ink);
+  font-weight: 650;
+}
+
+.cp-device-tab:active {
+  transform: scale(0.97);
+}
+
+.cp-device-panels {
+  position: relative;
+}
+
+.cp-device-panel {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: clamp(22px, 3vw, 32px);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse 60% 100% at 95% 50%, rgba(255, 92, 61, 0.10), transparent 65%),
+    var(--cp-surface);
+  border: 1px solid var(--cp-border-strong);
+  box-shadow: var(--cp-shadow-card);
+}
+
+.cp-device-panel.active {
+  display: flex;
+  animation: cp-device-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cp-device-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cp-device-copy {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cp-device-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cp-device-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 184, 77, 0.14);
+  border: 1px solid rgba(255, 184, 77, 0.34);
+  color: var(--cp-amber);
+  font-family: var(--font-code);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cp-device-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cp-surface-2);
+  border: 1px solid var(--cp-border);
+  color: var(--cp-ink-2);
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.cp-device-copy h3 {
+  margin: 4px 0 0;
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 700;
+  color: var(--cp-ink);
+}
+
+.cp-device-copy p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--cp-ink-2);
+  max-width: 58ch;
+}
+
+.cp-device-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cp-device-actions .studio-primary,
+.cp-device-actions .studio-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  text-decoration: none;
+}
+
+.cp-phone-apk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  border-radius: 18px;
+  background: var(--cp-surface);
+  border: 1px solid rgba(255, 184, 77, 0.28);
+}
+
+.cp-device-hub[data-active-device="android"] .cp-phone-apk-bar {
+  display: none;
+}
+
+.cp-phone-apk-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: var(--cp-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cp-phone-apk-copy svg {
+  color: var(--cp-amber);
+  flex-shrink: 0;
+}
+
+.cp-phone-apk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  font-size: 13.5px;
+  text-decoration: none;
+}
+
+/* Prune desktop-only buttons & cramped header clutter on mobile phones */
+@media (max-width: 700px) {
+  #auth-view .studio-nav {
+    display: none !important;
+  }
+  #auth-view .studio-kicker {
+    white-space: normal;
+    flex-wrap: wrap;
+    line-height: 1.35;
+  }
+  #lobby-view .topbar {
+    gap: 6px;
+    padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+  }
+  #lobby-view .topbar-right {
+    gap: 6px;
+    min-width: 0;
+  }
+  #lobby-view .lobby-apk-btn {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  #lobby-view #open-create-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+  #lobby-view .nav-icon-btn,
+  #lobby-view #signout-btn {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .cp-desktop-tab {
+    display: none !important;
+  }
+  .cp-device-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .cp-device-tab {
+    justify-content: center;
+    padding: 8px 6px;
+    font-size: 12.5px;
+    text-align: center;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 54px;
+    border-radius: 16px;
+  }
+  .cp-device-actions,
+  .cp-phone-apk-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .cp-device-actions .studio-primary,
+  .cp-device-actions .studio-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 520px) {
+  #auth-view .studio-header-inner {
+    padding-inline: 14px;
+    gap: 8px;
+  }
+  #auth-view .studio-header-actions {
+    gap: 6px;
+    min-width: 0;
+  }
+  #landing-lang-select.setting-select {
+    display: inline-block !important;
+    min-width: 82px;
+    max-width: 108px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  #nav-signin-btn {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 14px !important;
+    font-size: 12.5px;
+  }
+  #auth-view .studio-hero .studio-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #auth-view .studio-hero .studio-primary,
+  #auth-view .studio-hero .studio-secondary,
+  .cp-hero-apk-link {
+    width: 100%;
+    justify-content: center;
+  }
+  .cp-hero-apk-meta {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  #lobby-view .brand-word,
+  #lobby-view #open-create-btn span {
+    display: none;
+  }
+  #lobby-view #open-create-btn {
+    min-width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .join-inline-compact {
+    gap: 6px;
+  }
+  .join-inline-compact #join-room-btn,
+  .join-inline-compact #open-tv-qr-btn {
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

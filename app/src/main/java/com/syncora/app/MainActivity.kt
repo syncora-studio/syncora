@@ -1,7 +1,10 @@
 package com.syncora.app
 
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -50,10 +53,12 @@ import com.syncora.app.data.buildLocalizedConfiguration
 import com.syncora.app.data.createLocalizedContext
 import com.syncora.app.data.isRtlLanguage
 import com.syncora.app.data.resolveEffectiveLanguage
+import com.syncora.app.service.FloatingPillService
 import com.syncora.app.ui.lobby.LobbyScreen
 import com.syncora.app.ui.lobby.LobbyViewModel
 import com.syncora.app.ui.room.RoomScreen
 import com.syncora.app.ui.room.RoomViewModel
+import com.syncora.app.ui.room.SoloPlayerScreen
 import com.syncora.app.firebase.configureAppCheck
 import com.syncora.app.ui.theme.PhaseSyncTheme
 import com.google.firebase.Firebase
@@ -67,8 +72,14 @@ import kotlinx.coroutines.flow.asStateFlow
 class MainActivity : ComponentActivity() {
 
     private var presence: AppPresence? = null
+    private lateinit var settingsStore: AppSettingsStore
     private val _pendingIncomingMedia = MutableStateFlow<IncomingMediaIntent?>(null)
     private val pendingIncomingMedia = _pendingIncomingMedia.asStateFlow()
+    private val _activeSoloMedia = MutableStateFlow<IncomingMediaIntent?>(null)
+    private val activeSoloMedia = _activeSoloMedia.asStateFlow()
+    private val _openBrowserTrigger = MutableStateFlow(0)
+    private val openBrowserTrigger = _openBrowserTrigger.asStateFlow()
+    private var pendingClipboardRead = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -102,8 +113,8 @@ class MainActivity : ComponentActivity() {
                 .build()
         }
         enableEdgeToEdge()
+        settingsStore = AppSettingsStore(applicationContext)
         captureIncomingIntent(intent)
-        val settingsStore = AppSettingsStore(applicationContext)
         setContent {
             val settings by settingsStore.settings.collectAsStateWithLifecycle()
             val systemDark = isSystemInDarkTheme()
@@ -137,13 +148,34 @@ class MainActivity : ComponentActivity() {
             ) {
                 PhaseSyncTheme(darkTheme = darkTheme) {
                     val incomingMedia by pendingIncomingMedia.collectAsStateWithLifecycle()
-                    AppNavigation(
-                        settings = settings,
-                        settingsStore = settingsStore,
-                        incomingMedia = incomingMedia,
-                        onConsumeIncomingMedia = { _pendingIncomingMedia.value = null },
-                        onActiveRoomChanged = { code -> presence?.setActiveRoom(code) }
-                    )
+                    val soloMedia by activeSoloMedia.collectAsStateWithLifecycle()
+                    val browserTrigger by openBrowserTrigger.collectAsStateWithLifecycle()
+                    if (soloMedia != null) {
+                        SoloPlayerScreen(
+                            media = soloMedia!!,
+                            adShieldEnabled = settings.adShieldEnabled,
+                            preferredQuality = settings.preferredQuality,
+                            fitModeCover = settings.fitModeCover,
+                            onUpgradeToWatchParty = { item ->
+                                _activeSoloMedia.value = null
+                                _pendingIncomingMedia.value = item
+                            },
+                            onClose = { _activeSoloMedia.value = null }
+                        )
+                    } else {
+                        AppNavigation(
+                            settings = settings,
+                            settingsStore = settingsStore,
+                            incomingMedia = incomingMedia,
+                            openBrowserTrigger = browserTrigger,
+                            onConsumeIncomingMedia = { _pendingIncomingMedia.value = null },
+                            onWatchAlone = { item ->
+                                _pendingIncomingMedia.value = null
+                                _activeSoloMedia.value = item
+                            },
+                            onActiveRoomChanged = { code -> presence?.setActiveRoom(code) }
+                        )
+                    }
                 }
             }
         }
@@ -152,6 +184,12 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         presence?.start()
+        if (::settingsStore.isInitialized &&
+            settingsStore.settings.value.floatingPillEnabled &&
+            Settings.canDrawOverlays(this)
+        ) {
+            runCatching { startService(Intent(this, FloatingPillService::class.java)) }
+        }
     }
 
     override fun onStop() {
@@ -177,16 +215,49 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && pendingClipboardRead) {
+            pendingClipboardRead = false
+            readClipboardIntoIncomingPill()
+        }
+    }
+
+    private fun readClipboardIntoIncomingPill() {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+        val raw = runCatching {
+            cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString().orEmpty()
+        }.getOrDefault("")
+        val url = SharedMediaIntentParser.extractFirstHttpUrl(raw) ?: return
+        val parsed = SharedMediaIntentParser.parseRaw(
+            action = Intent.ACTION_SEND,
+            extraText = url,
+            extraSubject = null,
+            dataUriString = null,
+            mimeType = "text/plain"
+        ) ?: return
+        if (parsed.errorMessage.isNullOrBlank() && parsed.url.isNotBlank()) {
+            _pendingIncomingMedia.value = parsed.copy(sourceLabel = "Clipboard link")
+        }
+    }
+
     private fun captureIncomingIntent(intent: Intent?) {
+        if (intent == null) return
+        if (intent.getBooleanExtra(SharedMediaIntentParser.EXTRA_OPEN_BROWSER, false)) {
+            _openBrowserTrigger.value += 1
+            intent.removeExtra(SharedMediaIntentParser.EXTRA_OPEN_BROWSER)
+        }
+        if (intent.getBooleanExtra(FloatingPillService.EXTRA_READ_CLIPBOARD, false)) {
+            pendingClipboardRead = true
+            intent.removeExtra(FloatingPillService.EXTRA_READ_CLIPBOARD)
+        }
         val parsed = SharedMediaIntentParser.parse(intent) ?: return
         _pendingIncomingMedia.value = parsed
-        // Clear handled action/data so configuration changes do not re-trigger the banner.
-        if (intent != null) {
-            intent.action = Intent.ACTION_MAIN
-            intent.data = null
-            intent.removeExtra(Intent.EXTRA_TEXT)
-            intent.removeExtra(Intent.EXTRA_SUBJECT)
-        }
+        // Clear handled action/data so configuration changes do not re-trigger the pill.
+        intent.action = Intent.ACTION_MAIN
+        intent.data = null
+        intent.removeExtra(Intent.EXTRA_TEXT)
+        intent.removeExtra(Intent.EXTRA_SUBJECT)
     }
 }
 
@@ -195,7 +266,9 @@ fun AppNavigation(
     settings: AppSettings,
     settingsStore: AppSettingsStore,
     incomingMedia: IncomingMediaIntent? = null,
+    openBrowserTrigger: Int = 0,
     onConsumeIncomingMedia: () -> Unit = {},
+    onWatchAlone: (IncomingMediaIntent) -> Unit = {},
     onActiveRoomChanged: (String) -> Unit = {}
 ) {
     var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
@@ -229,7 +302,9 @@ fun AppNavigation(
                     settings = settings,
                     settingsStore = settingsStore,
                     incomingMedia = incomingMedia,
+                    openBrowserTrigger = openBrowserTrigger,
                     onConsumeIncomingMedia = onConsumeIncomingMedia,
+                    onWatchAlone = onWatchAlone,
                     onActiveRoomChanged = onActiveRoomChanged
                 )
             }
@@ -243,7 +318,9 @@ private fun AuthenticatedNavGraph(
     settings: AppSettings,
     settingsStore: AppSettingsStore,
     incomingMedia: IncomingMediaIntent?,
+    openBrowserTrigger: Int,
     onConsumeIncomingMedia: () -> Unit,
+    onWatchAlone: (IncomingMediaIntent) -> Unit,
     onActiveRoomChanged: (String) -> Unit
 ) {
     val navController = rememberNavController()
@@ -272,7 +349,9 @@ private fun AuthenticatedNavGraph(
                 settings = settings,
                 settingsStore = settingsStore,
                 incomingMedia = incomingMedia,
+                openBrowserTrigger = openBrowserTrigger,
                 onConsumeIncomingMedia = onConsumeIncomingMedia,
+                onWatchAlone = onWatchAlone,
                 onOpenRoom = { roomCode ->
                     navController.navigate("room/$roomCode") {
                         launchSingleTop = true
@@ -311,6 +390,7 @@ private fun AuthenticatedNavGraph(
                 settingsStore = settingsStore,
                 incomingMedia = incomingMedia,
                 onConsumeIncomingMedia = onConsumeIncomingMedia,
+                onWatchAlone = onWatchAlone,
                 onBack = { navController.popBackStack() }
             )
         }

@@ -115,14 +115,26 @@ object BrowserDiagnosticLog {
         synchronized(lock) {
             refererByUrl[cleanStream] = cleanRef
         }
+        com.syncora.app.data.StreamFallbackRegistry.recordContext(
+            streamUrl = cleanStream,
+            sourcePageUrl = cleanRef,
+            headers = mapOf("Referer" to cleanRef)
+        )
     }
 
     fun getReferer(streamUrl: String): String? {
         val clean = streamUrl.trim()
         if (clean.isEmpty()) return null
-        return synchronized(lock) {
+        val cached = synchronized(lock) {
             refererByUrl[clean]
         }
+        if (!cached.isNullOrBlank()) return cached
+        return com.syncora.app.data.StreamFallbackRegistry
+            .getHeadersFor(clean)
+            .entries
+            .firstOrNull { it.key.equals("Referer", ignoreCase = true) }
+            ?.value
+            ?.takeIf { it.isNotBlank() }
     }
 
     fun originFromUrl(rawUrl: String): String {

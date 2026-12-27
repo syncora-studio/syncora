@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Optional opt-in floating quick-launch pill (disabled by default in Settings) -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <uses-feature
         android:name="android.software.leanback"
@@ -54,9 +56,13 @@
                 <data android:scheme="http" />
                 <data android:scheme="https" />
                 <data android:scheme="content" />
+                <data android:scheme="file" />
                 <data android:mimeType="video/*" />
                 <data android:mimeType="application/vnd.apple.mpegurl" />
+                <data android:mimeType="application/vnd.apple.mpegURL" />
                 <data android:mimeType="application/x-mpegurl" />
+                <data android:mimeType="application/x-mpegURL" />
+                <data android:mimeType="application/dash+xml" />
             </intent-filter>
 
             <!-- Handle direct YouTube links -->
@@ -92,11 +98,29 @@
                 <data android:host="*" />
                 <data android:pathPattern=".*\\.mp4" />
                 <data android:pathPattern=".*\\.m3u8" />
+                <data android:pathPattern=".*\\.mpd" />
                 <data android:pathPattern=".*\\.mkv" />
                 <data android:pathPattern=".*\\.webm" />
                 <data android:pathPattern=".*\\.mov" />
+                <data android:pathPattern=".*\\.flv" />
+                <data android:pathPattern=".*\\.avi" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".service.FloatingPillService"
+            android:exported="false" />
+
+        <service
+            android:name=".service.SyncoraQuickTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_syncora_mark"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

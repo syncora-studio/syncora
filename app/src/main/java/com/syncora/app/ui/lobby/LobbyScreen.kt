@@ -85,11 +85,11 @@ import com.syncora.app.ui.components.AddLibraryItemSheet
 import com.syncora.app.ui.components.AppUpdateBanner
 import com.syncora.app.ui.components.FriendsPanel
 import com.syncora.app.ui.components.HistoryPanel
-import com.syncora.app.ui.components.IncomingMediaBanner
 import com.syncora.app.ui.components.LibraryGridPanel
 import com.syncora.app.ui.components.OfflineStatusBanner
 import com.syncora.app.ui.components.PlayInAppUpdateBanner
 import com.syncora.app.ui.components.ProfileSheet
+import com.syncora.app.ui.components.QuickMediaActionPill
 import com.syncora.app.ui.components.RoomInvitesBanner
 import com.syncora.app.ui.components.SettingsSheet
 import com.syncora.app.ui.components.TvPairApproveDialog
@@ -109,7 +109,9 @@ fun LobbyScreen(
     settings: AppSettings = AppSettings(),
     settingsStore: AppSettingsStore? = null,
     incomingMedia: IncomingMediaIntent? = null,
+    openBrowserTrigger: Int = 0,
     onConsumeIncomingMedia: () -> Unit = {},
+    onWatchAlone: (IncomingMediaIntent) -> Unit = {},
     onOpenRoom: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -147,6 +149,8 @@ fun LobbyScreen(
     var availableUpdate by remember { mutableStateOf<AppUpdateInfo?>(null) }
     var dismissedUpdateKey by remember { mutableStateOf<String?>(null) }
     var lastUpdateCheckMs by remember { mutableLongStateOf(0L) }
+    var clipboardMedia by remember { mutableStateOf<IncomingMediaIntent?>(null) }
+    var lastPromptedClipUrl by remember { mutableStateOf("") }
     val isOnline by rememberIsOnline()
     var retryTick by remember { mutableIntStateOf(0) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -166,16 +170,47 @@ fun LobbyScreen(
 
     DisposableEffect(lifecycleOwner, isOnline) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME && isOnline) {
-                playUpdateManager.checkOnResume()
-                val now = System.currentTimeMillis()
-                if (now - lastUpdateCheckMs > AppUpdateChecker.AUTO_CHECK_INTERVAL_MS) {
-                    retryTick += 1
+            if (event == Lifecycle.Event.ON_RESUME) {
+                if (isOnline) {
+                    playUpdateManager.checkOnResume()
+                    val now = System.currentTimeMillis()
+                    if (now - lastUpdateCheckMs > AppUpdateChecker.AUTO_CHECK_INTERVAL_MS) {
+                        retryTick += 1
+                    }
+                }
+                // Zero-permission clipboard check when returning from another app (e.g. Anime Slayer)
+                if (incomingMedia == null) {
+                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                    val rawClip = runCatching {
+                        cm?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
+                    }.getOrDefault("")
+                    val url = SharedMediaIntentParser.extractFirstHttpUrl(rawClip)
+                    if (!url.isNullOrBlank() && url != lastPromptedClipUrl) {
+                        val parsed = SharedMediaIntentParser.parseRaw(
+                            action = Intent.ACTION_SEND,
+                            extraText = url,
+                            extraSubject = null,
+                            dataUriString = null,
+                            mimeType = "text/plain"
+                        )
+                        if (parsed != null && parsed.errorMessage.isNullOrBlank() && parsed.url.isNotBlank() &&
+                            parsed.tvPairCode.isBlank() && parsed.roomCode.isBlank()
+                        ) {
+                            lastPromptedClipUrl = url
+                            clipboardMedia = parsed.copy(sourceLabel = "Clipboard link")
+                        }
+                    }
                 }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(openBrowserTrigger) {
+        if (openBrowserTrigger > 0) {
+            activeTab = 1
+        }
     }
 
     LaunchedEffect(isOnline, retryTick) {
@@ -237,8 +272,9 @@ fun LobbyScreen(
         val availWidth = maxWidth
         val availHeight = maxHeight
         val foldState = rememberFoldAwareLayoutState(availWidth, availHeight)
-        val useSideRail = availWidth >= 680.dp || foldState.isTv
-        val expandRailLabels = availWidth >= 1020.dp || foldState.isTv
+        val isShortLandscape = availHeight < 500.dp && availWidth >= 560.dp && !foldState.isTv
+        val useSideRail = availWidth >= 680.dp || isShortLandscape || foldState.isTv
+        val expandRailLabels = (availWidth >= 1020.dp && !isShortLandscape) || foldState.isTv
         val isInlineHero = availWidth >= 680.dp
         val columnCount = when {
             foldState.isTv -> 3
@@ -328,6 +364,7 @@ fun LobbyScreen(
                         friendsCount = friends.size,
                         requestsBadgeCount = incomingFriendRequests.size,
                         expanded = expandRailLabels,
+                        compactVertical = isShortLandscape,
                         isTv = foldState.isTv,
                         onSelectTab = { activeTab = it },
                         onPrimaryAction = {
@@ -343,6 +380,7 @@ fun LobbyScreen(
                         .weight(1f)
                         .fillMaxHeight()
                 ) {
+                    if (!(isShortLandscape && activeTab == 1)) {
                     Surface(
                         color = Color.Transparent,
                         modifier = Modifier.fillMaxWidth()
@@ -355,7 +393,11 @@ fun LobbyScreen(
                                     .align(Alignment.CenterHorizontally)
                                     .padding(
                                         horizontal = 16.dp,
-                                        vertical = if (activeTab == 1 && !useSideRail) 4.dp else 10.dp
+                                        vertical = when {
+                                            isShortLandscape -> 4.dp
+                                            activeTab == 1 && !useSideRail -> 4.dp
+                                            else -> 10.dp
+                                        }
                                     ),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
@@ -473,6 +515,7 @@ fun LobbyScreen(
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
                     }
+                    }
 
                     Column(
                         modifier = Modifier
@@ -520,22 +563,32 @@ fun LobbyScreen(
                             }
                         }
 
-                        if (incomingMedia != null && incomingMedia.tvPairCode.isBlank() && incomingMedia.roomCode.isBlank()) {
-                            IncomingMediaBanner(
-                                incoming = incomingMedia,
-                                primaryLabel = stringResource(R.string.incoming_create_room),
-                                onPrimaryAction = { media ->
+                        val activePillMedia = incomingMedia?.takeIf {
+                            it.tvPairCode.isBlank() && it.roomCode.isBlank()
+                        } ?: clipboardMedia
+                        if (activePillMedia != null) {
+                            QuickMediaActionPill(
+                                incoming = activePillMedia,
+                                onWatchAlone = { media ->
+                                    if (media == incomingMedia) onConsumeIncomingMedia() else clipboardMedia = null
+                                    onWatchAlone(media)
+                                },
+                                onCreateRoom = { media ->
                                     viewModel.createRoom(
                                         title = media.title.take(80).ifBlank { defaultRoomTitle },
                                         initialMediaUrl = media.url,
                                         onCreated = { code ->
-                                            onConsumeIncomingMedia()
+                                            if (media == incomingMedia) onConsumeIncomingMedia() else clipboardMedia = null
                                             onOpenRoom(code)
                                         }
                                     )
                                 },
-                                onDismiss = onConsumeIncomingMedia,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                                onDismiss = {
+                                    if (activePillMedia == incomingMedia) onConsumeIncomingMedia() else clipboardMedia = null
+                                },
+                                modifier = Modifier
+                                    .align(Alignment.CenterHorizontally)
+                                    .padding(horizontal = 16.dp, vertical = 6.dp)
                             )
                         }
 
@@ -552,6 +605,7 @@ fun LobbyScreen(
                             1 -> MediaBrowserScreen(
                                 adShieldEnabled = settings.adShieldEnabled,
                                 busy = busy,
+                                isShortLandscape = isShortLandscape,
                                 onToggleAdShield = { settingsStore?.setAdShieldEnabled(it) },
                                 onWatchWithFriends = { title, url, posterUrl ->
                                     viewModel.createRoom(

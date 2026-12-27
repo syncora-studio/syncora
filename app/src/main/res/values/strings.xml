@@ -473,4 +473,19 @@
     <string name="sync_state_syncing">Syncing</string>
     <string name="sync_state_free">Free watch</string>
     <string name="sync_state_ready">Ready</string>
+
+    <!-- Quick Media Pill, Solo Player & Floating Pill -->
+    <string name="player_switching_source">Switching to best playable source…</string>
+    <string name="quick_pill_local_hint">Local video — watch alone in Syncora.</string>
+    <string name="quick_pill_local_badge">LOCAL</string>
+    <string name="quick_pill_watch_alone">Watch alone</string>
+    <string name="quick_pill_create_room">Create room</string>
+    <string name="solo_player_back">Back</string>
+    <string name="solo_player_title_default">Now playing</string>
+    <string name="solo_player_watch_party">Watch party</string>
+    <string name="solo_player_rotate">Rotate screen</string>
+    <string name="floating_pill_paste">Paste</string>
+    <string name="floating_pill_browser">Browser</string>
+    <string name="settings_floating_pill">Floating quick pill</string>
+    <string name="settings_floating_pill_sub">Show an optional floating shortcut over other apps to open or paste video links in Syncora</string>
 </resources>

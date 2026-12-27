@@ -80,6 +80,7 @@ fun BrowserAddressBar(
     adShieldEnabled: Boolean,
     totalBlocked: Int,
     mainStreamCount: Int,
+    slim: Boolean = false,
     onAddressChange: (String) -> Unit,
     onGo: () -> Unit,
     onBack: () -> Unit,
@@ -89,14 +90,20 @@ fun BrowserAddressBar(
     onOpenExplorer: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val activeIconTint = MaterialTheme.colorScheme.onSurface
+    val disabledIconTint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 6.dp)
-            .liquidGlass(RoundedCornerShape(22.dp))
-            .padding(horizontal = 4.dp, vertical = 3.dp),
+            .padding(
+                horizontal = if (slim) 6.dp else 8.dp,
+                vertical = if (slim) 2.dp else 6.dp
+            )
+            .liquidGlass(RoundedCornerShape(if (slim) 18.dp else 22.dp))
+            .padding(horizontal = 4.dp, vertical = if (slim) 1.dp else 3.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
+        horizontalArrangement = Arrangement.spacedBy(if (slim) 2.dp else 2.dp)
     ) {
         IconButton(
             onClick = onBack,
@@ -108,6 +115,7 @@ fun BrowserAddressBar(
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                 contentDescription = stringResource(R.string.browser_cd_back),
+                tint = if (!showStartPage) activeIconTint else disabledIconTint,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -122,6 +130,7 @@ fun BrowserAddressBar(
                 Icon(
                     imageVector = Icons.Outlined.Home,
                     contentDescription = stringResource(R.string.explorer_home_label),
+                    tint = activeIconTint,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -134,6 +143,7 @@ fun BrowserAddressBar(
                 Text(
                     text = stringResource(R.string.browser_address_hint),
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -148,16 +158,34 @@ fun BrowserAddressBar(
                     )
                 }
             } else null,
+            trailingIcon = if (addressText.isNotEmpty()) {
+                {
+                    IconButton(
+                        onClick = { onAddressChange("") },
+                        modifier = Modifier.testTag("browser_clear_url_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = stringResource(R.string.browser_cd_reload),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            } else null,
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
             shape = CircleShape,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
             keyboardActions = KeyboardActions(onGo = { onGo() }),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.85f),
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.65f)
+                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.78f),
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.90f),
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.72f),
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                cursorColor = MaterialTheme.colorScheme.primary
             ),
             modifier = Modifier
                 .weight(1f)
@@ -244,6 +272,7 @@ fun BrowserAddressBar(
             Icon(
                 imageVector = if (isLoading) Icons.Outlined.Close else Icons.Outlined.Refresh,
                 contentDescription = stringResource(R.string.browser_cd_reload),
+                tint = if (!showStartPage) activeIconTint else disabledIconTint,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -391,8 +420,10 @@ fun DetectedVideoFloatingPill(
     bestGroup: ExplorerVideoGroup,
     totalMainCount: Int,
     busy: Boolean,
+    slim: Boolean = false,
     onOpenExplorer: () -> Unit,
     onPrimaryAction: (title: String, url: String, posterUrl: String) -> Unit,
+    onDismiss: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val best = bestGroup.primary
@@ -412,11 +443,14 @@ fun DetectedVideoFloatingPill(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .liquidGlass(RoundedCornerShape(24.dp), elevated = true)
-            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .liquidGlass(RoundedCornerShape(if (slim) 18.dp else 24.dp), elevated = true)
+            .padding(
+                horizontal = if (slim) 8.dp else 10.dp,
+                vertical = if (slim) 3.dp else 8.dp
+            )
             .testTag("browser_detected_banner"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(if (slim) 6.dp else 8.dp)
     ) {
         Surface(
             color = accent.copy(alpha = 0.16f),
@@ -503,6 +537,22 @@ fun DetectedVideoFloatingPill(
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1
+                )
+            }
+        }
+
+        if (onDismiss != null) {
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .tvFocusHalo(CircleShape)
+                    .testTag("browser_detected_dismiss_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Close,
+                    contentDescription = stringResource(R.string.browser_exit_fs_cd),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }

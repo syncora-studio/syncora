@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.net.Uri
 import android.view.ViewGroup
+import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -23,7 +24,9 @@ import androidx.core.graphics.toColorInt
 import androidx.core.net.toUri
 import com.syncora.app.data.LocalPlayerTelemetry
 import com.syncora.app.data.MediaUrlParser
+import com.syncora.app.data.StreamFallbackRegistry
 import com.syncora.app.ui.browser.ANTI_ADBLOCK_AND_REDIRECT_JS
+import com.syncora.app.ui.browser.BrowserDiagnosticLog
 import com.syncora.app.ui.browser.TRANSPARENT_GIF_BYTES
 import java.io.ByteArrayInputStream
 
@@ -73,6 +76,14 @@ fun EmbedRoomWebViewPlayer(
                     javaScriptCanOpenWindowsAutomatically = false
                     useWideViewPort = true
                     loadWithOverviewMode = true
+                    BrowserDiagnosticLog.lastUserAgent.takeIf { it.isNotBlank() }?.let { ua ->
+                        userAgentString = ua
+                    }
+                }
+                runCatching {
+                    val cm = CookieManager.getInstance()
+                    cm.setAcceptCookie(true)
+                    cm.setAcceptThirdPartyCookies(this, true)
                 }
                 webChromeClient = object : WebChromeClient() {
                     override fun onCreateWindow(
@@ -158,14 +169,18 @@ fun EmbedRoomWebViewPlayer(
                 webViewRef = this
                 if (embedUrl.isNotBlank()) {
                     lastLoadedUrl = embedUrl
-                    loadUrl(embedUrl)
+                    val headers = StreamFallbackRegistry.getHeadersFor(embedUrl)
+                        .filterKeys { it.equals("Referer", ignoreCase = true) || it.equals("Origin", ignoreCase = true) }
+                    if (headers.isNotEmpty()) loadUrl(embedUrl, headers) else loadUrl(embedUrl)
                 }
             }
         },
         update = { webView ->
             if (embedUrl.isNotBlank() && lastLoadedUrl != embedUrl) {
                 lastLoadedUrl = embedUrl
-                webView.loadUrl(embedUrl)
+                val headers = StreamFallbackRegistry.getHeadersFor(embedUrl)
+                    .filterKeys { it.equals("Referer", ignoreCase = true) || it.equals("Origin", ignoreCase = true) }
+                if (headers.isNotEmpty()) webView.loadUrl(embedUrl, headers) else webView.loadUrl(embedUrl)
             }
         }
     )

@@ -197,14 +197,18 @@ fun YouTubeSyncPlayer(
                 val tapDetector = GestureDetector(
                     context,
                     object : GestureDetector.SimpleOnGestureListener() {
-                        override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                        override fun onDown(e: MotionEvent): Boolean = true
+
+                        override fun onSingleTapUp(e: MotionEvent): Boolean {
                             currentOnStageTap()
-                            return false
+                            return true
                         }
                     }
                 )
-                setOnTouchListener { _, ev ->
-                    tapDetector.onTouchEvent(ev)
+                setOnTouchListener { view, ev ->
+                    if (tapDetector.onTouchEvent(ev)) {
+                        view.performClick()
+                    }
                     false
                 }
                 settings.apply {

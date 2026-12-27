@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.toColorInt
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
@@ -33,8 +35,10 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import com.syncora.app.R
 import com.syncora.app.data.LocalPlayerTelemetry
 import com.syncora.app.data.MediaUrlParser
+import com.syncora.app.data.StreamFallbackRegistry
 import com.syncora.app.ui.browser.BrowserDiagnosticLog
 import com.syncora.app.ui.browser.DiagCategory
 import com.syncora.app.ui.browser.DiagLevel
@@ -69,11 +73,35 @@ private fun mimeHintForUrl(url: String): String? {
     }
 }
 
-private fun buildMediaItem(url: String, mimeOverride: String?): MediaItem {
+private fun subtitleMimeForUrl(url: String): String {
+    val path = url.substringBefore('?').substringBefore('#').lowercase(Locale.ROOT)
+    return when {
+        path.endsWith(".srt") -> MimeTypes.APPLICATION_SUBRIP
+        path.endsWith(".ass") || path.endsWith(".ssa") -> MimeTypes.TEXT_SSA
+        path.endsWith(".ttml") || path.endsWith(".xml") -> MimeTypes.APPLICATION_TTML
+        else -> MimeTypes.TEXT_VTT
+    }
+}
+
+private fun buildMediaItem(
+    url: String,
+    mimeOverride: String?,
+    subtitleUrls: List<String> = emptyList()
+): MediaItem {
     val builder = MediaItem.Builder().setUri(Uri.parse(url))
     val effectiveMime = mimeOverride ?: mimeHintForUrl(url)
     if (!effectiveMime.isNullOrBlank()) {
         builder.setMimeType(effectiveMime)
+    }
+    if (subtitleUrls.isNotEmpty()) {
+        val subs = subtitleUrls.mapIndexed { idx, subUrl ->
+            MediaItem.SubtitleConfiguration.Builder(Uri.parse(subUrl))
+                .setMimeType(subtitleMimeForUrl(subUrl))
+                .setLabel("Subtitle ${idx + 1}")
+                .setSelectionFlags(if (idx == 0) C.SELECTION_FLAG_DEFAULT else 0)
+                .build()
+        }
+        builder.setSubtitleConfigurations(subs)
     }
     return builder.build()
 }
@@ -95,6 +123,11 @@ fun ExoSyncPlayer(
     fitModeCover: Boolean = false,
     preferredQuality: String = "default",
     volumeMultiplier: Float = 1f,
+    sourcePageUrl: String = "",
+    subtitleUrls: List<String> = emptyList(),
+    startPositionMs: Long = 0L,
+    onStatusMessage: (String?) -> Unit = {},
+    onEmbedFallback: ((pageUrl: String, resumePosMs: Long) -> Unit)? = null,
     onStageTap: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -105,12 +138,23 @@ fun ExoSyncPlayer(
     val currentOnStageTap by rememberUpdatedState(onStageTap)
     val currentIsFullscreen by rememberUpdatedState(isFullscreen)
     val currentMediaUrl by rememberUpdatedState(mediaUrl)
+    val currentSourcePageUrl by rememberUpdatedState(sourcePageUrl)
+    val currentSubtitleUrls by rememberUpdatedState(subtitleUrls)
+    val currentStartPosMs by rememberUpdatedState(startPositionMs)
+    val currentOnStatusMessage by rememberUpdatedState(onStatusMessage)
+    val currentOnEmbedFallback by rememberUpdatedState(onEmbedFallback)
 
     var lastHandledCommandId by remember { mutableLongStateOf(-1L) }
     var suppressEventsUntilMs by remember { mutableLongStateOf(0L) }
     var lastError by remember { mutableLongStateOf(0L) }
     var fallbackStep by remember { mutableIntStateOf(0) }
+    var activeUrl by remember { mutableStateOf(mediaUrl) }
+    val currentActiveUrl by rememberUpdatedState(activeUrl)
+    var appliedInitialSeek by remember { mutableStateOf(false) }
     val triedMimes = remember { mutableSetOf<String>() }
+    val triedUrls = remember { mutableSetOf<String>() }
+    val candidateQueue = remember { ArrayDeque<String>() }
+    val switchingStatusText = context.getString(R.string.player_switching_source)
 
     val exoPlayer = remember(context) {
         val baseHttpFactory = DefaultHttpDataSource.Factory()
@@ -119,20 +163,46 @@ fun ExoSyncPlayer(
             .setReadTimeoutMs(20_000)
         val resolvingFactory = ResolvingDataSource.Factory(baseHttpFactory) { dataSpec ->
             val reqUrl = dataSpec.uri.toString()
-            val headers = LinkedHashMap<String, String>(4)
-            headers["User-Agent"] = BrowserDiagnosticLog.lastUserAgent.ifBlank { STREAM_USER_AGENT }
-            val cookie = runCatching { CookieManager.getInstance().getCookie(reqUrl) }
-                .getOrNull().orEmpty()
-            if (cookie.isNotBlank()) {
-                headers["Cookie"] = cookie
+            val scheme = dataSpec.uri.scheme.orEmpty().lowercase(Locale.ROOT)
+            if (scheme == "content" || scheme == "file") {
+                return@Factory dataSpec
             }
-            val cachedRef = BrowserDiagnosticLog.getReferer(reqUrl)
+            val effectivePage = currentSourcePageUrl
+                .ifBlank { StreamFallbackRegistry.getSourcePageFor(currentActiveUrl) }
+                .ifBlank { StreamFallbackRegistry.getSourcePageFor(currentMediaUrl) }
+            val registryHeaders = StreamFallbackRegistry.getHeadersFor(reqUrl, effectivePage)
+            val streamHeaders = StreamFallbackRegistry.getHeadersFor(currentActiveUrl, effectivePage)
+
+            val headers = LinkedHashMap<String, String>(8)
+            // Start with baseline UA, then apply stream + request-specific headers
+            headers["User-Agent"] = BrowserDiagnosticLog.lastUserAgent.ifBlank { STREAM_USER_AGENT }
+            streamHeaders.forEach { (k, v) -> headers[k] = v }
+            registryHeaders.forEach { (k, v) -> headers[k] = v }
+
+            // Ensure Referer/Origin fallback even for direct CDN links without prior browser capture
+            val hasRef = headers.keys.any { it.equals("Referer", ignoreCase = true) }
+            val cachedRef = headers.entries.firstOrNull { it.key.equals("Referer", ignoreCase = true) }?.value
+                ?: BrowserDiagnosticLog.getReferer(reqUrl)
+                ?: BrowserDiagnosticLog.getReferer(currentActiveUrl)
                 ?: BrowserDiagnosticLog.getReferer(currentMediaUrl)
-            if (!cachedRef.isNullOrBlank()) {
+                ?: StreamFallbackRegistry.inferRefererForHost(reqUrl)
+            if (!hasRef && !cachedRef.isNullOrBlank()) {
                 headers["Referer"] = cachedRef
-                val origin = BrowserDiagnosticLog.originFromUrl(cachedRef)
-                if (origin.isNotBlank()) {
-                    headers["Origin"] = origin
+                if (headers.keys.none { it.equals("Origin", ignoreCase = true) }) {
+                    val origin = BrowserDiagnosticLog.originFromUrl(cachedRef)
+                    if (origin.isNotBlank()) headers["Origin"] = origin
+                }
+            }
+
+            // Forward live WebView cookies unless an explicit Cookie header was already supplied
+            if (headers.keys.none { it.equals("Cookie", ignoreCase = true) }) {
+                val cookie = runCatching {
+                    CookieManager.getInstance().getCookie(reqUrl)
+                        ?.takeIf { it.isNotBlank() }
+                        ?: cachedRef?.let { CookieManager.getInstance().getCookie(it) }
+                }.getOrNull().orEmpty()
+                if (cookie.isNotBlank()) {
+                    headers["Cookie"] = cookie
                 }
             }
             dataSpec.withAdditionalHeaders(headers)
@@ -207,13 +277,18 @@ fun ExoSyncPlayer(
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_READY && currentMediaUrl.isNotBlank()) {
+                if (playbackState == Player.STATE_READY && currentActiveUrl.isNotBlank()) {
+                    currentOnStatusMessage(null)
+                    if (!appliedInitialSeek && currentStartPosMs > 0L && exoPlayer.currentPosition < 1000L) {
+                        appliedInitialSeek = true
+                        exoPlayer.seekTo(currentStartPosMs)
+                    }
                     BrowserDiagnosticLog.record(
                         DiagCategory.PLAY,
                         DiagLevel.OK,
                         "ExoPlayer ready (duration=${exoPlayer.duration.coerceAtLeast(0L)}ms)",
-                        url = currentMediaUrl,
-                        detail = "mimeHint=${mimeHintForUrl(currentMediaUrl) ?: "auto"} fallbackStep=$fallbackStep"
+                        url = currentActiveUrl,
+                        detail = "mimeHint=${mimeHintForUrl(currentActiveUrl) ?: "auto"} fallbackStep=$fallbackStep"
                     )
                 }
             }
@@ -223,12 +298,13 @@ fun ExoSyncPlayer(
                     error.errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED ||
                     error.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED ||
                     error.errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED
-                val url = currentMediaUrl
+                val url = currentActiveUrl
                 if (parseFailure && url.isNotBlank() && !url.startsWith("rtsp", ignoreCase = true)) {
                     val nextMime = fallbackMimeChain.firstOrNull { it !in triedMimes }
                     if (nextMime != null) {
                         triedMimes.add(nextMime)
                         fallbackStep += 1
+                        currentOnStatusMessage(switchingStatusText)
                         BrowserDiagnosticLog.record(
                             DiagCategory.PLAY,
                             DiagLevel.WARN,
@@ -241,7 +317,7 @@ fun ExoSyncPlayer(
                         suppressEventsUntilMs = System.currentTimeMillis() + 1400L
                         exoPlayer.stop()
                         exoPlayer.clearMediaItems()
-                        exoPlayer.setMediaItem(buildMediaItem(url, nextMime))
+                        exoPlayer.setMediaItem(buildMediaItem(url, nextMime, currentSubtitleUrls))
                         exoPlayer.prepare()
                         if (resumePos > 0L) exoPlayer.seekTo(resumePos)
                         exoPlayer.playWhenReady = shouldPlay
@@ -249,15 +325,72 @@ fun ExoSyncPlayer(
                     }
                 }
 
-                lastError = System.currentTimeMillis()
+                // Silent fallback chain: try alternative tokenized streams from the same page before ever showing 403
                 val httpStatus = (error.cause as? HttpDataSource.InvalidResponseCodeException)?.responseCode
+                val isRecoverableHttpOrStream = error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ||
+                    error.errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ||
+                    parseFailure
+                if (isRecoverableHttpOrStream) {
+                    val nextCandidate = generateSequence { candidateQueue.removeFirstOrNull() }
+                        .firstOrNull { it.isNotBlank() && it !in triedUrls }
+                    if (nextCandidate != null) {
+                        triedUrls.add(nextCandidate)
+                        triedMimes.clear()
+                        mimeHintForUrl(nextCandidate)?.let { triedMimes.add(it) }
+                        fallbackStep += 1
+                        activeUrl = nextCandidate
+                        currentOnStatusMessage(switchingStatusText)
+                        BrowserDiagnosticLog.record(
+                            DiagCategory.PLAY,
+                            DiagLevel.WARN,
+                            "HTTP ${httpStatus ?: error.errorCodeName}; silently switching to alternate stream #$fallbackStep",
+                            url = nextCandidate
+                        )
+                        val resumePos = exoPlayer.currentPosition.coerceAtLeast(0L)
+                        val shouldPlay = exoPlayer.playWhenReady
+                        suppressEventsUntilMs = System.currentTimeMillis() + 1600L
+                        exoPlayer.stop()
+                        exoPlayer.clearMediaItems()
+                        exoPlayer.setMediaItem(buildMediaItem(nextCandidate, null, currentSubtitleUrls))
+                        exoPlayer.prepare()
+                        if (resumePos > 0L) exoPlayer.seekTo(resumePos)
+                        exoPlayer.playWhenReady = shouldPlay
+                        return
+                    }
+
+                    // All direct candidates exhausted — seamlessly switch to source page embed player if available
+                    val embedPage = currentSourcePageUrl
+                        .ifBlank { StreamFallbackRegistry.getSourcePageFor(currentMediaUrl) }
+                        .ifBlank { StreamFallbackRegistry.getSourcePageFor(url) }
+                        .takeIf { it.startsWith("http", ignoreCase = true) }
+                        ?: StreamFallbackRegistry.inferRefererForHost(url)
+                    val embedCallback = currentOnEmbedFallback
+                    if (!embedPage.isNullOrBlank() && embedCallback != null && httpStatus in listOf(401, 403, 404, 410, null)) {
+                        currentOnStatusMessage(null)
+                        BrowserDiagnosticLog.record(
+                            DiagCategory.PLAY,
+                            DiagLevel.WARN,
+                            "Direct streams blocked (HTTP ${httpStatus ?: error.errorCodeName}); falling back to embedded page player",
+                            url = embedPage
+                        )
+                        embedCallback(embedPage, exoPlayer.currentPosition.coerceAtLeast(0L))
+                        return
+                    }
+                }
+
+                lastError = System.currentTimeMillis()
+                currentOnStatusMessage(null)
                 val causeCt = (error.cause as? HttpDataSource.InvalidResponseCodeException)
                     ?.headerFields?.entries
                     ?.firstOrNull { it.key.equals("Content-Type", ignoreCase = true) }
                     ?.value?.firstOrNull()
                 val friendly = when (error.errorCode) {
                     PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ->
-                        "Stream returned HTTP ${httpStatus ?: "error"} (expired link or forbidden)."
+                        if (httpStatus == 403 || httpStatus == 401) {
+                            "Link expired or blocked by site (HTTP $httpStatus). Open the video again from the browser."
+                        } else {
+                            "Stream returned HTTP ${httpStatus ?: "error"} (expired link or forbidden)."
+                        }
                     PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
                     PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
                         "Network error while loading stream. Check connection."
@@ -284,7 +417,9 @@ fun ExoSyncPlayer(
                         append("code=").append(error.errorCode)
                         if (isEmbedPage) append(" EMBED_HTML_PAGE=true")
                         if (!causeCt.isNullOrBlank()) append(" ct=").append(causeCt)
+                        append(" hasToken=").append(MediaUrlParser.hasAuthTokenQuery(url))
                         append(" ref=").append(BrowserDiagnosticLog.getReferer(url) ?: "-")
+                        append(" triedUrls=").append(triedUrls.size)
                         append(" tried=").append(triedMimes.joinToString(","))
                         append(" cause=").append(error.cause?.javaClass?.simpleName ?: "-")
                         append(": ").append(error.cause?.message ?: error.message ?: "-")
@@ -307,11 +442,21 @@ fun ExoSyncPlayer(
         }
     }
 
-    LaunchedEffect(mediaUrl) {
+    LaunchedEffect(mediaUrl, sourcePageUrl, subtitleUrls) {
         lastError = 0L
         fallbackStep = 0
+        appliedInitialSeek = false
         triedMimes.clear()
+        triedUrls.clear()
+        candidateQueue.clear()
+        currentOnStatusMessage(null)
+        activeUrl = mediaUrl
         if (mediaUrl.isNotBlank()) {
+            triedUrls.add(mediaUrl)
+            val effectiveSubs = subtitleUrls.ifEmpty { StreamFallbackRegistry.getSubtitlesFor(mediaUrl) }
+            val chain = StreamFallbackRegistry.getFallbackChain(mediaUrl, sourcePageUrl)
+            chain.forEach { if (it != mediaUrl) candidateQueue.addLast(it) }
+
             val hint = mimeHintForUrl(mediaUrl)
             hint?.let { triedMimes.add(it) }
             val ref = BrowserDiagnosticLog.getReferer(mediaUrl)
@@ -321,12 +466,12 @@ fun ExoSyncPlayer(
                 DiagLevel.INFO,
                 "ExoPlayer loading stream",
                 url = mediaUrl,
-                detail = "mimeHint=${hint ?: "auto"} hasRef=${!ref.isNullOrBlank()} hasCookie=${cookie.isNotBlank()} embed=${MediaUrlParser.isKnownVideoEmbedUrl(mediaUrl)}"
+                detail = "mimeHint=${hint ?: "auto"} hasToken=${MediaUrlParser.hasAuthTokenQuery(mediaUrl)} fallbacks=${candidateQueue.size} hasRef=${!ref.isNullOrBlank()} hasCookie=${cookie.isNotBlank()} embed=${MediaUrlParser.isKnownVideoEmbedUrl(mediaUrl)}"
             )
             suppressEventsUntilMs = System.currentTimeMillis() + 1400L
             exoPlayer.stop()
             exoPlayer.clearMediaItems()
-            exoPlayer.setMediaItem(buildMediaItem(mediaUrl, null))
+            exoPlayer.setMediaItem(buildMediaItem(mediaUrl, null, effectiveSubs))
             exoPlayer.prepare()
         } else {
             exoPlayer.stop()
@@ -408,19 +553,26 @@ fun ExoSyncPlayer(
                 val tapDetector = GestureDetector(
                     ctx,
                     object : GestureDetector.SimpleOnGestureListener() {
-                        override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                        override fun onDown(e: MotionEvent): Boolean = true
+
+                        override fun onSingleTapUp(e: MotionEvent): Boolean {
                             if (currentIsFullscreen) {
                                 currentOnStageTap()
+                                return true
                             }
                             return false
                         }
                     }
                 )
-                setOnTouchListener { _, ev ->
+                setOnTouchListener { view, ev ->
                     if (currentIsFullscreen) {
-                        tapDetector.onTouchEvent(ev)
+                        if (tapDetector.onTouchEvent(ev)) {
+                            view.performClick()
+                        }
+                        true
+                    } else {
+                        false
                     }
-                    false
                 }
             }
         },

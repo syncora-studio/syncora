@@ -452,4 +452,19 @@
     <string name="sync_state_syncing">Sincronizando</string>
     <string name="sync_state_free">Libre</string>
     <string name="sync_state_ready">Listo</string>
+
+    <!-- Quick Media Pill, Solo Player & Floating Pill -->
+    <string name="player_switching_source">Cambiando a la mejor fuente…</string>
+    <string name="quick_pill_local_hint">Video local — míralo solo en Syncora.</string>
+    <string name="quick_pill_local_badge">LOCAL</string>
+    <string name="quick_pill_watch_alone">Ver solo</string>
+    <string name="quick_pill_create_room">Crear sala</string>
+    <string name="solo_player_back">Atrás</string>
+    <string name="solo_player_title_default">Reproduciendo</string>
+    <string name="solo_player_watch_party">Sala</string>
+    <string name="solo_player_rotate">Girar pantalla</string>
+    <string name="floating_pill_paste">Pegar</string>
+    <string name="floating_pill_browser">Navegador</string>
+    <string name="settings_floating_pill">Burbuja rápida flotante</string>
+    <string name="settings_floating_pill_sub">Mostrar un acceso directo flotante opcional sobre otras apps para abrir o pegar enlaces de video</string>
 </resources>

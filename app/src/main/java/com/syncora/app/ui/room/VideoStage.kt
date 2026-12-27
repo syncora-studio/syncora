@@ -27,7 +27,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,15 +48,18 @@ import com.syncora.app.R
 import com.syncora.app.data.LocalPlayerTelemetry
 import com.syncora.app.data.MediaSourceType
 import com.syncora.app.data.MediaUrlParser
+import com.syncora.app.data.StreamFallbackRegistry
 import com.syncora.app.data.WatchRoom
 import com.syncora.app.ui.browser.BrowserDiagnosticLog
 import com.syncora.app.ui.components.CoordinateGridOverlay
 import com.syncora.app.ui.components.EmbedRoomWebViewPlayer
 import com.syncora.app.ui.components.ExoSyncPlayer
 import com.syncora.app.ui.components.PlayerCommand
+import com.syncora.app.ui.components.StatusPill
 import com.syncora.app.ui.components.YouTubeSyncPlayer
 import com.syncora.app.ui.components.liquidGlass
 import com.syncora.app.ui.components.tvFocusHalo
+import com.syncora.app.ui.theme.DriftAmber
 import com.syncora.app.ui.theme.MonoReadoutSmall
 
 internal data class VideoStageSlotState(
@@ -114,12 +120,18 @@ internal fun VideoStage(
 
                 (type == MediaSourceType.DIRECT || type == MediaSourceType.HLS) && !room?.mediaUrl.isNullOrBlank() -> {
                     val mediaUrl = room?.mediaUrl.orEmpty()
-                    val useEmbedPlayer = type == MediaSourceType.DIRECT &&
-                        MediaUrlParser.isKnownVideoEmbedUrl(mediaUrl) &&
-                        !MediaUrlParser.isDirectVideoStreamUrl(mediaUrl)
+                    var embedFallbackUrl by remember(mediaUrl) { mutableStateOf<String?>(null) }
+                    var fallbackStatus by remember(mediaUrl) { mutableStateOf<String?>(null) }
+                    val sourcePageUrl = remember(mediaUrl) { StreamFallbackRegistry.getSourcePageFor(mediaUrl) }
+                    val subtitleUrls = remember(mediaUrl) { StreamFallbackRegistry.getSubtitlesFor(mediaUrl) }
+                    val useEmbedPlayer = embedFallbackUrl != null || (
+                        type == MediaSourceType.DIRECT &&
+                            MediaUrlParser.isKnownVideoEmbedUrl(mediaUrl) &&
+                            !MediaUrlParser.isDirectVideoStreamUrl(mediaUrl)
+                        )
                     if (useEmbedPlayer) {
                         EmbedRoomWebViewPlayer(
-                            embedUrl = MediaUrlParser.canonicalizeMediaUrl(mediaUrl),
+                            embedUrl = MediaUrlParser.canonicalizeMediaUrl(embedFallbackUrl ?: mediaUrl),
                             adShieldEnabled = adShieldEnabled,
                             onTelemetry = onTelemetry,
                             modifier = Modifier.fillMaxSize()
@@ -135,8 +147,24 @@ internal fun VideoStage(
                             fitModeCover = fitModeCover,
                             preferredQuality = preferredQuality,
                             volumeMultiplier = volumeMultiplier,
+                            sourcePageUrl = sourcePageUrl,
+                            subtitleUrls = subtitleUrls,
+                            onStatusMessage = { fallbackStatus = it },
+                            onEmbedFallback = { pageUrl, _ -> embedFallbackUrl = pageUrl },
                             onStageTap = onStageTap,
                             modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    fallbackStatus?.let { statusText ->
+                        StatusPill(
+                            label = statusText,
+                            color = DriftAmber,
+                            containerColor = Color.Black.copy(alpha = 0.72f),
+                            dotActive = true,
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(10.dp)
+                                .testTag("video_stage_fallback_pill")
                         )
                     }
                 }

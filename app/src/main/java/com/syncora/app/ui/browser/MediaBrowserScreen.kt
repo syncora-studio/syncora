@@ -151,6 +151,7 @@ private const val GOOGLE_HOME_URL = "https://www.google.com/?hl=en"
 fun MediaBrowserScreen(
     adShieldEnabled: Boolean,
     busy: Boolean,
+    isShortLandscape: Boolean = false,
     onToggleAdShield: (Boolean) -> Unit,
     onWatchWithFriends: (title: String, url: String, posterUrl: String) -> Unit,
     onSaveToLibrary: ((title: String, url: String, posterUrl: String) -> Unit)? = null,
@@ -180,6 +181,7 @@ fun MediaBrowserScreen(
     var allowedExternalDomain by remember { mutableStateOf("") }
     var showStreamsSheet by remember { mutableStateOf(false) }
     var showLogSheet by remember { mutableStateOf(false) }
+    var dismissedPillUrl by remember { mutableStateOf<String?>(null) }
     var extractingEmbed by remember { mutableStateOf<DetectedStream?>(null) }
     var streamFilter by remember { mutableStateOf(ExplorerFilter.ALL) }
     val userHiddenUrls = remember { mutableStateListOf<String>() }
@@ -384,7 +386,15 @@ fun MediaBrowserScreen(
                     else -> 0
                 }
                 val newScore = baseScore + sizeBonus + resBonus
-                val existingIdx = detectedStreams.indexOfFirst { it.media.normalizedUrl == parsed.normalizedUrl }
+                val hasNewToken = MediaUrlParser.hasAuthTokenQuery(parsed.normalizedUrl)
+                val basePathKey = parsed.normalizedUrl.substringBefore('?').substringBefore('#').lowercase(Locale.ROOT)
+                val exactIdx = detectedStreams.indexOfFirst { it.media.normalizedUrl == parsed.normalizedUrl }
+                val samePathIdx = if (exactIdx < 0) {
+                    detectedStreams.indexOfFirst {
+                        it.media.normalizedUrl.substringBefore('?').substringBefore('#').lowercase(Locale.ROOT) == basePathKey
+                    }
+                } else -1
+                val existingIdx = if (exactIdx >= 0) exactIdx else samePathIdx
                 val isProbeConfirmed = sourceTag in setOf("HLS", "DASH", "WEBM", "MP4", "SS", "FLV", "MKV", "AUDIO")
                 val isEmbedPage = MediaUrlParser.isKnownVideoEmbedUrl(parsed.normalizedUrl) &&
                     !MediaUrlParser.isDirectVideoStreamUrl(parsed.normalizedUrl) &&
@@ -410,12 +420,15 @@ fun MediaBrowserScreen(
                     BrowserDiagnosticLog.record(
                         DiagCategory.DETECT,
                         if (isEmbedPage) DiagLevel.WARN else DiagLevel.OK,
-                        "Added [$sourceTag/$quality] score=$newScore${if (isEmbedPage) " (EMBED HTML)" else ""}",
+                        "Added [$sourceTag/$quality] score=$newScore${if (hasNewToken) " (TOKEN)" else ""}${if (isEmbedPage) " (EMBED HTML)" else ""}",
                         url = parsed.normalizedUrl,
                         detail = "type=${parsed.type} host=$host bytes=$contentLengthBytes res=${width}x${height} dur=${durationSec}s vars=${variants.size}"
                     )
                 } else {
                     val prev = detectedStreams[existingIdx]
+                    val prevHasToken = MediaUrlParser.hasAuthTokenQuery(prev.media.normalizedUrl)
+                    val upgradeToTokenizedUrl = samePathIdx >= 0 && hasNewToken && !prevHasToken
+                    val effectiveNormalizedUrl = if (upgradeToTokenizedUrl) parsed.normalizedUrl else prev.media.normalizedUrl
                     val mergedTitle = if (prev.media.suggestedTitle.isBlank() || prev.media.suggestedTitle == prev.host) {
                         parsed.suggestedTitle
                     } else prev.media.suggestedTitle
@@ -424,6 +437,7 @@ fun MediaBrowserScreen(
                         .take(8)
                     detectedStreams[existingIdx] = prev.copy(
                         media = prev.media.copy(
+                            normalizedUrl = effectiveNormalizedUrl,
                             suggestedTitle = mergedTitle,
                             type = if (parsed.type == MediaSourceType.HLS) MediaSourceType.HLS else prev.media.type
                         ),
@@ -442,6 +456,27 @@ fun MediaBrowserScreen(
                 detectedStreams.sortWith(
                     compareBy<DetectedStream> { it.isEmbedPage }.thenByDescending { it.score }
                 )
+                if (!isEmbedPage && pageRef.startsWith("http", ignoreCase = true)) {
+                    val ua = BrowserDiagnosticLog.lastUserAgent
+                    val candidateHeaders = if (ua.isNotBlank()) mapOf("User-Agent" to ua) else emptyMap()
+                    val bestUrl = if (existingIdx >= 0) detectedStreams.firstOrNull {
+                        it.media.normalizedUrl.substringBefore('?').substringBefore('#').lowercase(Locale.ROOT) == basePathKey
+                    }?.media?.normalizedUrl ?: parsed.normalizedUrl else parsed.normalizedUrl
+                    com.syncora.app.data.StreamFallbackRegistry.recordCandidate(
+                        sourcePageUrl = pageRef,
+                        streamUrl = bestUrl,
+                        score = newScore,
+                        headers = candidateHeaders
+                    )
+                    variants.forEachIndexed { idx, v ->
+                        com.syncora.app.data.StreamFallbackRegistry.recordCandidate(
+                            sourcePageUrl = pageRef,
+                            streamUrl = v.url,
+                            score = (newScore - 5 - idx).coerceAtLeast(1),
+                            headers = candidateHeaders
+                        )
+                    }
+                }
                 if (detectedStreams.size > 32) {
                     detectedStreams.removeAt(detectedStreams.lastIndex)
                 }
@@ -494,14 +529,19 @@ fun MediaBrowserScreen(
     }
 
     val lastPageKeyRef = remember { AtomicReference("") }
+    val lastScanAtMsRef = remember { java.util.concurrent.atomic.AtomicLong(0L) }
+    val lastScanUrlRef = remember { AtomicReference("") }
 
     val resetStreamsForNewPage: (String, String, Boolean) -> Unit = { url, title, forceClear ->
         val pageKey = url.substringBefore('#').trim()
         val isDifferentPage = forceClear || (pageKey.isNotEmpty() && pageKey != lastPageKeyRef.get())
         if (isDifferentPage) {
             lastPageKeyRef.set(pageKey)
+            lastScanAtMsRef.set(0L)
+            lastScanUrlRef.set("")
             detectedStreams.clear()
             userHiddenUrls.clear()
+            dismissedPillUrl = null
             streamFilter = ExplorerFilter.ALL
             StreamProbe.resetPage()
         }
@@ -512,10 +552,16 @@ fun MediaBrowserScreen(
     }
 
     val triggerForceScan: () -> Unit = {
-        webViewRef?.evaluateJavascript(DEEP_MEDIA_SNIFFER_JS, null)
-        webViewRef?.evaluateJavascript("if(typeof window.__syncoraExploreMedia==='function')window.__syncoraExploreMedia();") { rawResult ->
-            val trimmed = rawResult?.trim().orEmpty()
-            if (trimmed.isNotEmpty() && trimmed != "null") {
+        val nowMs = System.currentTimeMillis()
+        val scanUrl = currentUrlRef.get()
+        val sameUrlRecentlyScanned = scanUrl == lastScanUrlRef.get() && (nowMs - lastScanAtMsRef.get()) < 1400L
+        if (!sameUrlRecentlyScanned) {
+            lastScanUrlRef.set(scanUrl)
+            lastScanAtMsRef.set(nowMs)
+            webViewRef?.evaluateJavascript(DEEP_MEDIA_SNIFFER_JS, null)
+            webViewRef?.evaluateJavascript("if(typeof window.__syncoraExploreMedia==='function')window.__syncoraExploreMedia();") { rawResult ->
+                val trimmed = rawResult?.trim().orEmpty()
+                if (trimmed.isNotEmpty() && trimmed != "null") {
                 runCatching {
                     // evaluateJavascript returns a JSON-encoded string literal
                     val decoded = if (trimmed.startsWith("\"") && trimmed.endsWith("\"")) {
@@ -555,6 +601,7 @@ fun MediaBrowserScreen(
                     }
                 }
             }
+        }
         }
     }
 
@@ -638,6 +685,39 @@ fun MediaBrowserScreen(
     val hasDiagError = diagEntries.any { it.level == DiagLevel.ERROR }
 
     val launchWatchAndPauseSniffer: (String, String, String) -> Unit = { title, url, poster ->
+        val pageRef = currentUrlRef.get()
+        val ua = BrowserDiagnosticLog.lastUserAgent
+        val baseHeaders = buildMap {
+            if (pageRef.startsWith("http", ignoreCase = true)) {
+                put("Referer", pageRef)
+                val origin = com.syncora.app.data.StreamFallbackRegistry.originFromHttpUrl(pageRef)
+                if (origin.isNotBlank()) put("Origin", origin)
+            }
+            if (ua.isNotBlank()) put("User-Agent", ua)
+        }
+        if (pageRef.startsWith("http", ignoreCase = true)) {
+            com.syncora.app.data.StreamFallbackRegistry.recordContext(
+                streamUrl = url,
+                sourcePageUrl = pageRef,
+                headers = baseHeaders
+            )
+            detectedStreams.filter { !it.isEmbedPage }.forEach { ds ->
+                com.syncora.app.data.StreamFallbackRegistry.recordCandidate(
+                    sourcePageUrl = pageRef,
+                    streamUrl = ds.media.normalizedUrl,
+                    score = ds.score,
+                    headers = baseHeaders
+                )
+                ds.variants.forEachIndexed { idx, v ->
+                    com.syncora.app.data.StreamFallbackRegistry.recordCandidate(
+                        sourcePageUrl = pageRef,
+                        streamUrl = v.url,
+                        score = (ds.score - 5 - idx).coerceAtLeast(1),
+                        headers = baseHeaders
+                    )
+                }
+            }
+        }
         webViewRef?.evaluateJavascript("if(typeof window.__syncoraSetPaused==='function')window.__syncoraSetPaused(true);", null)
         webViewRef?.onPause()
         onWatchWithFriends(title, url, poster)
@@ -681,7 +761,8 @@ fun MediaBrowserScreen(
                 }
             }
     ) {
-        val isCompactBrowser = maxWidth < 680.dp && !isTv
+        val effectiveShortLandscape = isShortLandscape || maxHeight < 460.dp
+        val isCompactBrowser = maxWidth < 540.dp && !isTv && !effectiveShortLandscape
 
         Column(modifier = Modifier.fillMaxSize()) {
             BrowserAddressBar(
@@ -693,6 +774,7 @@ fun MediaBrowserScreen(
                 adShieldEnabled = adShieldEnabled,
                 totalBlocked = totalBlocked,
                 mainStreamCount = explorerSnapshot.mainVideos.size,
+                slim = effectiveShortLandscape,
                 onAddressChange = { addressText = it },
                 onGo = { navigateTo(addressText) },
                 onBack = {
@@ -1053,18 +1135,20 @@ fun MediaBrowserScreen(
                                         }
                                     }
 
-                                    // Deep network stream sniffing (URL patterns + embeds)
+                                    // Deep network stream sniffing (URL patterns + embeds); skip Google video thumbnail hosts
+                                    val isGstaticThumb = host.endsWith("gstatic.com", ignoreCase = true) &&
+                                        pathAndQuery.contains("/video", ignoreCase = true)
                                     val snapshotTitle = currentTitleRef.get()
                                     val snapshotUrl = currentUrlRef.get()
-                                    if (MediaUrlParser.isDirectVideoStreamUrl(reqUrlStr) ||
-                                        MediaUrlParser.isKnownVideoEmbedUrl(reqUrlStr)
+                                    if (!isGstaticThumb && (MediaUrlParser.isDirectVideoStreamUrl(reqUrlStr) ||
+                                        MediaUrlParser.isKnownVideoEmbedUrl(reqUrlStr))
                                     ) {
                                         view?.post {
                                             addDetectedStream(reqUrlStr, snapshotTitle, "NET")
                                         }
                                     }
                                     // Always probe candidate PHP / extensionless streaming URLs with Range + magic bytes
-                                    if (StreamProbe.shouldProbeRequest(reqUrlStr, request.requestHeaders)) {
+                                    if (!isGstaticThumb && StreamProbe.shouldProbeRequest(reqUrlStr, request.requestHeaders)) {
                                         val ref = request.requestHeaders?.get("Referer").orEmpty().ifBlank { snapshotUrl }
                                         scope.launch {
                                             val sniffed = StreamProbe.probe(reqUrlStr, ref, cleanUa)
@@ -1079,6 +1163,7 @@ fun MediaBrowserScreen(
                                 override fun onLoadResource(view: WebView?, url: String?) {
                                     super.onLoadResource(view, url)
                                     val safeUrl = url.orEmpty()
+                                    if (safeUrl.contains("gstatic.com/video", ignoreCase = true)) return
                                     if (MediaUrlParser.isDirectVideoStreamUrl(safeUrl) ||
                                         MediaUrlParser.isKnownVideoEmbedUrl(safeUrl)
                                     ) {
@@ -1234,19 +1319,28 @@ fun MediaBrowserScreen(
                 }
 
                 // Floating Smoked-Gray Glass pill announcing the top-ranked main video
+                val showPill = !showStartPage &&
+                    bestGroup != null &&
+                    !showStreamsSheet &&
+                    fullscreenView == null &&
+                    dismissedPillUrl != bestGroup.primary.media.normalizedUrl
                 androidx.compose.animation.AnimatedVisibility(
-                    visible = !showStartPage && bestGroup != null && !showStreamsSheet && fullscreenView == null,
+                    visible = showPill,
                     enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
                     exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(horizontal = 12.dp, vertical = 14.dp)
+                        .padding(
+                            horizontal = if (effectiveShortLandscape) 8.dp else 12.dp,
+                            vertical = if (effectiveShortLandscape) 6.dp else 14.dp
+                        )
                 ) {
                     if (bestGroup != null) {
                         DetectedVideoFloatingPill(
                             bestGroup = bestGroup,
                             totalMainCount = explorerSnapshot.mainVideos.size,
                             busy = busy,
+                            slim = effectiveShortLandscape,
                             onOpenExplorer = {
                                 if (!showStartPage) triggerForceScan()
                                 showStreamsSheet = true
@@ -1258,6 +1352,9 @@ fun MediaBrowserScreen(
                                 } else {
                                     launchWatchAndPauseSniffer(title, url, poster)
                                 }
+                            },
+                            onDismiss = {
+                                dismissedPillUrl = bestGroup.primary.media.normalizedUrl
                             }
                         )
                     }

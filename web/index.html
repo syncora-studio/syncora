@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B0C0E" />
+  <meta name="theme-color" content="#0E0F13" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Syncora — Shared screening rooms</title>
+  <title>Syncora — Watch Together</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="./styles/base.css" />
   <link rel="stylesheet" href="./styles/mobile.css" />
   <link rel="stylesheet" href="./styles/cinema.css" />
@@ -17,27 +17,37 @@
   <link rel="stylesheet" href="./styles/social-ui.css" />
   <link rel="stylesheet" href="./styles/studio.css" />
   <link rel="stylesheet" href="./styles/video-explorer.css" />
-  <link rel="stylesheet" href="./styles/design-system.css" />
+  <link rel="stylesheet" href="./styles/cinema-pulse.css" />
   <link rel="icon" type="image/svg+xml" href="./assets/syncora-mark.svg" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
   <script src="https://www.youtube.com/iframe_api" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
 </head>
 <body>
-  <div id="ds-boot" class="ds-boot" aria-hidden="true">
-    <div class="ds-boot-inner">
-      <img class="ds-boot-mark" src="./assets/syncora-mark.svg" alt="" width="44" height="44" />
-      <span class="ds-boot-word">Syncora</span>
+  <div id="cp-splash" class="cp-splash" aria-hidden="true">
+    <div class="cp-splash-mark-wrap">
+      <span class="cp-splash-ring"></span>
+      <svg class="cp-splash-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cp-splash-grad" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#FF5C3D"/>
+            <stop offset="0.52" stop-color="#FF934F"/>
+            <stop offset="1" stop-color="#FFD166"/>
+          </linearGradient>
+        </defs>
+        <path class="cp-splash-fill" fill="url(#cp-splash-grad)" d="M49 11H28C16.5 11 9.5 17.5 9.5 26.8c0 8.5 6.8 13 18.2 13h8.1c3.8 0 5.7 1.3 5.7 3.8 0 2.7-2.8 4.4-8.3 4.4H13.5l5.4 6.5h15.2C46.5 54.5 54.5 48.2 54.5 39c0-8.6-6.8-13.2-19-13.2h-7c-3.8 0-5.8-1.5-5.8-4.2 0-2.6 2.7-4.4 7.8-4.4H44L49 11Z"/>
+        <path class="cp-splash-stroke" stroke="url(#cp-splash-grad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M49 11H28C16.5 11 9.5 17.5 9.5 26.8c0 8.5 6.8 13 18.2 13h8.1c3.8 0 5.7 1.3 5.7 3.8 0 2.7-2.8 4.4-8.3 4.4H13.5l5.4 6.5h15.2C46.5 54.5 54.5 48.2 54.5 39c0-8.6-6.8-13.2-19-13.2h-7c-3.8 0-5.8-1.5-5.8-4.2 0-2.6 2.7-4.4 7.8-4.4H44L49 11Z"/>
+        <path class="cp-splash-fill" d="M29.2 28.4L36.2 32.5L29.2 36.6Z" fill="#0E0F13" fill-opacity="0.5"/>
+      </svg>
     </div>
+    <span class="cp-splash-word">Syncora</span>
   </div>
   <main id="auth-view" class="studio-landing">
     <header class="studio-header">
       <div class="studio-header-inner">
-        <a href="#top" class="studio-brand" aria-label="Syncora home" data-i18n-aria="nav.brandAria">
-          <img src="./assets/syncora-mark.svg" alt="" width="26" height="26" /><span>Syncora</span>
+        <a href="#top" class="studio-brand" aria-label="Syncora home">
+          <img src="./assets/syncora-mark.svg" alt="" width="30" height="30" /><span>Syncora</span>
         </a>
-        <nav class="studio-nav" aria-label="Main navigation" data-i18n-aria="nav.mainAria">
+        <nav class="studio-nav" aria-label="Main navigation">
           <a href="#features" data-i18n="nav.features">Features</a>
           <a href="#experience" data-i18n="nav.experience">How it works</a>
           <a href="#download" data-i18n="nav.download">Download</a>
@@ -51,7 +61,7 @@
             <option value="es">Español</option>
           </select>
           <button id="landing-settings-btn" class="studio-signin" type="button" title="Settings" aria-label="Settings" data-i18n-title="nav.settings" data-i18n-aria="nav.settings">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.78 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.78 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span class="settings-btn-label" data-i18n="nav.settings">Settings</span>
           </button>
           <button id="nav-signin-btn" class="studio-signin" type="button" data-i18n="nav.signin">Sign in</button>
@@ -60,115 +70,92 @@
     </header>
 
     <section id="top" class="studio-hero">
-      <div class="studio-hero-art" aria-hidden="true"></div>
+      <div class="studio-hero-art" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 700px)" srcset="./assets/friends-movie-night-760.webp" />
+          <img src="./assets/friends-movie-night-1400.webp" alt="" width="1400" height="933" fetchpriority="high" />
+        </picture>
+        <span class="studio-photo-caption" data-i18n="hero.photoCaption">Syncora · Watch together</span>
+      </div>
       <div class="studio-hero-copy">
-        <p class="studio-kicker"><span class="kicker-text" data-i18n="hero.kicker">Shared screening rooms</span></p>
-        <h1 data-i18n-html="hero.headline">Watch together,<br />in sync</h1>
-        <p class="studio-lede" data-i18n="hero.lede">A private room for films, streams, and live conversation with friends</p>
+        <p class="studio-kicker"><span class="kicker-dot" aria-hidden="true"></span><span class="kicker-text" data-i18n="hero.kicker">SYNCORA WATCH ROOMS</span></p>
+        <h1 data-i18n-html="hero.headline">Watch together.<br /><em>Stay in sync.</em></h1>
+        <p class="studio-lede" data-i18n="hero.lede">A private space for movies and live chat with your friends.</p>
         <div class="studio-actions">
-          <button id="google-signin-btn" class="studio-primary" type="button" data-i18n="hero.getStarted">Get started</button>
-          <a class="studio-secondary" href="#download"><span data-i18n="hero.getApp">Get the app</span></a>
+          <button id="google-signin-btn" class="studio-primary" type="button">Get started <span aria-hidden="true">↗</span></button>
+          <a class="studio-secondary" href="#download"><span data-i18n="hero.getApp">Get the app</span> <span aria-hidden="true">↓</span></a>
         </div>
         <div id="auth-error" class="error-box hidden" role="alert"></div>
       </div>
-      <aside class="cp-live-preview" data-tilt-stage aria-label="Live screening room preview" data-i18n-aria="preview.aria">
+      <aside class="cp-live-preview" aria-label="Live watch room preview">
         <div class="cp-preview-head">
           <span class="cp-preview-badge"><span class="cp-preview-dot" aria-hidden="true"></span><span data-i18n="room.status.locked">In sync</span></span>
-          <span class="cp-preview-code" data-i18n="preview.code">SYNC42</span>
+          <span class="cp-preview-code">SYNC42</span>
         </div>
         <div class="cp-preview-stage">
-          <img src="./assets/syncora-hero-cinema.jpg" alt="" width="1280" height="720" loading="eager" decoding="async" />
+          <img src="./assets/family-movie-night-900.webp" alt="" width="900" height="600" loading="eager" decoding="async" />
           <span class="cp-preview-play" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg>
           </span>
         </div>
         <div class="cp-preview-bar-wrap">
           <div class="cp-preview-track"><div id="cp-preview-fill" class="cp-preview-fill"></div></div>
           <div class="cp-preview-meta">
-            <span data-i18n="preview.title">Friday screening</span>
+            <span>Friday Movie Night</span>
             <span id="cp-preview-time" class="cp-preview-time">00:42 / 02:32</span>
           </div>
         </div>
         <div class="cp-preview-chat">
           <span class="cp-preview-avatar" aria-hidden="true">N</span>
-          <span class="cp-preview-msg"><strong data-i18n="preview.author">Noor</strong><span data-i18n="preview.msg">Ready for the next scene</span></span>
+          <span class="cp-preview-msg"><strong>Noor</strong>Ready for the best scene!</span>
         </div>
       </aside>
     </section>
 
     <section id="features" class="studio-section">
       <div class="studio-section-heading">
-        <p class="studio-kicker" data-i18n="features.workspace">Shared viewing</p>
-        <h2 data-i18n="features.madeFor">Built for watching together</h2>
+        <p class="studio-kicker" data-i18n="features.workspace">Built for watch nights</p>
+        <h2 data-i18n="features.madeFor">Made for shared viewing.</h2>
       </div>
       <div class="studio-features">
         <article>
           <span class="studio-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>
-          <h3 data-i18n="features.c1Title">Synchronized playback</h3>
-          <p data-i18n="features.c1Body">Play, pause, and seek stay aligned across phones, tablets, browsers, and TVs</p>
+          <h3 data-i18n="features.c1Title">Shared playback</h3>
+          <p data-i18n="features.c1Body">Watch supported videos together in a synchronized room.</p>
         </article>
         <article>
           <span class="studio-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 9h8m-8 4h5"/></svg></span>
-          <h3 data-i18n="features.c2Title">Quiet live chat</h3>
-          <p data-i18n="features.c2Body">Send fading messages, reactions, and short voice notes without covering the frame</p>
+          <h3 data-i18n="features.c2Title">Live chat</h3>
+          <p data-i18n="features.c2Body">Share messages and reactions while the video plays.</p>
         </article>
         <article>
           <span class="studio-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5"/></svg></span>
-          <h3 data-i18n="features.c3Title">Friends and rooms</h3>
-          <p data-i18n="features.c3Body">Return to saved rooms, share a six-character code, or pair a TV by QR</p>
+          <h3 data-i18n="features.c3Title">Friends &amp; rooms</h3>
+          <p data-i18n="features.c3Body">Keep your friends close and return to your saved rooms.</p>
         </article>
-      </div>
-    </section>
-
-    <section id="devices" class="studio-section ds-devices-section">
-      <div class="studio-section-heading">
-        <p class="studio-kicker" data-i18n="devices.kicker">Every screen</p>
-        <h2 data-i18n="devices.title">One room across TV, tablet, foldable, and phone</h2>
-        <p data-i18n="devices.lede">Layouts adapt smoothly to hinges, resolutions, D-pad focus, and RTL languages</p>
-      </div>
-      <div class="ds-devices-frame" data-tilt-stage>
-        <img src="./assets/syncora-devices-3d.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async" />
-        <div class="ds-devices-meta">
-          <div class="ds-device-spec">
-            <span class="ds-device-label" data-i18n="devices.tvLabel">Android TV</span>
-            <span class="ds-device-val" data-i18n="devices.tvVal">10-foot · D-pad</span>
-          </div>
-          <div class="ds-device-spec">
-            <span class="ds-device-label" data-i18n="devices.foldLabel">Foldable</span>
-            <span class="ds-device-val" data-i18n="devices.foldVal">Book · Tabletop</span>
-          </div>
-          <div class="ds-device-spec">
-            <span class="ds-device-label" data-i18n="devices.tabletLabel">Tablet</span>
-            <span class="ds-device-val" data-i18n="devices.tabletVal">Side rail · 2–3 col</span>
-          </div>
-          <div class="ds-device-spec">
-            <span class="ds-device-label" data-i18n="devices.phoneLabel">Phone</span>
-            <span class="ds-device-val" data-i18n="devices.phoneVal">320px+ · Touch</span>
-          </div>
-        </div>
       </div>
     </section>
 
     <section id="experience" class="studio-section studio-guide">
       <div class="studio-section-heading">
-        <p class="studio-kicker" data-i18n="guide.kicker">Getting started</p>
-        <h2 data-i18n="guide.heading">How it works</h2>
+        <p class="studio-kicker" data-i18n="guide.kicker">GETTING STARTED</p>
+        <h2 data-i18n="guide.heading">How it works.</h2>
       </div>
       <div class="studio-steps-grid">
         <div class="studio-step-card">
           <span class="studio-step-num">01</span>
-          <h3 data-i18n="guide.step1Title">Create or join a room</h3>
-          <p data-i18n="guide.step1Body">Start a private room or join with a six-character code, link, or TV QR scan</p>
+          <h3 data-i18n="tut.step1Title">Create or join in 1 tap</h3>
+          <p data-i18n="lobby.roomsSubAlt">Create a room or paste an invite code or link to join.</p>
         </div>
         <div class="studio-step-card">
           <span class="studio-step-num">02</span>
-          <h3 data-i18n="guide.step2Title">Load any supported source</h3>
-          <p data-i18n="guide.step2Body">Paste a YouTube, HLS, or direct MP4 link — tracking parameters are stripped automatically</p>
+          <h3 data-i18n="tut.step2Title">Clear voice &amp; auto-ducking</h3>
+          <p data-i18n="features.c2Body">Share messages and reactions while the video plays.</p>
         </div>
         <div class="studio-step-card">
           <span class="studio-step-num">03</span>
-          <h3 data-i18n="guide.step3Title">Watch and talk in sync</h3>
-          <p data-i18n="guide.step3Body">Press play together with soft drift correction, voice chat, and clean fullscreen</p>
+          <h3 data-i18n="tut.step3Title">Friends, history &amp; fullscreen chat</h3>
+          <p data-i18n="features.c3Body">Keep your friends close and return to your saved rooms.</p>
         </div>
       </div>
       <div class="tutorial-card studio-guide-card hidden" id="auth-tutorial-card" aria-live="polite">
@@ -182,7 +169,7 @@
           <button id="tut-skip-btn" class="tut-skip-btn" type="button" data-i18n="guide.skip">Skip</button>
         </div>
         <h3 id="tut-title">Watch in sync</h3>
-        <p id="tut-body">Open a room or enter a friend's code to watch together</p>
+        <p id="tut-body">Open a room or enter a friend's code to watch together.</p>
         <div class="tutorial-actions">
           <button id="tut-prev-btn" class="btn-ghost" type="button" disabled data-i18n="guide.back">Back</button>
           <button id="tut-next-btn" class="studio-primary" type="button" data-i18n="guide.next">Next →</button>
@@ -190,36 +177,110 @@
       </div>
     </section>
 
-    <section id="download" class="studio-section studio-download">
+    <section id="download" class="studio-section studio-download cp-device-hub-section">
       <div class="studio-section-heading">
-        <p class="studio-kicker" data-i18n="dl.ecoKicker">Downloads</p>
-        <h2 data-i18n="dl.ecoTitle">Watch on any screen or browser</h2>
-        <p data-i18n="dl.ecoDesc">Run Syncora directly in your browser, install the native Android and TV app, or add the Chrome and Edge extension</p>
+        <p class="studio-kicker" data-i18n="dl.ecoKicker">SYNCORA ECOSYSTEM</p>
+        <h2 data-i18n="dl.ecoTitle">Watch on your screen &amp; browser.</h2>
+        <p data-i18n="dl.ecoDesc">Pick your device to get the best Syncora setup for phone, desktop, TV, or web.</p>
       </div>
-      <div class="studio-actions" style="flex-wrap: wrap; gap: 12px; align-items: center;">
-        <button id="download-signin-btn" class="studio-primary" type="button"><span data-i18n="dl.btnWeb">Open web app</span></button>
-        <a href="https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-debug.apk" class="studio-secondary" data-apk-download>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-          <span data-i18n="hero.downloadApk">Download Android APK</span> <span id="web-version-chip" class="meta-mono">v1.0</span>
-        </a>
-        <a href="./browser-extension.zip" class="studio-secondary" download="Syncora-Video-Explorer.zip" title="Browser extension (.zip)" data-i18n-title="dl.extBtn">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"/><path d="m12 12-4-4h3V4h2v4h3l-4 4Z"/></svg>
-          <span data-i18n="dl.extBtn">Browser extension (.zip)</span>
-        </a>
+
+      <div class="cp-device-hub" id="cp-device-hub">
+        <div class="cp-device-tabs" role="tablist" aria-label="Choose device">
+          <button class="cp-device-tab active" type="button" role="tab" aria-selected="true" data-device-tab="android">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+            <span data-i18n="dl.tab.android">Android Phone</span>
+          </button>
+          <button class="cp-device-tab cp-desktop-tab" type="button" role="tab" aria-selected="false" data-device-tab="desktop">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+            <span data-i18n="dl.tab.desktop">Desktop &amp; Extension</span>
+          </button>
+          <button class="cp-device-tab" type="button" role="tab" aria-selected="false" data-device-tab="tv">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M7 21h10"/></svg>
+            <span data-i18n="dl.tab.tv">Smart TV</span>
+          </button>
+          <button class="cp-device-tab" type="button" role="tab" aria-selected="false" data-device-tab="web">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            <span data-i18n="dl.tab.web">Web App</span>
+          </button>
+        </div>
+
+        <div class="cp-device-panels">
+          <div class="cp-device-panel active" role="tabpanel" data-device-panel="android">
+            <div class="cp-device-copy">
+              <div class="cp-device-meta">
+                <span class="cp-device-badge" data-i18n="dl.androidMeta">Android 8.0+ · APK</span>
+                <span id="web-version-chip" class="cp-device-chip">v1.0</span>
+              </div>
+              <h3 data-i18n="dl.androidTitle">Syncora for Android</h3>
+              <p data-i18n="dl.androidDesc">Native ExoPlayer, HLS streaming, built-in ad-shielded browser, live voice, and instant YouTube sharing.</p>
+            </div>
+            <div class="cp-device-actions">
+              <a href="https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-debug.apk" class="studio-primary" data-apk-download>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                <span data-i18n="hero.downloadApk">Download Android APK</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="cp-device-panel" role="tabpanel" data-device-panel="desktop">
+            <div class="cp-device-copy">
+              <div class="cp-device-meta">
+                <span class="cp-device-badge" data-i18n="dl.desktopMeta">Chrome &amp; Edge · 35 KB .zip</span>
+              </div>
+              <h3 data-i18n="dl.desktopTitle">Desktop Browser Extension</h3>
+              <p data-i18n="dl.desktopDesc">Detect HLS/MP4 video streams from any tab on Windows, macOS, or Linux and launch a watch room in one click.</p>
+            </div>
+            <div class="cp-device-actions">
+              <a href="./browser-extension.zip" class="studio-primary" download="Syncora-Video-Explorer.zip" title="Download Chrome/Edge Browser Extension package">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"/><path d="m12 12-4-4h3V4h2v4h3l-4 4Z"/></svg>
+                <span data-i18n="dl.extBtn">Browser Extension (.zip)</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="cp-device-panel" role="tabpanel" data-device-panel="tv">
+            <div class="cp-device-copy">
+              <div class="cp-device-meta">
+                <span class="cp-device-badge" data-i18n="dl.tvMeta">Android TV &amp; Google TV · QR Pairing</span>
+              </div>
+              <h3 data-i18n="dl.tvTitle">Syncora on the Big Screen</h3>
+              <p data-i18n="dl.tvDesc">Install the Android APK on your TV box and pair instantly by scanning the QR code from your phone — full D-pad support included.</p>
+            </div>
+            <div class="cp-device-actions">
+              <a href="https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-debug.apk" class="studio-secondary" data-apk-download>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                <span data-i18n="dl.tvBtn">Get TV APK</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="cp-device-panel" role="tabpanel" data-device-panel="web">
+            <div class="cp-device-copy">
+              <div class="cp-device-meta">
+                <span class="cp-device-badge" data-i18n="dl.webMeta">No install · Any modern browser</span>
+              </div>
+              <h3 data-i18n="dl.webTitle">Syncora Web</h3>
+              <p data-i18n="dl.webDesc">Launch instantly in any modern browser — responsive from phones to 4K displays with automatic account sync.</p>
+            </div>
+            <div class="cp-device-actions">
+              <button id="download-signin-btn" class="studio-primary" type="button"><span data-i18n="dl.btnWeb">Open web app</span> <span aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
-    <footer class="studio-footer"><span>Syncora</span><span data-i18n="footer.roomsLine">Web, TV, Tablet &amp; Android</span></footer>
+    <footer class="studio-footer"><span>Syncora</span><span data-i18n="footer.roomsLine">Watch rooms · Web, TV &amp; Android</span></footer>
   </main>
 
   <!-- LOBBY VIEW -->
   <div id="lobby-view" class="hidden">
     <header class="topbar">
       <div class="brand-group">
-        <button id="brand-overview-btn" class="brand-lockup brand-btn" type="button" title="Back to overview" data-i18n-title="nav.overviewTitle">
+        <button id="brand-overview-btn" class="brand-lockup brand-btn" type="button" title="View showcase & APK download">
           <span class="brand-mark" aria-hidden="true"><img src="./assets/syncora-mark.svg" alt="" /></span>
           <span class="brand-word">Syncora</span>
         </button>
-        <nav class="nav-seg" role="tablist" aria-label="Lobby sections" data-i18n-aria="nav.lobbyAria">
+        <nav class="nav-seg" role="tablist" aria-label="Lobby sections">
           <button class="lobby-tab active" data-lobby-tab="labs" role="tab" aria-selected="true" tabindex="0" type="button"><svg class="lobby-nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><span data-i18n="lobby.rooms">Rooms</span></button>
           <button class="lobby-tab" data-lobby-tab="library" role="tab" aria-selected="false" tabindex="-1" type="button"><svg class="lobby-nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="14" height="16" rx="2"/><path d="M3 7v11m7-9h6m-6 4h6"/></svg><span data-i18n="lobby.library">Library</span> <span id="lobby-lib-badge" class="tab-count hidden">0</span></button>
           <button class="lobby-tab" data-lobby-tab="friends" role="tab" aria-selected="false" tabindex="-1" type="button"><svg class="lobby-nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m2 2a5 5 0 0 1 3 5"/></svg><span data-i18n="lobby.friends">Friends</span> <span id="lobby-friends-badge" class="tab-count hidden">0</span></button>
@@ -242,7 +303,7 @@
         <button id="lobby-settings-btn" class="nav-icon-btn" type="button" title="Settings" aria-label="Settings" data-i18n-title="nav.settings" data-i18n-aria="nav.settings">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.78 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
-        <button id="open-profile-btn" class="user-chip user-chip-btn" type="button" title="Open profile and friend code" data-i18n-title="nav.profileTitle">
+        <button id="open-profile-btn" class="user-chip user-chip-btn" type="button" title="Open profile & friend code">
           <img id="lobby-avatar" class="avatar hidden" alt="" loading="lazy" decoding="async" />
           <div id="lobby-avatar-fallback" class="avatar">G</div>
           <span id="lobby-user-name" class="user-label">Guest</span>
@@ -257,7 +318,7 @@
         <div class="lobby-toolbar-stream">
           <div class="lobby-search-wrap">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="rooms-search-input" type="search" placeholder="Search rooms or codes" aria-label="Search rooms" autocomplete="off" />
+            <input id="rooms-search-input" type="search" placeholder="Search rooms or codes..." aria-label="Search rooms" autocomplete="off" />
           </div>
           <form class="join-inline join-inline-compact" onsubmit="return false;">
             <input id="join-code-input" class="input-code" type="text" maxlength="6" placeholder="Room code" data-i18n-placeholder="lobby.codeShortPh" title="Enter a 6-character room code" autocapitalize="characters" autocomplete="off" aria-label="6-character invite code" />
@@ -281,7 +342,7 @@
         <div class="lobby-hero-strip">
           <div>
             <h2 class="section-display" data-i18n="lobby.library">Library</h2>
-            <p class="section-sub" data-i18n="lobby.libSub">Save films, series, and streams for one-click rooms</p>
+            <p class="section-sub" data-i18n="lobby.libSub">Save films, series, and streams with posters for one-click rooms.</p>
           </div>
           <button id="lobby-lib-add-inline" class="btn-outline" type="button" data-i18n="lobby.addTitle">+ Add title</button>
         </div>
@@ -294,7 +355,7 @@
         <div class="lobby-hero-strip">
           <div>
             <h2 class="section-display" data-i18n="lobby.friends">Friends</h2>
-            <p class="section-sub" data-i18n="friends.sub">Add friends using their personal code</p>
+            <p class="section-sub" data-i18n="friends.sub">Add friends using their 6-8 character personal code.</p>
           </div>
           <div class="friend-code-pill">
             <span class="meta-label" data-i18n="friends.myCode">My code</span>
@@ -342,16 +403,16 @@
         </button>
         <span class="topbar-divider" aria-hidden="true"></span>
         <div class="room-title-block">
-          <h1 id="room-title" class="room-head-title" data-i18n="room.defaultTitle">Screening room</h1>
+          <h1 id="room-title" class="room-head-title">Watch Party</h1>
           <span id="room-subtitle" class="meta-mono">------</span>
         </div>
       </div>
       <div class="topbar-right">
-        <button id="room-voice-btn" class="btn-ghost voice-quick-btn" type="button" title="Join or leave live voice call" data-i18n-title="room.voiceQuickTitle">
+        <button id="room-voice-btn" class="btn-ghost voice-quick-btn" type="button" title="Join or leave live voice call">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
           <span id="room-voice-label" data-i18n="room.tab.voice">Voice</span>
         </button>
-        <button id="shield-toggle-btn" class="btn-shield active" type="button" title="Toggle ad and tracker shield" data-i18n-title="room.shieldToggleTitle">
+        <button id="shield-toggle-btn" class="btn-shield active" type="button" title="Toggle Ad & Tracker Shield">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span id="shield-label" data-i18n="room.shield">Shield</span>
         </button>
@@ -386,7 +447,7 @@
 
           <div id="stage-hit-layer" class="stage-hit-layer hidden" aria-hidden="true"></div>
 
-          <button id="stage-pause-overlay" class="stage-pause-overlay hidden" type="button" aria-label="Play or pause" data-i18n-aria="room.playAria" data-i18n-aria="room.playAria">
+          <button id="stage-pause-overlay" class="stage-pause-overlay hidden" type="button" aria-label="Play video">
             <span class="pause-play-disc" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M7.5 4.8v14.4L19.5 12z"/></svg>
             </span>
@@ -398,11 +459,11 @@
 
           <div id="fs-hud-top" class="fs-hud-top">
             <div class="fs-hud-left">
-              <span id="fs-room-title" class="fs-title" data-i18n="room.defaultTitle">Screening room</span>
+              <span id="fs-room-title" class="fs-title">Watch Party</span>
               <span id="fs-sync-pill" class="sync-badge"><span class="dot"></span>Ready</span>
               <span id="fs-drift-readout" class="meta-mono fs-drift">0ms</span>
-              <span id="fs-shield-pill" class="fs-shield-tag" data-i18n="room.shieldTagOn">Shield on</span>
-              <span id="fs-duck-pill" class="fs-duck-tag hidden" data-i18n="room.ducking">Ducking</span>
+              <span id="fs-shield-pill" class="fs-shield-tag">Shield On</span>
+              <span id="fs-duck-pill" class="fs-duck-tag hidden">Ducking</span>
             </div>
             <div class="fs-hud-controls">
               <button id="fs-resync-btn" class="fs-btn" title="Re-sync playback" type="button">
@@ -430,7 +491,7 @@
             <div id="fs-moments-track" class="moments-track fs-moments-track" aria-label="Saved timeline moments"></div>
             <div class="fs-scrub-row">
               <span id="fs-time-cur" class="meta-mono fs-time">00:00</span>
-              <input id="fs-seek-slider" class="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek video timeline" data-i18n-aria="room.seekAria" />
+              <input id="fs-seek-slider" class="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek video" />
               <span id="fs-time-dur" class="meta-mono fs-time">00:00</span>
             </div>
             <div class="fs-moments-row">
@@ -443,27 +504,27 @@
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg>
                   <span>10</span>
                 </button>
-                <button id="fs-play-btn" class="fs-icon-btn fs-play-main" title="Play / Pause (Space)" aria-label="Play or pause" data-i18n-aria="room.playAria" type="button"></button>
+                <button id="fs-play-btn" class="fs-icon-btn fs-play-main" title="Play / Pause (Space)" aria-label="Play or pause" type="button"></button>
                 <button id="fs-fwd-btn" class="fs-icon-btn" title="Forward 10s" type="button">
                   <span>10</span>
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17l5-5-5-5"/><path d="M13 17l5-5-5-5"/></svg>
                 </button>
-                <button id="fs-mute-btn" class="fs-icon-btn fs-icon-round" title="Mute / Unmute" aria-label="Mute or unmute" data-i18n-aria="room.muteAria" type="button"></button>
-                <input id="fs-vol-slider" class="vol-slider" type="range" min="0" max="100" value="100" aria-label="Volume" data-i18n-aria="room.volAria" />
+                <button id="fs-mute-btn" class="fs-icon-btn fs-icon-round" title="Mute / Unmute" aria-label="Mute or unmute" type="button"></button>
+                <input id="fs-vol-slider" class="vol-slider" type="range" min="0" max="100" value="100" aria-label="Volume" />
               </div>
               <div id="fs-wake-dock" class="fs-wake-dock">
                 <button id="fs-open-composer-btn" class="fs-trigger-pill" title="Open reply (K or Enter)" type="button">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
                   <span data-i18n="room.reply">Reply</span>
                 </button>
-                <button id="fs-quick-mic-btn" class="fs-trigger-circle" title="Record voice note (max 25s)" aria-label="Record voice note" data-i18n-aria="room.voiceNoteAria" type="button">
+                <button id="fs-quick-mic-btn" class="fs-trigger-circle" title="Record voice note (max 25s)" aria-label="Record voice note" type="button">
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
                 </button>
               </div>
             </div>
           </div>
 
-          <div id="fs-quick-bar" class="fs-quick-bar hidden" role="dialog" aria-label="Live reply composer" data-i18n-aria="room.composeAria">
+          <div id="fs-quick-bar" class="fs-quick-bar hidden" role="dialog" aria-label="Live reply composer">
             <div class="fs-popup-head">
               <div class="fs-quick-reactions" id="fs-quick-reactions"></div>
               <div class="fs-popup-head-actions">
@@ -484,14 +545,14 @@
             </div>
 
             <div id="fs-composer-row" class="fs-composer">
-              <button id="fs-sticker-btn" class="btn-icon" title="Stickers" aria-label="Stickers" data-i18n-aria="room.stickersAria" type="button">
+              <button id="fs-sticker-btn" class="btn-icon" title="Stickers" aria-label="Stickers" type="button">
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
               </button>
-              <button id="fs-ts-btn" class="btn-icon" title="Attach video timestamp" aria-label="Attach video timestamp" data-i18n-aria="room.attachTsAria" type="button">
+              <button id="fs-ts-btn" class="btn-icon" title="Attach video timestamp" aria-label="Attach timestamp" type="button">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
               </button>
               <input id="fs-chat-input" type="text" maxlength="500" placeholder="Write a message..." data-i18n-placeholder="room.fsMsgPh" autocomplete="off" dir="auto" />
-              <button id="fs-voice-btn" class="btn-icon voice-mic-btn" title="Record voice note" aria-label="Record voice note" data-i18n-aria="room.voiceNoteAria" type="button">
+              <button id="fs-voice-btn" class="btn-icon voice-mic-btn" title="Record voice note" aria-label="Record voice note" type="button">
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
               </button>
               <button id="fs-chat-send-btn" class="fs-send-btn hidden" type="button" data-i18n="room.send">Send</button>
@@ -504,7 +565,7 @@
         <div class="stage-controls-wrap">
           <div id="inline-moments-track" class="moments-track" aria-label="Saved timeline moments"></div>
           <div class="inline-scrub-row">
-            <input id="inline-seek-slider" class="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek video timeline" data-i18n-aria="room.seekAria" />
+            <input id="inline-seek-slider" class="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek video timeline" />
           </div>
           <div class="moments-inline-meta">
             <div id="inline-quick-reactions" class="quick-moment-bar" role="group" aria-label="React at current moment"></div>
@@ -512,15 +573,15 @@
           </div>
           <div class="telemetry-bar">
             <div class="transport-group">
-              <button id="rew-btn" class="ctrl-btn" title="Back 10s" aria-label="Back 10 seconds" data-i18n-aria="room.back10Aria" type="button">
+              <button id="rew-btn" class="ctrl-btn" title="Back 10s" aria-label="Back 10 seconds" type="button">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg>
               </button>
-              <button id="play-pause-btn" class="ctrl-btn ctrl-play" title="Play / Pause" aria-label="Play or pause" data-i18n-aria="room.playAria" type="button"></button>
-              <button id="fwd-btn" class="ctrl-btn" title="Forward 10s" aria-label="Forward 10 seconds" data-i18n-aria="room.fwd10Aria" type="button">
+              <button id="play-pause-btn" class="ctrl-btn ctrl-play" title="Play / Pause" aria-label="Play or pause" type="button"></button>
+              <button id="fwd-btn" class="ctrl-btn" title="Forward 10s" aria-label="Forward 10 seconds" type="button">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17l5-5-5-5"/><path d="M13 17l5-5-5-5"/></svg>
               </button>
-              <button id="mute-media-btn" class="ctrl-btn hide-xs" title="Mute / Unmute" aria-label="Mute or unmute" data-i18n-aria="room.muteAria" type="button"></button>
-              <input id="inline-vol-slider" class="vol-slider hide-sm" type="range" min="0" max="100" value="100" aria-label="Volume" data-i18n-aria="room.volAria" />
+              <button id="mute-media-btn" class="ctrl-btn hide-xs" title="Mute / Unmute" aria-label="Mute or unmute" type="button"></button>
+              <input id="inline-vol-slider" class="vol-slider hide-sm" type="range" min="0" max="100" value="100" aria-label="Volume" />
             </div>
 
             <span id="timecode-readout" class="meta-mono timecode">00:00 / 00:00</span>
@@ -531,7 +592,7 @@
               <span id="audio-duck-pill" class="sync-badge amber hidden" title="Video volume lowered for clear voice audio"><span class="dot"></span>Ducking</span>
               <span id="drift-readout" class="meta-mono drift-inline hide-sm">0ms</span>
               <canvas id="phase-wave-canvas" class="phase-canvas hide-md" aria-hidden="true"></canvas>
-              <select id="rate-select" class="rate-select" title="Playback speed" aria-label="Playback speed" data-i18n-aria="room.speedAria">
+              <select id="rate-select" class="rate-select" title="Playback speed" aria-label="Playback speed">
                 <option value="0.5">0.5×</option>
                 <option value="0.75">0.75×</option>
                 <option value="1" selected>1×</option>
@@ -539,7 +600,7 @@
                 <option value="1.5">1.5×</option>
                 <option value="2">2×</option>
               </select>
-              <select id="quality-select" class="rate-select quality-select hidden" title="Video quality preference" aria-label="Video quality" data-i18n-aria="room.qualityAria">
+              <select id="quality-select" class="rate-select quality-select hidden" title="Video quality preference" aria-label="Video quality">
                 <option value="default" selected data-i18n="room.qualityAuto">Auto</option>
                 <option value="hd1080">1080p</option>
                 <option value="hd720">720p</option>
@@ -594,14 +655,14 @@
             <button id="chat-rec-send-btn" class="rec-btn send" type="button" data-i18n="room.send">Send</button>
           </div>
           <div id="chat-composer-row" class="composer">
-            <button id="chat-sticker-btn" class="btn-icon" title="Stickers" aria-label="Stickers" data-i18n-aria="room.stickersAria" type="button">
+            <button id="chat-sticker-btn" class="btn-icon" title="Stickers" aria-label="Stickers" type="button">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
             </button>
-            <button id="attach-ts-btn" class="btn-icon" title="Attach timestamp" aria-label="Attach video timestamp" data-i18n-aria="room.attachTsAria" type="button">
+            <button id="attach-ts-btn" class="btn-icon" title="Attach timestamp" aria-label="Attach timestamp" type="button">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
             </button>
             <input id="chat-input" type="text" maxlength="500" placeholder="Message room..." data-i18n-placeholder="room.msgPh" dir="auto" />
-            <button id="chat-voice-btn" class="btn-icon voice-mic-btn" title="Record voice note (max 25s)" aria-label="Record voice note" data-i18n-aria="room.voiceNoteAria" type="button">
+            <button id="chat-voice-btn" class="btn-icon voice-mic-btn" title="Record voice note (max 25s)" aria-label="Record voice note" type="button">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
             </button>
             <button id="chat-send-btn" class="btn-solid btn-compact hidden" type="button" data-i18n="room.send">Send</button>
@@ -872,13 +933,13 @@
     <div class="modal-card qr-modal-card" role="dialog" aria-modal="true" aria-labelledby="tv-qr-modal-title">
       <div>
         <h3 id="tv-qr-modal-title" data-i18n="tv.qrTitle">Connect TV with QR</h3>
-        <span class="modal-sub" data-i18n="tv.qrSubtitle">Scan this code from your phone to open a room without typing</span>
+        <span class="modal-sub" data-i18n="tv.qrSubtitle">Scan this code from your phone to open a room here without typing.</span>
       </div>
-      <div id="tv-qr-svg-host" class="qr-svg-card" aria-label="TV pairing QR code" data-i18n-aria="tv.qrCodeAria"></div>
+      <div id="tv-qr-svg-host" class="qr-svg-card" aria-label="TV pairing QR code"></div>
       <div id="tv-qr-code-pill" class="tv-pair-code-pill">--------</div>
       <div id="tv-qr-status" class="tv-pair-status">
         <span class="dot" aria-hidden="true"></span>
-        <span id="tv-qr-status-text" data-i18n="tv.qrWaiting">Waiting for phone confirmation</span>
+        <span id="tv-qr-status-text" data-i18n="tv.qrWaiting">Waiting for phone confirmation...</span>
       </div>
       <div id="tv-qr-error" class="error-box hidden"></div>
       <div class="modal-actions">
@@ -893,7 +954,7 @@
     <div class="modal-card qr-modal-card" role="dialog" aria-modal="true" aria-labelledby="tv-pair-approve-title">
       <div>
         <h3 id="tv-pair-approve-title" data-i18n="tv.approveTitle">Send room to TV</h3>
-        <span id="tv-pair-approve-body" class="modal-sub">Choose a room to open on TV</span>
+        <span id="tv-pair-approve-body" class="modal-sub">Choose a room to open on TV.</span>
       </div>
       <div id="tv-pair-rooms-list" class="tv-pair-rooms-list"></div>
       <div class="tv-pair-manual-row">
@@ -912,9 +973,9 @@
     <div class="modal-card qr-modal-card" role="dialog" aria-modal="true" aria-labelledby="room-qr-modal-title">
       <div>
         <h3 id="room-qr-modal-title" data-i18n="room.qrTitle">Join room by QR</h3>
-        <span class="modal-sub" data-i18n="room.qrSubtitle">Scan from another device to join this room directly</span>
+        <span class="modal-sub" data-i18n="room.qrSubtitle">Scan from another device to join this room directly.</span>
       </div>
-      <div id="room-qr-svg-host" class="qr-svg-card" aria-label="Room invite QR code" data-i18n-aria="room.qrCodeAria"></div>
+      <div id="room-qr-svg-host" class="qr-svg-card" aria-label="Room invite QR code"></div>
       <div id="room-qr-code-pill" class="tv-pair-code-pill">------</div>
       <div class="modal-actions">
         <button id="room-qr-copy-btn" class="btn-outline btn-compact" type="button" data-i18n="room.qrCopyLink">Copy invite link</button>
@@ -937,7 +998,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./scripts/motion-gsap.js" defer></script>
+  <script src="./scripts/cinema-pulse.js" defer></script>
   <script src="./scripts/cinema.js" defer></script>
   <script src="./scripts/mobile.js" defer></script>
   <script type="module" src="./scripts/app.js"></script>

@@ -464,4 +464,19 @@
     <string name="sync_state_syncing">جارٍ المزامنة</string>
     <string name="sync_state_free">مشاهدة حرة</string>
     <string name="sync_state_ready">جاهز</string>
+
+    <!-- Quick Media Pill, Solo Player & Floating Pill -->
+    <string name="player_switching_source">جارٍ التحويل إلى أفضل مصدر تشغيل…</string>
+    <string name="quick_pill_local_hint">فيديو محلي — شاهده وحدك في Syncora.</string>
+    <string name="quick_pill_local_badge">محلي</string>
+    <string name="quick_pill_watch_alone">مشاهدة وحدي</string>
+    <string name="quick_pill_create_room">إنشاء غرفة</string>
+    <string name="solo_player_back">رجوع</string>
+    <string name="solo_player_title_default">قيد التشغيل</string>
+    <string name="solo_player_watch_party">غرفة مشاهدة</string>
+    <string name="solo_player_rotate">تدوير الشاشة</string>
+    <string name="floating_pill_paste">لصق</string>
+    <string name="floating_pill_browser">المتصفح</string>
+    <string name="settings_floating_pill">الزر العائم السريع</string>
+    <string name="settings_floating_pill_sub">إظهار اختصار عائم اختياري فوق التطبيقات الأخرى لفتح أو لصق روابط الفيديو في Syncora</string>
 </resources>

@@ -150,16 +150,50 @@
     window.setInterval(tick, 1000);
   }
 
-  runSplash();
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      setupReveals();
-      setupSheenTracking();
-      setupHeroPreviewClock();
+  // 5. Interactive Device Hub tab switcher (auto-selects Android on phones, Desktop on wide screens)
+  function setupDeviceHub() {
+    const hub = document.getElementById("cp-device-hub");
+    if (!hub) return;
+    const tabs = Array.from(hub.querySelectorAll("[data-device-tab]"));
+    const panels = Array.from(hub.querySelectorAll("[data-device-panel]"));
+    if (!tabs.length || !panels.length) return;
+
+    const activate = (deviceKey) => {
+      hub.dataset.activeDevice = deviceKey;
+      tabs.forEach((btn) => {
+        const isActive = btn.dataset.deviceTab === deviceKey;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      });
+      panels.forEach((panel) => {
+        const isActive = panel.dataset.devicePanel === deviceKey;
+        panel.classList.toggle("active", isActive);
+      });
+    };
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.deviceTab) activate(btn.dataset.deviceTab);
+      });
     });
-  } else {
+
+    const ua = (navigator.userAgent || "").toLowerCase();
+    const isTvUa = ua.includes("tv") || ua.includes("googletv") || ua.includes("aft");
+    const isPhone = ua.includes("android") || ua.includes("iphone") || window.innerWidth <= 700;
+    const defaultDevice = isTvUa ? "tv" : isPhone ? "android" : "desktop";
+    activate(defaultDevice);
+  }
+
+  runSplash();
+  const boot = () => {
     setupReveals();
     setupSheenTracking();
     setupHeroPreviewClock();
+    setupDeviceHub();
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
   }
 })();

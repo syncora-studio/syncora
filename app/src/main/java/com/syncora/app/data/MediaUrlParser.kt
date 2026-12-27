@@ -421,7 +421,7 @@ object MediaUrlParser {
         RegexOption.IGNORE_CASE
     )
     private val noiseWordRegex = Regex(
-        """(?:/ads?/|/ad[-_]|preroll|vpaid|doubleclick|googlesyndication|ad_break|bumper_ad|preview_tiny|storyboard|sprite|(?:^|[/?&_-])vast(?:[/?&._=-]|$))""",
+        """(?:/ads?/|/ad[-_]|preroll|vpaid|doubleclick|googlesyndication|encrypted-vtbn\d*\.gstatic\.com|gstatic\.com/video|ad_break|bumper_ad|preview_tiny|storyboard|sprite|(?:^|[/?&_-])vast(?:[/?&._=-]|$))""",
         RegexOption.IGNORE_CASE
     )
 
@@ -664,6 +664,19 @@ object MediaUrlParser {
         }
     }
 
+    fun hasAuthTokenQuery(url: String): Boolean {
+        val query = url.substringAfter('?', missingDelimiterValue = "").lowercase(Locale.ROOT)
+        if (query.isEmpty()) return false
+        return query.contains("token=") ||
+            query.contains("expires=") ||
+            query.contains("sig=") ||
+            query.contains("signature=") ||
+            query.contains("hmac=") ||
+            query.contains("hdnea=") ||
+            query.contains("policy=") ||
+            query.contains("md5=")
+    }
+
     fun scoreMediaCandidate(url: String, type: MediaSourceType): Int {
         val lower = url.lowercase(Locale.ROOT)
         var score = when (type) {
@@ -672,6 +685,7 @@ object MediaUrlParser {
             MediaSourceType.DIRECT -> 70
             MediaSourceType.NONE -> 10
         }
+        if (hasAuthTokenQuery(url)) score += 45
         if (lower.contains("master.m3u8") || lower.contains("master.json")) score += 40
         if (lower.contains("1080") || lower.contains("fhd")) score += 30
         if (lower.contains("720") || lower.contains("_hd")) score += 20

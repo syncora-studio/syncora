@@ -46,7 +46,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -94,7 +93,6 @@ import androidx.credentials.exceptions.NoCredentialException
 import com.syncora.app.R
 import com.syncora.app.data.AppSettings
 import com.syncora.app.data.AppSettingsStore
-import com.syncora.app.ui.components.SettingsSheet
 import com.syncora.app.ui.components.liquidGlass
 import com.syncora.app.ui.components.tvFocusHalo
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
@@ -334,7 +332,6 @@ fun AuthScreen(
 
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
-    var showSettings by remember { mutableStateOf(false) }
 
     val isTv = remember(context) {
         val uiModeManager = context.getSystemService(Context.UI_MODE_SERVICE) as? android.app.UiModeManager
@@ -454,20 +451,6 @@ fun AuthScreen(
                                 text = stringResource(R.string.auth_tut_skip),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    if (settingsStore != null) {
-                        IconButton(
-                            onClick = { showSettings = true },
-                            modifier = Modifier
-                                .tvFocusHalo(CircleShape)
-                                .testTag("auth_settings_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Settings,
-                                contentDescription = stringResource(R.string.cd_settings),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -698,14 +681,6 @@ fun AuthScreen(
                 }
             }
         }
-    }
-
-    if (showSettings && settingsStore != null) {
-        SettingsSheet(
-            settings = settings,
-            settingsStore = settingsStore,
-            onDismiss = { showSettings = false }
-        )
     }
 }
 

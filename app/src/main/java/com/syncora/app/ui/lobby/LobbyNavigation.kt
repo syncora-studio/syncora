@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.History
@@ -153,6 +155,7 @@ internal fun AdaptiveGlassSideRail(
     friendsCount: Int,
     requestsBadgeCount: Int = 0,
     expanded: Boolean,
+    compactVertical: Boolean = false,
     isTv: Boolean = false,
     onSelectTab: (Int) -> Unit,
     onPrimaryAction: () -> Unit,
@@ -175,28 +178,48 @@ internal fun AdaptiveGlassSideRail(
         Icons.Outlined.History
     )
     val tags = listOf("rooms", "browse", "library", "friends", "history")
-    val railWidth = if (expanded) 224.dp else 76.dp
+    val railWidth = when {
+        expanded -> 224.dp
+        compactVertical -> 64.dp
+        else -> 76.dp
+    }
+    val itemGap = if (compactVertical) 2.dp else 8.dp
 
     Column(
         modifier = Modifier
             .fillMaxHeight()
             .width(railWidth)
-            .padding(start = 10.dp, top = 10.dp, bottom = 10.dp)
-            .liquidGlass(shape = RoundedCornerShape(24.dp), elevated = true)
-            .padding(horizontal = if (expanded) 12.dp else 8.dp, vertical = 14.dp),
+            .padding(
+                start = if (compactVertical) 6.dp else 10.dp,
+                top = if (compactVertical) 4.dp else 10.dp,
+                bottom = if (compactVertical) 4.dp else 10.dp
+            )
+            .liquidGlass(shape = RoundedCornerShape(if (compactVertical) 20.dp else 24.dp), elevated = true)
+            .verticalScroll(rememberScrollState())
+            .padding(
+                horizontal = when {
+                    expanded -> 12.dp
+                    compactVertical -> 4.dp
+                    else -> 8.dp
+                },
+                vertical = if (compactVertical) 6.dp else 14.dp
+            ),
         horizontalAlignment = if (expanded) Alignment.Start else Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(itemGap)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.padding(horizontal = if (expanded) 6.dp else 0.dp, vertical = 4.dp)
+            modifier = Modifier.padding(
+                horizontal = if (expanded) 6.dp else 0.dp,
+                vertical = if (compactVertical) 2.dp else 4.dp
+            )
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_syncora_mark),
                 contentDescription = stringResource(R.string.cd_app_logo),
                 modifier = Modifier
-                    .size(32.dp)
+                    .size(if (compactVertical) 28.dp else 32.dp)
                     .background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(9.dp))
                     .padding(4.dp)
             )
@@ -212,7 +235,9 @@ internal fun AdaptiveGlassSideRail(
             }
         }
 
-        Spacer(modifier = Modifier.height(6.dp))
+        if (!compactVertical) {
+            Spacer(modifier = Modifier.height(6.dp))
+        }
 
         Button(
             onClick = onPrimaryAction,
@@ -253,7 +278,9 @@ internal fun AdaptiveGlassSideRail(
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        if (!compactVertical) {
+            Spacer(modifier = Modifier.height(8.dp))
+        }
 
         labels.forEachIndexed { index, label ->
             val selected = activeTab == index
@@ -279,7 +306,10 @@ internal fun AdaptiveGlassSideRail(
                     )
                     .tvFocusHalo(itemShape)
                     .clickable { onSelectTab(index) }
-                    .padding(horizontal = if (expanded) 12.dp else 0.dp, vertical = 10.dp)
+                    .padding(
+                        horizontal = if (expanded) 12.dp else 0.dp,
+                        vertical = if (compactVertical) 6.dp else 10.dp
+                    )
                     .testTag("lobby_tab_${tags[index]}")
             ) {
                 Box(contentAlignment = Alignment.TopEnd) {
