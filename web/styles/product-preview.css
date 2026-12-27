@@ -116,7 +116,7 @@
   font-style: normal;
   font-size: .8em;
 }
-.preview-person:nth-of-type(2) i { background: #655547; }
+.preview-person:nth-of-type(2) i { background: #565656; }
 .preview-person:nth-of-type(3) i { background: #535565; }
 .preview-person small, .preview-message small { display: block; color: #a5adb8; font-size: .75em; }
 .preview-chat-content, .preview-mobile { display: none; }

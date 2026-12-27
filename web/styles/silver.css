@@ -161,16 +161,16 @@
 }
 .btn-outline.active-danger,
 .btn-danger {
-  background: linear-gradient(180deg, #f87171 0%, #ef4444 100%);
+  background: linear-gradient(180deg, #b4b4b4 0%, #9a9a9a 100%);
   color: #ffffff;
 }
 .error-box,
 .voice-rec-bar,
 .voice-rec-bar.compact {
-  background: rgba(239, 68, 68, 0.14);
+  background: rgba(154, 154, 154, 0.14);
 }
 .rec-dot {
-  background: #ef4444;
+  background: #9a9a9a;
 }
 .voice-mic-btn {
   color: #d4dbe4 !important;
@@ -182,9 +182,9 @@
 }
 .dock-pill-btn.danger,
 .dock-pill-btn.active.danger {
-  background: rgba(239, 68, 68, 0.18);
-  border-color: rgba(239, 68, 68, 0.45);
-  color: #fca5a5;
+  background: rgba(154, 154, 154, 0.18);
+  border-color: rgba(154, 154, 154, 0.45);
+  color: #d0d0d0;
 }
 
 /* Prevent stage telemetry controls from overflowing onto comms-pane */
@@ -729,7 +729,7 @@
   flex: 0 0 12px;
 }
 .dot-blue { background: #60a5fa; }
-.dot-red { background: #f87171; }
+.dot-red { background: #b4b4b4; }
 .dot-silver { background: #cbd5e1; }
 .dot-cyan { background: #38bdf8; }
 .dot-green { background: #34d399; }
@@ -836,7 +836,7 @@
 .preset-aurora { background: linear-gradient(135deg, #67e8f9, #4f46e5); }
 .preset-cobalt { background: linear-gradient(135deg, #60a5fa, #1e3a8a); }
 .preset-emerald { background: linear-gradient(135deg, #6ee7b7, #065f46); }
-.preset-amber { background: linear-gradient(135deg, #fcd34d, #b45309); }
+.preset-amber { background: linear-gradient(135deg, #fcd34d, #5e5e5e); }
 .preset-slate { background: linear-gradient(135deg, #94a3b8, #1e293b); }
 .avatar-upload-label {
   cursor: pointer;

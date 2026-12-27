@@ -1,6 +1,6 @@
 /* Syncora — Warm Cinema Velvet Design System & Performance Pass
  * Unified with Android Warm Cinema Velvet tokens:
- *   OLED-safe charcoal (#121316), matte layered surfaces, warm coral CTA (#F26B4E),
+ *   OLED-safe charcoal (#121316), matte layered surfaces, warm coral CTA (#a0a0a0),
  *   emerald strictly for live/sync (#34D399), warm off-white ink (#F2EFEA).
  * Typography:
  *   IBM Plex Sans Arabic (Arabic) + Plus Jakarta Sans (Latin), reserving JetBrains Mono
@@ -23,12 +23,12 @@
   --ink-secondary: #b5b0a8;
   --ink-muted: #8a857e;
 
-  --accent-coral: #f26b4e;
-  --accent-coral-hover: #f58268;
+  --accent-coral: #a0a0a0;
+  --accent-coral-hover: #aeaeae;
   --accent-coral-ink: #140b09;
   --accent-emerald: #34d399;
   --accent-amber: #f5b841;
-  --accent-danger: #ef5a5a;
+  --accent-danger: #a4a4a4;
 
   /* Typography tokens — bilingual Arabic + Latin */
   --font-ui: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -59,9 +59,9 @@ body,
   --bg-hover: #2f3440;
   --line: rgba(242, 239, 234, 0.10);
   --line-strong: rgba(242, 239, 234, 0.18);
-  --accent: #f26b4e;
-  --accent-hover: #f58268;
-  --accent-soft: rgba(242, 107, 78, 0.14);
+  --accent: #a0a0a0;
+  --accent-hover: #aeaeae;
+  --accent-soft: rgba(160, 160, 160, 0.14);
 
   font-family: var(--font-ui);
   color: var(--ink-primary);
@@ -204,7 +204,7 @@ textarea,
   color: var(--accent-coral-ink);
   font-weight: 650;
   border-radius: 999px;
-  box-shadow: 0 4px 16px rgba(242, 107, 78, 0.24);
+  box-shadow: 0 4px 16px rgba(160, 160, 160, 0.24);
   transition: transform 140ms ease, background 140ms ease, box-shadow 140ms ease;
 }
 
@@ -215,7 +215,7 @@ textarea,
   background: var(--accent-coral-hover);
   color: var(--accent-coral-ink);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(242, 107, 78, 0.34);
+  box-shadow: 0 6px 20px rgba(160, 160, 160, 0.34);
 }
 
 /* Calm Sign-in & Secondary Outline Buttons */
@@ -403,8 +403,8 @@ textarea,
 }
 
 #auth-view .studio-feature-icon {
-  background: rgba(242, 107, 78, 0.14);
-  border: 1px solid rgba(242, 107, 78, 0.28);
+  background: rgba(160, 160, 160, 0.14);
+  border: 1px solid rgba(160, 160, 160, 0.28);
   color: var(--accent-coral);
   border-radius: 14px;
 }
@@ -441,8 +441,8 @@ textarea,
 }
 
 #lobby-view .lobby-tab.active {
-  background: rgba(242, 107, 78, 0.14);
-  border: 1px solid rgba(242, 107, 78, 0.28);
+  background: rgba(160, 160, 160, 0.14);
+  border: 1px solid rgba(160, 160, 160, 0.28);
   color: var(--ink-primary);
   font-weight: 600;
 }
@@ -505,7 +505,7 @@ textarea,
   color: var(--accent-coral-ink);
   border-radius: 999px;
   border: 1px solid transparent;
-  box-shadow: 0 4px 14px rgba(242, 107, 78, 0.28);
+  box-shadow: 0 4px 14px rgba(160, 160, 160, 0.28);
 }
 
 #room-view .ctrl-play:hover {
@@ -520,7 +520,7 @@ textarea,
 }
 
 #room-view .tab-btn.active {
-  background: rgba(242, 107, 78, 0.14);
+  background: rgba(160, 160, 160, 0.14);
   color: var(--ink-primary);
   font-weight: 600;
 }
@@ -658,8 +658,8 @@ textarea,
 
 .voice-quick-btn.muted {
   color: var(--accent-danger);
-  border: 1px solid rgba(239, 90, 90, 0.42);
-  background: rgba(239, 90, 90, 0.10);
+  border: 1px solid rgba(164, 164, 164, 0.42);
+  background: rgba(164, 164, 164, 0.10);
 }
 
 .voice-title-wrap {
@@ -746,8 +746,8 @@ textarea,
 
 .peer-badge.muted {
   color: var(--accent-danger);
-  border-color: rgba(239, 90, 90, 0.42);
-  background: rgba(239, 90, 90, 0.10);
+  border-color: rgba(164, 164, 164, 0.42);
+  background: rgba(164, 164, 164, 0.10);
 }
 
 .voice-turn-wrap {
@@ -907,7 +907,7 @@ select optgroup {
   border: 1px solid transparent !important;
   font-weight: 650;
   font-size: 13.5px;
-  box-shadow: 0 4px 14px rgba(242, 107, 78, 0.24) !important;
+  box-shadow: 0 4px 14px rgba(160, 160, 160, 0.24) !important;
 }
 
 #nav-signin-btn:hover {
@@ -974,7 +974,7 @@ select optgroup {
 
 .studio-step-card:hover {
   background: var(--velvet-surface-raised);
-  border-color: rgba(242, 107, 78, 0.34);
+  border-color: rgba(160, 160, 160, 0.34);
   transform: translateY(-2px);
 }
 
@@ -985,8 +985,8 @@ select optgroup {
   width: 36px;
   height: 36px;
   border-radius: 12px;
-  background: rgba(242, 107, 78, 0.14);
-  border: 1px solid rgba(242, 107, 78, 0.28);
+  background: rgba(160, 160, 160, 0.14);
+  border: 1px solid rgba(160, 160, 160, 0.28);
   color: var(--accent-coral);
   font-family: var(--font-code);
   font-size: 13px;
@@ -1108,7 +1108,7 @@ select optgroup {
 }
 
 .featured-room-banner:hover {
-  border-color: rgba(242, 107, 78, 0.45);
+  border-color: rgba(160, 160, 160, 0.45);
   transform: translateY(-2px);
 }
 
@@ -1247,7 +1247,7 @@ select optgroup {
 
 #lobby-view .stream-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(242, 107, 78, 0.36);
+  border-color: rgba(160, 160, 160, 0.36);
   background: var(--velvet-surface-raised);
 }
 
@@ -1288,8 +1288,8 @@ select optgroup {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(242, 107, 78, 0.16);
-  border: 1px solid rgba(242, 107, 78, 0.34);
+  background: rgba(160, 160, 160, 0.16);
+  border: 1px solid rgba(160, 160, 160, 0.34);
   color: var(--accent-coral);
   display: grid;
   place-items: center;
@@ -1324,7 +1324,7 @@ select optgroup {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: rgba(242, 107, 78, 0.92);
+  background: rgba(160, 160, 160, 0.92);
   color: #140b09;
   display: grid;
   place-items: center;
@@ -1387,7 +1387,7 @@ select optgroup {
   font-size: 11px;
   font-weight: 600;
   color: var(--accent-coral);
-  background: rgba(242, 107, 78, 0.12);
+  background: rgba(160, 160, 160, 0.12);
   padding: 3px 8px;
   border-radius: 999px;
 }

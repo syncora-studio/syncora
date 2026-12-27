@@ -7,8 +7,8 @@
  *   Light canvas:    #F6F6F4 -> #FFFFFF -> #ECECE8 -> #E2E2DC
  *   Primary CTA:     Warm Ivory (#F4F2EE / #0B0C0E ink) on dark
  *                    Deep Graphite (#141517 / #FFFFFF ink) on light
- *   Brand Accent:    Cinema Vermilion (#E85D3F dark / #C84326 light) — used sparingly
- *   Semantic:        Emerald (#2EC282) sync | Amber (#E5A43B) drift | Crimson (#E05252) error
+ *   Brand Accent:    Cinema Vermilion (#939393 dark / #777777 light) — used sparingly
+ *   Semantic:        Emerald (#2EC282) sync | Amber (#E5A43B) drift | Crimson (#999999) error
  *
  *   No hue gradients, no glowing shadows, no pulsing rings, no uppercase kickers.
  *   Full support: Phone (320px+), Foldable (Book & Tabletop), Tablet, Desktop, 4K/TV.
@@ -40,17 +40,17 @@
   --ds-cta-ink: #08090b;
 
   /* Brand Accent (sparingly: mark, progress fill, active indicator) */
-  --ds-accent: #e8603c;
-  --ds-accent-hover: #f2724f;
-  --ds-accent-soft: rgba(232, 96, 60, 0.14);
+  --ds-accent: #929292;
+  --ds-accent-hover: #a0a0a0;
+  --ds-accent-soft: rgba(146, 146, 146, 0.14);
 
   /* Semantic Only */
   --ds-sync: #34c98e;
   --ds-sync-soft: rgba(52, 201, 142, 0.14);
   --ds-amber: #e5a43b;
   --ds-amber-soft: rgba(229, 164, 59, 0.14);
-  --ds-danger: #e05252;
-  --ds-danger-soft: rgba(224, 82, 82, 0.14);
+  --ds-danger: #999999;
+  --ds-danger-soft: rgba(153, 153, 153, 0.14);
 
   /* Floating Elevation (neutral only — reserved for overlays & modals) */
   --ds-shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.62);
@@ -145,16 +145,16 @@
   --ds-cta-bg-hover: #24262b;
   --ds-cta-ink: #ffffff;
 
-  --ds-accent: #c84326;
-  --ds-accent-hover: #b0381e;
-  --ds-accent-soft: rgba(200, 67, 38, 0.10);
+  --ds-accent: #777777;
+  --ds-accent-hover: #676767;
+  --ds-accent-soft: rgba(119, 119, 119, 0.10);
 
   --ds-sync: #16794f;
   --ds-sync-soft: rgba(22, 121, 79, 0.10);
   --ds-amber: #9a630a;
   --ds-amber-soft: rgba(154, 99, 10, 0.10);
-  --ds-danger: #b83232;
-  --ds-danger-soft: rgba(184, 50, 50, 0.10);
+  --ds-danger: #757575;
+  --ds-danger-soft: rgba(117, 117, 117, 0.10);
 
   --ds-shadow-overlay: 0 20px 56px rgba(20, 21, 23, 0.14);
   --ds-shadow-card: 0 4px 16px rgba(20, 21, 23, 0.06);
@@ -1620,7 +1620,7 @@ textarea:focus {
 .error-box {
   background: var(--ds-danger-soft);
   color: var(--ds-danger);
-  border: 1px solid rgba(224, 82, 82, 0.28);
+  border: 1px solid rgba(153, 153, 153, 0.28);
   border-radius: var(--ds-r-sm);
 }
 

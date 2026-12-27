@@ -199,7 +199,7 @@
   background: var(--rr-ember);
   color: #ffffff;
 }
-.nx-btn-primary:hover { background: #ff4250; }
+.nx-btn-primary:hover { background: #a0a0a0; }
 .nx-btn-primary:active { transform: scale(0.97); }
 .nx-btn-ghost {
   background: rgba(255, 255, 255, 0.08);
@@ -635,7 +635,7 @@
 .nx-room-lines { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .nx-room-lines i { display: block; height: 7px; border-radius: 4px; background: var(--rr-seat-hi); }
 .nx-room-lines i:last-child { width: 46%; opacity: 0.7; }
-.nx-room-chip { width: 42px; height: 18px; border-radius: 6px; background: rgba(255, 45, 58, 0.18); }
+.nx-room-chip { width: 42px; height: 18px; border-radius: 6px; background: rgba(150, 150, 150, 0.18); }
 
 /* ---------- Steps ---------- */
 .nx-steps-grid {
@@ -771,7 +771,7 @@
   box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
 }
 #lobby-view .featured-room-banner .featured-code-chip {
-  background: rgba(255, 45, 58, 0.9) !important;
+  background: rgba(150, 150, 150, 0.9) !important;
   color: #ffffff !important;
   border: 0 !important;
   min-height: 26px !important;
@@ -853,7 +853,7 @@
   letter-spacing: 0.08em;
   padding: 3px 8px;
   border-radius: 6px;
-  background: rgba(255, 45, 58, 0.14);
+  background: rgba(150, 150, 150, 0.14);
   color: var(--rr-ember) !important;
   border: 0 !important;
   white-space: nowrap;
@@ -907,7 +907,7 @@
 #room-view .room-title-block small {
   padding: 3px 8px;
   border-radius: 7px;
-  background: rgba(255, 45, 58, 0.14);
+  background: rgba(150, 150, 150, 0.14);
   color: var(--rr-ember) !important;
   line-height: 1.2;
   white-space: nowrap;
@@ -958,7 +958,7 @@
 /* Empty stage */
 #room-view .empty-stage:not(.hidden) {
   background:
-    radial-gradient(90% 70% at 50% 0%, rgba(255, 45, 58, 0.13) 0%, rgba(255, 45, 58, 0) 60%),
+    radial-gradient(90% 70% at 50% 0%, rgba(150, 150, 150, 0.13) 0%, rgba(150, 150, 150, 0) 60%),
     radial-gradient(120% 90% at 50% 30%, #17171d 0%, #060608 72%) !important;
   color: #f5f5f7 !important;
   gap: 10px;
@@ -966,7 +966,7 @@
 }
 [data-theme="light"] #room-view .empty-stage:not(.hidden) {
   background:
-    radial-gradient(90% 70% at 50% 0%, rgba(229, 9, 20, 0.07) 0%, rgba(229, 9, 20, 0) 60%),
+    radial-gradient(90% 70% at 50% 0%, rgba(119, 119, 119, 0.07) 0%, rgba(119, 119, 119, 0) 60%),
     radial-gradient(120% 90% at 50% 30%, #ffffff 0%, #ededf0 82%) !important;
   color: #1d1d1f !important;
 }
@@ -1024,7 +1024,7 @@
 #room-view #queue-open-load-btn:hover {
   border-color: var(--rr-ember) !important;
   color: var(--rr-ink) !important;
-  background: rgba(255, 45, 58, 0.06) !important;
+  background: rgba(150, 150, 150, 0.06) !important;
 }
 #room-view .composer { padding: 12px !important; gap: 6px !important; }
 #room-view .composer input { border-radius: 999px !important; }
@@ -1069,7 +1069,7 @@
 /* Bento tiles: frosted panels over soft section glows */
 #auth-view .nx-features {
   background-image:
-    radial-gradient(46% 42% at 88% 4%, rgba(255, 45, 58, 0.1) 0%, transparent 70%),
+    radial-gradient(46% 42% at 88% 4%, rgba(150, 150, 150, 0.1) 0%, transparent 70%),
     radial-gradient(40% 36% at 2% 92%, rgba(56, 189, 248, 0.07) 0%, transparent 70%);
 }
 .nx-tile {

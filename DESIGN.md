@@ -1,67 +1,66 @@
-# Syncora — Design System: "Nocturne"
+# Syncora — Design System: "Obsidian Silver"
 
-Cinematic modern identity, in the spirit of the best streaming and premium hardware apps:
-deep black glass, one vivid red signal, crisp neutral typography and full-bleed
-cinematic photography. Implemented on the web by `web/styles/poster.css`
-(loaded last, after `reelroom.css`) and on Android by `ui/theme/*`,
-`ui/motion/ScreenMotion.kt` and the hardcoded-hex remap across screens.
+Web identity (current): black glass, silver chrome, monochrome imagery and a new
+type pairing. Implemented by `web/styles/obsidian.css`, loaded last after
+`nocturne.css`. The legacy layers keep the structure and the JS keep the logic;
+the red hue was swept out of every stylesheet (all warm reds became neutral
+silver) and the Obsidian layer re-frames the lobby, room, modals and landing.
+Android still uses the Nocturne dark palette with its flat red emblem.
 
-## Palette
+## Palette (web · `--ob-*`, bridged onto `--rr-*`)
 
-| Role | Dark | Light |
+| Role | Dark — Obsidian | Light — Platinum |
 | --- | --- | --- |
-| Canvas (`--rr-lamp`) | `#060607` | `#F5F5F7` |
-| Surface (`--rr-house`) | `#0E0E11` | `#FFFFFF` |
-| Raised (`--rr-seat`) | `#18181C` | `#EFEFF2` |
-| Raised high (`--rr-seat-hi`) | `#222228` | `#E3E3E8` |
-| Primary ink (`--rr-ink`) | `#F5F5F7` | `#1D1D1F` |
-| Secondary ink (`--rr-ink-2`) | `#A1A1A8` | `#515154` |
-| Muted ink (`--rr-ink-3`) | `#6E6E77` | `#86868B` |
-| Hairline (`--rr-line`) | `rgba(255,255,255,.08)` | `rgba(0,0,0,.08)` |
-| Strong hairline | `rgba(255,255,255,.18)` | `rgba(0,0,0,.18)` |
-| Signal red (`--rr-ember`) | `#FF2D3A` | `#E50914` |
-| Red hover (`--rr-ember-hi`) | `#FF4A56` | `#C40812` |
-| Sync emerald (`--rr-sync`) | `#34D399` | `#0E8F5A` |
-| Warning amber (`--rr-warn`) | `#FBBF24` | `#B45309` |
-| Danger (`--rr-danger`) | `#FF453A` | `#D70015` |
+| Canvas (`--ob-void`) | `#050506` | `#E7E9ED` |
+| Glass panel (`--ob-glass`) | `rgba(18,19,23,.56)` | `rgba(255,255,255,.62)` |
+| Glass raised (`--ob-glass-2`) | `rgba(27,29,35,.64)` | `rgba(255,255,255,.78)` |
+| Inset well (`--ob-glass-3`) | `rgba(255,255,255,.045)` | `rgba(11,13,18,.045)` |
+| Ink (`--ob-ink`) | `#F5F6F8` | `#0B0C10` |
+| Secondary ink (`--ob-ink-2`) | `#AAB0BA` | `#4A4F5A` |
+| Muted ink (`--ob-ink-3`) | `#767C87` | `#7A808B` |
+| Hairline (`--ob-line`) | `rgba(255,255,255,.09)` | `rgba(11,13,18,.10)` |
+| Strong hairline (`--ob-line-2`) | `rgba(255,255,255,.19)` | `rgba(11,13,18,.22)` |
+| Chrome (primary button) | `#FFFFFF → #E4E7EC → #A9B0BC`, ink `#07080A` | `#4B505B → #24272F → #0D0E12`, ink `#F7F8FA` |
+| Accent (`--rr-ember`) | `#E8EAEE` | `#16181D` |
+| Sync mint (`--rr-sync`) | `#7FE3BC` | `#7FE3BC` |
 
-The landing hero is always dark (it sits on the cinematic photo); sections, lobby
-and room follow the active theme through the tokens above.
+The landing hero and the room stage are always dark (they sit on photos / video);
+all other surfaces follow the active theme through the `--ob-*` tokens.
 
 ## Typography
 
-- Display (Latin): **Inter Tight** 700, tight tracking (`-0.03em`).
-- UI (Latin): **Inter** 400/500/600.
+- Display (Latin): **Sora** 600/700, tight tracking (`-0.03em` to `-0.04em`).
+- UI (Latin): **Manrope** 400–800.
 - Arabic display + UI: **IBM Plex Sans Arabic** 400–700, zero tracking.
-- Mono (room codes, timecodes, diagnostics): **JetBrains Mono**.
-- Headlines use tight leading (≈1.0) and balance across lines; body copy is 15–19px
+- Mono (room codes, friend codes, timecodes, diagnostics): **JetBrains Mono**.
+- Headlines use tight leading (≈1.0) and balance across lines; body copy is 14–15px
   with 1.55 line height and secondary ink color.
 
 ## Imagery
 
-- `web/assets/cinema-hero.webp|jpg` — hero scene: cinema audience under red seats.
-  Photo by Unsplash (`photo-1517604931442-7e0c8ed2963c`), Unsplash License, free to use.
+- `web/assets/cinema-hero.webp|jpg` — hero scene: cinema audience. Unsplash
+  (`photo-1517604931442-7e0c8ed2963c`), Unsplash License. Now stored in grayscale.
 - `web/assets/cinema-screen.webp|jpg` — empty cinema with a lit screen; used inside the
   hero player mock and the sync tile. Unsplash (`photo-1595769816263-9b910be24d5f`).
+  Grayscale.
 - `web/assets/cinema-devices.webp|jpg` — dark laptop/device photo for the ecosystem
-  section. Unsplash (`photo-1517336714731-489689fd1ca8`).
-- `web/assets/syncora-mark.svg` — flat single-colour signal-red glyph: open sync ring,
-  ring end dot and play triangle on transparent. No tile, no gradient, no glow. The
-  same glyph drives favicon, splash, header, lobby brand and the Android
-  `ic_syncora_mark` vector plus `SyncoraAnimatedEmblem`.
+  section. Unsplash (`photo-1517336714731-489689fd1ca8`). Grayscale.
+- `web/assets/syncora-mark.svg` — flat single-colour silver glyph (`#E7E9ED`): open
+  sync ring, ring end dot and play triangle on transparent. No tile, no gradient, no
+  glow. Drives favicon, splash, header and lobby brand. The Android launcher still
+  uses the red emblem.
 - Legacy `poster-*.webp|jpg`, `*-new.jpg`, `syncora-hero-cinema.jpg`,
   `syncora-devices-3d.jpg` and `syncora-ribbon.webp` remain in git history only;
   not referenced.
 
 ## Shape & depth
 
-- Cards and panels: 16–26px radius, 1px hairline border, 6–14px hairline shadows.
-- Action buttons (primary, secondary, ghost, shield, icon-text): one 12px control
-  radius (`--nx-control-r`), no coloured glow or drop shadow. Device tabs are
-  underline tabs in a rule, not pills. True circles stay only for play discs and
-  avatars; segmented tracks keep their inset pills.
-- No hard offset shadows, no paper/print textures, no sprocket decoration. The only
-  remaining perforation is a faint hairline in the Android backdrop.
+- Controls are **chrome pills** (999px radius): primary = polished silver gradient
+  with dark ink and an inset highlight; secondary / ghost / icon buttons = frosted
+  glass pills with a hairline border. Inputs are 14px-radius glass wells.
+- Cards and sheets: 20–30px radius, 1px hairline border, deep soft shadow, glass blur
+  over the obsidian backdrop (22px blur, 140–150% saturation).
+- No coloured glow, no warm hue, no paper/print textures, no sprocket decoration.
 
 ## Motion
 
@@ -114,6 +113,28 @@ Frosted surfaces are used sparingly: scrolled header / lobby topbar / room topba
 hero player window (bar, bubbles, controls), bento tiles, lobby status pills, room
 transport + comms panel, and modal sheets. Fullscreen HUD stays translucent without
 blur.
+
+## Obsidian Silver layer (`web/styles/obsidian.css`)
+
+- **Lobby shell**: the vertical rail is gone. A sticky glass header uses a three-column
+  grid — brand left, pill dock nav centered (Rooms / Library / Friends / History,
+  active tab is a chrome pill), actions right (APK, New room, settings, profile,
+  sign out). Below 1080px the nav drops to a scrollable pill row.
+- **Rooms**: the toolbar is one glass dock (search, code well, Join, TV QR). The
+  featured banner is a framed monochrome hero with glass status pills and a chrome
+  watch button. Room cards are frosted tiles with hairline borders; the poster
+  desaturates until hover.
+- **Friends**: code card is a glass pill with a mono silver code; Add friend is one
+  glass dock; friend cards are glass tiles.
+- **Room**: glass topbar, floating glass stage frame and a glass transport deck with a
+  chrome play disc, chrome tip on the seek slider and glass reaction pills. The comms
+  panel is a frosted deck with a segmented pill tab bar; chat bubbles, composer, voice
+  card and in-room list use inset glass wells. The empty stage is always obsidian in
+  both themes with a chrome play disc and a single chrome Load button.
+- **Modals**: one frosted sheet with silver hairline, glass fields, pill actions and
+  monochrome avatar presets.
+- **Motion**: same curve and timings as Nocturne — colour-only hover, 0.97 press dip,
+  2px focus ring, reduced-motion guard.
 
 ## Android mapping
 
