@@ -1308,15 +1308,6 @@
   box-shadow: none !important;
 }
 
-/* Sheen layers from older layers are gone */
-#auth-view .studio-primary::before,
-#nav-signin-btn::before,
-.featured-watch-btn::before,
-#open-create-btn::before {
-  content: none !important;
-  display: none !important;
-}
-
 /* Every control on landing, lobby, room and modals shares one transition set */
 #auth-view button, #auth-view a, #auth-view select,
 #lobby-view button, #lobby-view a, #lobby-view select,
