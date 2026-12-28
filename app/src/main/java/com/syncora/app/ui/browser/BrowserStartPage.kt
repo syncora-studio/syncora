@@ -99,7 +99,7 @@ private data class StartPageTile(
 )
 
 private val START_PAGE_TILES = listOf(
-    StartPageTile("Google", "Web search", "https://www.google.com/?hl=en", Icons.Outlined.Public, Color(0xFFFF2D3A)),
+    StartPageTile("Google", "Web search", "https://www.google.com/?hl=en", Icons.Outlined.Public, Color(0xFFE7E9ED)),
     StartPageTile("YouTube", "Videos & live", "https://m.youtube.com", Icons.Outlined.PlayCircleOutline, Color(0xFFFBBF24)),
     StartPageTile("Archive.org", "Open cinema", "https://archive.org/details/movies", Icons.Outlined.VideoLibrary, Color(0xFF34D399)),
     StartPageTile("Vimeo", "Explore films", "https://vimeo.com/watch", Icons.Outlined.Movie, Color(0xFFA1A1A8)),

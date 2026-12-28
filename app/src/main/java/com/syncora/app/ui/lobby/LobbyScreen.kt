@@ -466,25 +466,29 @@ fun LobbyScreen(
                                             )
                                         }
                                     }
-                                    IconButton(
-                                        onClick = {
-                                            showTvQrDialog = true
-                                            viewModel.startTvQrPairing { joinedRoom ->
-                                                showTvQrDialog = false
-                                                onOpenRoom(joinedRoom)
-                                            }
-                                        },
-                                        modifier = Modifier
-                                            .tvFocusHalo(CircleShape)
-                                            .testTag("lobby_tv_qr_button")
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Tv,
-                                            contentDescription = stringResource(R.string.cd_tv_qr),
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
+                                    // Phone header stays clean: scan + avatar only. TV pairing and
+                                    // settings live on the rail / inside the profile sheet.
+                                    if (useSideRail) {
+                                        IconButton(
+                                            onClick = {
+                                                showTvQrDialog = true
+                                                viewModel.startTvQrPairing { joinedRoom ->
+                                                    showTvQrDialog = false
+                                                    onOpenRoom(joinedRoom)
+                                                }
+                                            },
+                                            modifier = Modifier
+                                                .tvFocusHalo(CircleShape)
+                                                .testTag("lobby_tv_qr_button")
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Tv,
+                                                contentDescription = stringResource(R.string.cd_tv_qr),
+                                                tint = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
                                     }
-                                    if (settingsStore != null) {
+                                    if (useSideRail && settingsStore != null) {
                                         IconButton(
                                             onClick = { showSettings = true },
                                             modifier = Modifier
@@ -740,6 +744,12 @@ fun LobbyScreen(
             roomsCount = roomsCount,
             historyCount = watchHistory.size,
             isOnboardingMode = isOnboarding,
+            onOpenSettings = if (!isOnboarding && settingsStore != null) {
+                {
+                    showProfileDialog = false
+                    showSettings = true
+                }
+            } else null,
             onDismiss = {
                 if (isOnboarding) {
                     dismissedOnboarding = true

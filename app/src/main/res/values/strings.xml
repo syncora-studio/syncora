@@ -261,6 +261,8 @@
     <string name="profile_bio_label">Bio (Optional)</string>
     <string name="profile_bio_hint">What are you watching lately?</string>
     <string name="profile_save">Save profile</string>
+    <string name="profile_settings">Settings</string>
+    <string name="profile_settings_cd">Open settings</string>
     <string name="friends_title">Friends</string>
     <string name="friends_subtitle">Add friends using their 6-8 character code to stay connected.</string>
     <string name="friends_code_hint">Friend code (e.g. X7K9P2)</string>

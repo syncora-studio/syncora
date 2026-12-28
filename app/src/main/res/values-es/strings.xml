@@ -251,6 +251,8 @@
     <string name="profile_bio_label">Bio (Opcional)</string>
     <string name="profile_bio_hint">¿Qué estás viendo últimamente?</string>
     <string name="profile_save">Guardar perfil</string>
+    <string name="profile_settings">Ajustes</string>
+    <string name="profile_settings_cd">Abrir ajustes</string>
     <string name="friends_title">Amigos</string>
     <string name="friends_subtitle">Agrega amigos con su código de 6 a 8 caracteres.</string>
     <string name="friends_code_hint">Código de amigo (ej. X7K9P2)</string>

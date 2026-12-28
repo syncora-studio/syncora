@@ -75,7 +75,7 @@ fun Modifier.cinemaPressScale(
 }
 
 /**
- * "Nocturne" Syncora emblem, flat: open signal-red sync ring, ring end dot and
+ * "Obsidian Silver" Syncora emblem, flat: open silver sync ring, ring end dot and
  * play triangle in one colour on transparent. Same glyph as web `syncora-mark.svg`.
  * One-shot scale-in, no tile and no glow.
  */
@@ -96,7 +96,7 @@ fun SyncoraAnimatedEmblem(
         }
     }
 
-    val red = Color(0xFFFF2D3A)
+    val red = Color(0xFFE7E9ED)
 
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width

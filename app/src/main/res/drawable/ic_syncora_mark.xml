@@ -3,17 +3,17 @@
     android:height="64dp"
     android:viewportWidth="64"
     android:viewportHeight="64">
-    <!-- Nocturne mark, flat: open sync ring, ring end dot and play triangle in one signal red -->
+    <!-- Nocturne mark, flat: open sync ring, ring end dot and play triangle in one silver chrome -->
     <path
         android:pathData="M32,13.5 A18.5,18.5 0 1,1 13.5,32"
-        android:strokeColor="#FFFF2D3A"
+        android:strokeColor="#FFE7E9ED"
         android:strokeWidth="6"
         android:strokeLineCap="round"
         android:fillColor="#00000000" />
     <path
-        android:fillColor="#FFFF2D3A"
+        android:fillColor="#FFE7E9ED"
         android:pathData="M13.5,27.4 A4.6,4.6 0 1,0 13.5,36.6 A4.6,4.6 0 1,0 13.5,27.4 Z" />
     <path
-        android:fillColor="#FFFF2D3A"
+        android:fillColor="#FFE7E9ED"
         android:pathData="M26.5,22.5 L26.5,41.5 L42.5,32 Z" />
 </vector>

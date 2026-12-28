@@ -50,7 +50,7 @@ val AVATAR_PRESETS = listOf(
     AvatarPreset("preset:aurora", "Aurora", Color(0xFF34D399), Color(0xFF18181C)),
     AvatarPreset("preset:cobalt", "Cobalt", Color(0xFFFBBF24), Color(0xFF0E0E11)),
     AvatarPreset("preset:emerald", "Emerald", Color(0xFF34D399), Color(0xFF060607)),
-    AvatarPreset("preset:amber", "Amber", Color(0xFFFF2D3A), Color(0xFF0E0E11)),
+    AvatarPreset("preset:amber", "Amber", Color(0xFFF59E0B), Color(0xFF0E0E11)),
     AvatarPreset("preset:slate", "Slate", Color(0xFFA1A1A8), Color(0xFF0E0E11))
 )
 

@@ -3,9 +3,11 @@ package com.syncora.app.ui.components
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,9 +17,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -59,6 +65,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -66,8 +73,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import com.syncora.app.R
 import com.syncora.app.data.FriendPresence
@@ -75,9 +85,13 @@ import com.syncora.app.data.FriendRecord
 import com.syncora.app.data.FriendRequest
 import com.syncora.app.data.RoomInvite
 import com.syncora.app.data.WatchRoom
+import com.syncora.app.ui.theme.ChromeDark
+import com.syncora.app.ui.theme.ChromeLight
+import com.syncora.app.ui.theme.ChromeMid
 import com.syncora.app.ui.theme.LockEmerald
 import com.syncora.app.ui.theme.MonoMicroLabel
 import com.syncora.app.ui.theme.MonoReadoutLarge
+import com.syncora.app.ui.theme.MonoReadoutMedium
 import com.syncora.app.ui.theme.MonoReadoutSmall
 import kotlinx.coroutines.delay
 
@@ -497,10 +511,18 @@ fun FriendsPanel(
                         OutlinedTextField(
                             value = search,
                             onValueChange = { search = it.take(80) },
-                            label = { Text(stringResource(R.string.friends_search_label)) },
+                            placeholder = { Text(stringResource(R.string.friends_search_label)) },
                             singleLine = true,
                             shape = CircleShape,
-                            modifier = Modifier.fillMaxWidth()
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("friends_search_input")
                         )
                     }
                 }
@@ -548,55 +570,62 @@ fun FriendsPanel(
                         )
                     }
                 } else {
-                    items(visibleFriends, key = { it.friendUid }) { friend ->
-                        val p = presence[friend.friendCode]
-                        val state = p?.effectiveState(now) ?: "unknown"
-                        val activeRoom = p?.activeRoomCode?.takeIf { it.length == 6 && state == "online" }.orEmpty()
-                        FriendRowCard(
-                            friend = friend,
-                            presenceState = state,
-                            activeRoomCode = activeRoom,
-                            selected = isWide && selectedFriend?.friendUid == friend.friendUid,
-                            canInvite = myRooms.isNotEmpty(),
-                            isTv = isTv,
-                            onSelect = { selectedFriendUid = friend.friendUid },
-                            onJoinRoom = { onJoinRoomCode(activeRoom) },
-                            onInvite = { invitingFriend = friend },
-                            onRemove = { removingFriend = friend }
-                        )
+                    item {
+                        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                            val columns = (maxWidth / 86.dp).toInt().coerceIn(3, 8)
+                            val rows = visibleFriends.chunked(columns)
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                rows.forEach { rowFriends ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        rowFriends.forEach { friend ->
+                                            val p = presence[friend.friendCode]
+                                            val state = p?.effectiveState(now) ?: "unknown"
+                                            FriendCircle(
+                                                friend = friend,
+                                                presenceState = state,
+                                                onClick = { selectedFriendUid = friend.friendUid },
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                        }
+                                        repeat(columns - rowFriends.size) {
+                                            Spacer(modifier = Modifier.weight(1f))
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
     }
 
-    if (isWide) {
-        Row(modifier = modifier.fillMaxSize()) {
-            listContent(Modifier.weight(1.2f).fillMaxHeight())
-            Column(
-                modifier = Modifier
-                    .weight(0.85f)
-                    .fillMaxHeight()
-                    .padding(top = 12.dp, end = 16.dp, bottom = 24.dp)
-            ) {
-                selectedFriend?.let { friend ->
-                    val p = presence[friend.friendCode]
-                    val state = p?.effectiveState(now) ?: "unknown"
-                    val activeRoom = p?.activeRoomCode?.takeIf { it.length == 6 && state == "online" }.orEmpty()
-                    FriendDetailPane(
-                        friend = friend,
-                        presenceState = state,
-                        activeRoomCode = activeRoom,
-                        canInvite = myRooms.isNotEmpty(),
-                        onJoinRoom = { onJoinRoomCode(activeRoom) },
-                        onInvite = { invitingFriend = friend },
-                        onRemove = { removingFriend = friend }
-                    )
-                }
-            }
-        }
-    } else {
-        listContent(modifier.fillMaxSize())
+    listContent(modifier.fillMaxSize())
+
+    selectedFriend?.let { friend ->
+        val p = presence[friend.friendCode]
+        val state = p?.effectiveState(now) ?: "unknown"
+        val activeRoom = p?.activeRoomCode?.takeIf { it.length == 6 && state == "online" }.orEmpty()
+        FriendProfileDialog(
+            friend = friend,
+            presenceState = state,
+            activeRoomCode = activeRoom,
+            canInvite = myRooms.isNotEmpty() && activeRoom.isBlank(),
+            isWide = isWide,
+            onJoinRoom = {
+                selectedFriendUid = null
+                onJoinRoomCode(activeRoom)
+            },
+            onInvite = {
+                selectedFriendUid = null
+                invitingFriend = friend
+            },
+            onRemove = { removingFriend = friend },
+            onClose = { selectedFriendUid = null }
+        )
     }
 
     removingFriend?.let { friend ->
@@ -607,6 +636,7 @@ fun FriendsPanel(
             confirmButton = {
                 TextButton(onClick = {
                     removingFriend = null
+                    selectedFriendUid = null
                     onRemoveFriend(friend.friendUid)
                 }) { Text(stringResource(R.string.action_remove)) }
             },
@@ -847,251 +877,333 @@ private fun OutgoingRequestCard(
 }
 
 @Composable
-private fun FriendRowCard(
+private fun FriendCircle(
     friend: FriendRecord,
     presenceState: String,
-    activeRoomCode: String,
-    selected: Boolean,
-    canInvite: Boolean,
-    isTv: Boolean,
-    onSelect: () -> Unit,
-    onJoinRoom: () -> Unit,
-    onInvite: () -> Unit,
-    onRemove: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    val shape = RoundedCornerShape(16.dp)
-    Surface(
-        color = if (selected) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent,
-        shape = shape,
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(
-                if (selected) Modifier
-                else Modifier.matteSurface(shape, elevated = false)
-            )
-            .clip(shape)
-            .clickable(onClick = onSelect)
-            .tvCardFocus(shape = shape, isTv = isTv)
-            .testTag("friend_card_${friend.friendUid}")
+    val firstName = friend.displayName.trim().substringBefore(' ')
+        .ifBlank { friend.friendCode.ifBlank { "?" } }
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .tvFocusHalo(RoundedCornerShape(16.dp))
+            .padding(vertical = 6.dp)
+            .testTag("friend_card_${friend.friendUid}"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Row(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                .size(76.dp)
+                .border(
+                    width = 2.dp,
+                    brush = Brush.linearGradient(listOf(ChromeLight, ChromeMid, ChromeDark)),
+                    shape = CircleShape
+                )
+                .padding(4.dp),
+            contentAlignment = Alignment.Center
         ) {
             UserAvatar(
                 photoUrl = friend.photoUrl,
                 displayName = friend.displayName,
-                size = 42.dp,
+                size = 68.dp,
                 presenceState = presenceState
             )
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = friend.displayName,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                val statusText = when {
-                    activeRoomCode.isNotBlank() -> stringResource(R.string.friends_watching_room, activeRoomCode)
-                    presenceState == "online" -> stringResource(R.string.presence_online)
-                    presenceState == "afk" -> stringResource(R.string.presence_away)
-                    presenceState == "offline" -> stringResource(R.string.presence_offline)
-                    else -> stringResource(R.string.presence_unknown)
-                }
-                Text(
-                    text = statusText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (presenceState == "online") LockEmerald
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                val socials = listOfNotNull(
-                    buildSocialUrl("tiktok", friend.tiktok)?.let { "TikTok" to it },
-                    buildSocialUrl("youtube", friend.youtube)?.let { "YouTube" to it },
-                    buildSocialUrl("instagram", friend.instagram)?.let { "IG" to it }
-                )
-                if (socials.isNotEmpty()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        socials.forEach { (label, url) ->
-                            Surface(
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = CircleShape,
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .clip(CircleShape)
-                                    .clickable {
-                                        runCatching {
-                                            context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-                                        }
-                                    }
-                            ) {
-                                Text(
-                                    text = label,
-                                    style = MonoMicroLabel,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (activeRoomCode.isNotBlank()) {
-                Button(
-                    onClick = onJoinRoom,
-                    shape = CircleShape,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = LockEmerald,
-                        contentColor = Color(0xFF04231A)
-                    ),
-                    modifier = Modifier
-                        .height(48.dp)
-                        .tvFocusHalo(CircleShape)
-                        .testTag("join_friend_room_${friend.friendUid}")
-                ) {
-                    Icon(Icons.Outlined.Login, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(stringResource(R.string.friends_join_room), fontWeight = FontWeight.SemiBold)
-                }
-            } else if (canInvite) {
-                IconButton(
-                    onClick = onInvite,
-                    modifier = Modifier
-                        .tvFocusHalo(CircleShape)
-                        .testTag("invite_friend_${friend.friendUid}")
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Send,
-                        contentDescription = stringResource(R.string.friends_invite_cd),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-            IconButton(
-                onClick = onRemove,
-                modifier = Modifier
-                    .tvFocusHalo(CircleShape)
-                    .testTag("remove_friend_${friend.friendUid}")
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.DeleteOutline,
-                    contentDescription = stringResource(R.string.friends_remove_cd),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
         }
+        Text(
+            text = firstName,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
 @Composable
-private fun FriendDetailPane(
+private fun FriendProfileDialog(
     friend: FriendRecord,
     presenceState: String,
     activeRoomCode: String,
     canInvite: Boolean,
+    isWide: Boolean,
     onJoinRoom: () -> Unit,
     onInvite: () -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    onClose: () -> Unit
 ) {
-    Surface(
-        color = Color.Transparent,
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .matteSurface(RoundedCornerShape(20.dp), elevated = true)
+    val context = LocalContext.current
+    val preset = remember(friend.photoUrl) { AVATAR_PRESETS.firstOrNull { it.id == friend.photoUrl } }
+    val coverColors = remember(preset?.id) {
+        if (preset != null) listOf(preset.startColor, preset.endColor, Color(0xFF0B0C10))
+        else listOf(ChromeDark, Color(0xFF22252C), Color(0xFF0B0C10))
+    }
+    val statusText = when {
+        activeRoomCode.isNotBlank() -> stringResource(R.string.friends_watching_room, activeRoomCode)
+        presenceState == "online" -> stringResource(R.string.presence_online)
+        presenceState == "afk" -> stringResource(R.string.presence_away)
+        presenceState == "offline" -> stringResource(R.string.presence_offline)
+        else -> stringResource(R.string.presence_unknown)
+    }
+    val socials = listOfNotNull(
+        buildSocialUrl("tiktok", friend.tiktok)?.let { "TikTok" to it },
+        buildSocialUrl("youtube", friend.youtube)?.let { "YouTube" to it },
+        buildSocialUrl("instagram", friend.instagram)?.let { "IG" to it }
+    )
+
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Column(
+        Surface(
+            color = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(26.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 16.dp, vertical = 20.dp)
+                .widthIn(max = if (isWide) 440.dp else 400.dp)
+                .heightIn(max = 580.dp)
+                .testTag("friend_profile_sheet")
         ) {
-            UserAvatar(
-                photoUrl = friend.photoUrl,
-                displayName = friend.displayName,
-                size = 76.dp,
-                presenceState = presenceState
-            )
-            Text(
-                text = friend.displayName,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            if (friend.username.isNotBlank()) {
-                Text(
-                    text = "@${friend.username}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-            if (friend.bio.isNotBlank()) {
-                Text(
-                    text = friend.bio,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            if (friend.friendCode.isNotBlank()) {
-                Text(
-                    text = friend.friendCode,
-                    style = MonoReadoutSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Spacer(modifier = Modifier.height(4.dp))
-            if (activeRoomCode.isNotBlank()) {
-                Button(
-                    onClick = onJoinRoom,
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = LockEmerald,
-                        contentColor = Color(0xFF04231A)
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .tvFocusHalo(CircleShape)
-                ) {
-                    Text(stringResource(R.string.friends_watching_room, activeRoomCode))
-                }
-            }
-            if (canInvite) {
-                OutlinedButton(
-                    onClick = onInvite,
-                    shape = CircleShape,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .tvFocusHalo(CircleShape)
-                ) {
-                    Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.friends_invite_cd))
-                }
-            }
-            TextButton(
-                onClick = onRemove,
+            Column(
                 modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .tvFocusHalo(CircleShape)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
             ) {
-                Text(
-                    text = stringResource(R.string.action_remove),
-                    color = MaterialTheme.colorScheme.error
-                )
+                // Cover banner with the avatar overlapping the lower edge
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(104.dp)
+                        .background(Brush.linearGradient(coverColors))
+                ) {
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(4.dp)
+                            .tvFocusHalo(CircleShape)
+                            .testTag("friend_profile_close")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = stringResource(R.string.action_cancel),
+                            tint = Color.White
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(start = 18.dp)
+                            .offset(y = 42.dp)
+                            .size(88.dp)
+                            .border(
+                                width = 2.dp,
+                                brush = Brush.linearGradient(listOf(ChromeLight, ChromeMid, ChromeDark)),
+                                shape = CircleShape
+                            )
+                            .padding(4.dp)
+                    ) {
+                        UserAvatar(
+                            photoUrl = friend.photoUrl,
+                            displayName = friend.displayName,
+                            size = 80.dp,
+                            presenceState = presenceState
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 18.dp, end = 18.dp, top = 48.dp, bottom = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = friend.displayName.ifBlank { friend.friendCode },
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (friend.username.isNotBlank()) {
+                            Text(
+                                text = "@${friend.username}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (presenceState == "online") LockEmerald
+                                        else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                            )
+                            Text(
+                                text = statusText,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (presenceState == "online") LockEmerald
+                                else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    if (friend.bio.isNotBlank()) {
+                        Text(
+                            text = friend.bio,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    if (friend.friendCode.isNotBlank()) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(start = 14.dp, end = 2.dp)
+                            ) {
+                                Text(
+                                    text = friend.friendCode,
+                                    style = MonoReadoutMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                IconButton(
+                                    onClick = {
+                                        copyTextToClipboard(context, "Syncora Friend Code", friend.friendCode)
+                                    },
+                                    modifier = Modifier
+                                        .tvFocusHalo(CircleShape)
+                                        .testTag("friend_profile_copy_code")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.ContentCopy,
+                                        contentDescription = stringResource(R.string.profile_copy_friend_code),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (socials.isNotEmpty()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            socials.forEach { (label, url) ->
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    shape = CircleShape,
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .clip(CircleShape)
+                                        .clickable {
+                                            runCatching {
+                                                context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+                                            }
+                                        }
+                                        .tvFocusHalo(CircleShape)
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MonoMicroLabel,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (activeRoomCode.isNotBlank()) {
+                        Button(
+                            onClick = onJoinRoom,
+                            shape = CircleShape,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = LockEmerald,
+                                contentColor = Color(0xFF04231A)
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .tvFocusHalo(CircleShape)
+                                .testTag("join_friend_room_${friend.friendUid}")
+                        ) {
+                            Icon(Icons.Outlined.Login, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.friends_join_room), fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                    if (canInvite) {
+                        OutlinedButton(
+                            onClick = onInvite,
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .tvFocusHalo(CircleShape)
+                                .testTag("invite_friend_${friend.friendUid}")
+                        ) {
+                            Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.friends_invite_cd))
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(
+                            onClick = onRemove,
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .tvFocusHalo(CircleShape)
+                                .testTag("remove_friend_${friend.friendUid}")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.DeleteOutline,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(R.string.action_remove),
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        TextButton(
+                            onClick = onClose,
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .tvFocusHalo(CircleShape)
+                        ) {
+                            Text(stringResource(R.string.action_cancel))
+                        }
+                    }
+                }
             }
         }
     }

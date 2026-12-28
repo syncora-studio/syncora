@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,6 +39,7 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -73,6 +75,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.syncora.app.R
 import com.syncora.app.data.UserProfile
+import com.syncora.app.ui.theme.ChromeDark
+import com.syncora.app.ui.theme.ChromeLight
+import com.syncora.app.ui.theme.ChromeMid
 import com.syncora.app.ui.theme.DriftAmber
 import com.syncora.app.ui.theme.LockEmerald
 import com.syncora.app.ui.theme.MonoMicroLabel
@@ -95,6 +100,7 @@ fun ProfileSheet(
     roomsCount: Int = 0,
     historyCount: Int = 0,
     isOnboardingMode: Boolean = false,
+    onOpenSettings: (() -> Unit)? = null,
     onDismiss: () -> Unit,
     onSave: (
         displayName: String,
@@ -234,6 +240,20 @@ fun ProfileSheet(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                    if (!isOnboardingMode && onOpenSettings != null) {
+                        IconButton(
+                            onClick = onOpenSettings,
+                            modifier = Modifier
+                                .tvFocusHalo(CircleShape)
+                                .testTag("profile_settings_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Settings,
+                                contentDescription = stringResource(R.string.profile_settings),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                     IconButton(
                         onClick = onDismiss,
                         modifier = Modifier.tvFocusHalo(CircleShape)
@@ -256,38 +276,57 @@ fun ProfileSheet(
                         .padding(horizontal = 20.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    // Live identity preview card
+                    // Live identity preview — cover banner, silver ring avatar, stats
                     Surface(
                         color = Color.Transparent,
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(22.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .matteSurface(RoundedCornerShape(18.dp), elevated = true)
+                            .matteSurface(RoundedCornerShape(22.dp), elevated = true)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(92.dp)
+                                    .background(
+                                        Brush.linearGradient(
+                                            listOf(ChromeDark, Color(0xFF262A31), Color(0xFF0B0C10))
+                                        )
+                                    )
                             ) {
-                                UserAvatar(
-                                    photoUrl = selectedPhoto,
-                                    displayName = nameInput.ifBlank { fallbackName },
-                                    size = 64.dp,
-                                    presenceState = if (selectedMood == "BUSY") "afk" else "online"
-                                )
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(start = 16.dp)
+                                        .offset(y = 36.dp)
+                                        .size(76.dp)
+                                        .border(
+                                            width = 2.dp,
+                                            brush = Brush.linearGradient(listOf(ChromeLight, ChromeMid, ChromeDark)),
+                                            shape = CircleShape
+                                        )
+                                        .padding(4.dp)
                                 ) {
+                                    UserAvatar(
+                                        photoUrl = selectedPhoto,
+                                        displayName = nameInput.ifBlank { fallbackName },
+                                        size = 68.dp,
+                                        presenceState = if (selectedMood == "BUSY") "afk" else "online"
+                                    )
+                                }
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 16.dp, end = 16.dp, top = 42.dp, bottom = 14.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
                                         text = nameInput.trim().ifBlank { fallbackName },
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -295,7 +334,7 @@ fun ProfileSheet(
                                     if (usernameInput.isNotBlank()) {
                                         Text(
                                             text = "@${usernameInput.trim()}",
-                                            style = MaterialTheme.typography.bodySmall,
+                                            style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.primary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -331,16 +370,16 @@ fun ProfileSheet(
                                         }
                                     }
                                 }
-                            }
 
-                            if (!isOnboardingMode) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceEvenly
-                                ) {
-                                    ProfileStatChip(label = stringResource(R.string.profile_stat_friends), value = friendsCount)
-                                    ProfileStatChip(label = stringResource(R.string.profile_stat_rooms), value = roomsCount)
-                                    ProfileStatChip(label = stringResource(R.string.profile_stat_history), value = historyCount)
+                                if (!isOnboardingMode) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceEvenly
+                                    ) {
+                                        ProfileStatChip(label = stringResource(R.string.profile_stat_friends), value = friendsCount)
+                                        ProfileStatChip(label = stringResource(R.string.profile_stat_rooms), value = roomsCount)
+                                        ProfileStatChip(label = stringResource(R.string.profile_stat_history), value = historyCount)
+                                    }
                                 }
                             }
                         }

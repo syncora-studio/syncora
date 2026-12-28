@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 
-// Nocturne: deep black surfaces, one signal red, emerald sync, amber drift.
+// Obsidian Silver: deep black surfaces, silver chrome primary, mint sync, amber drift.
 private val CinemaDarkColorScheme = darkColorScheme(
     primary = PrimaryIvory,
     onPrimary = OnPrimaryIvory,
@@ -46,7 +46,7 @@ private val CinemaDarkColorScheme = darkColorScheme(
 
 private val CinemaLightColorScheme = lightColorScheme(
     primary = LabCyan,
-    onPrimary = OnPrimaryIvory,
+    onPrimary = Color(0xFFFFFFFF),
     primaryContainer = LabSurfaceHigh,
     onPrimaryContainer = LabInk,
     secondary = LabLink,
@@ -76,7 +76,7 @@ private val CinemaLightColorScheme = lightColorScheme(
     onErrorContainer = Color(0xFFD70015)
 )
 
-// Nocturne corners: soft 40% squircle cards, pill buttons and chips.
+// Obsidian Silver corners: soft 40% squircle cards, pill buttons and chips.
 val PhaseSyncShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),

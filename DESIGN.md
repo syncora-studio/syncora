@@ -5,7 +5,8 @@ type pairing. Implemented by `web/styles/obsidian.css`, loaded last after
 `nocturne.css`. The legacy layers keep the structure and the JS keep the logic;
 the red hue was swept out of every stylesheet (all warm reds became neutral
 silver) and the Obsidian layer re-frames the lobby, room, modals and landing.
-Android still uses the Nocturne dark palette with its flat red emblem.
+Android mirrors the same Obsidian Silver palette (`Color.kt`), silver chrome primary
+buttons and the silver mark (`ic_syncora_mark.xml`, launcher) — no dominant red.
 
 ## Palette (web · `--ob-*`, bridged onto `--rr-*`)
 
@@ -138,11 +139,24 @@ blur.
 
 ## Android mapping
 
-- `Color.kt` defines the Nocturne palette (names kept for callers); `Type.kt` holds
-  Inter Tight / Inter / IBM Plex Arabic / JetBrains Mono; `Theme.kt` sets radius
-  8/12/16/22/28dp; `ScreenMotion.kt` draws the flat red emblem (same glyph as the
-  web mark) and backdrop.
-- Launcher icon: `ic_launcher_background` is `#0E0E11`; `ic_launcher_foreground`,
-  `mipmap-anydpi/ic_launcher(_round).xml` and the PNG mipmaps (48–192px) all carry
-  the same flat red glyph. No old ribbon icon remains.
+- `Color.kt` carries the Obsidian Silver tokens (names kept for callers): black
+  glass surfaces, silver chrome primary (`#E9EBEF`, ink `#07080A`), mint sync
+  `#7FE3BC`, amber drift, crimson only for destructive; light theme is Platinum
+  with dark chrome primary `#16181D`.
+- `Type.kt` holds Inter Tight / Inter / IBM Plex Arabic / JetBrains Mono;
+  `Theme.kt` sets radius 8/12/16/22/28dp; `ScreenMotion.kt` draws the flat silver
+  emblem (same glyph as the web mark) and backdrop.
+- Launcher icon: `ic_syncora_background` is `#0E0E11`; `ic_launcher_foreground`,
+  `drawable/ic_syncora_mark.xml`, `mipmap-anydpi/ic_launcher(_round).xml` and the
+  PNG mipmaps carry the same silver glyph. No old ribbon icon remains.
+- **Friends tab**: Instagram-style circles (silver ring + presence dot, first
+  name below, 3–8 columns) replace the old rows; tapping a circle opens a
+  profile sheet (cover banner, ringed avatar, @handle, presence, bio, code,
+  socials, Join / Invite / Remove). Search filters circles; Requests tab and
+  add-by-code stay.
+- **Profile sheet**: cover banner, overlapping silver-ring avatar, headline name,
+  @handle, stats row, friend-code pill with QR/copy, mood, avatar presets,
+  socials; carries the Settings entry on phones.
+- **Phone lobby header**: brand + scan + avatar only; TV pairing and settings
+  move to the rail (tablet/TV) or the profile sheet.
 - Auth screen keeps the "no Settings before sign-in" guard and APK focus.
