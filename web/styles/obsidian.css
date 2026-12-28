@@ -91,6 +91,7 @@
 }
 
 .hidden { display: none !important; }
+#room-view .empty-stage.hidden { display: none !important; }
 
 html, body {
   background: var(--ob-void) !important;
@@ -957,6 +958,7 @@ html, body {
 }
 #room-view .room-topbar {
   min-height: 68px !important;
+  flex-wrap: nowrap !important;
   padding: 12px clamp(14px, 2.4vw, 28px) !important;
   background: color-mix(in srgb, var(--ob-void) 70%, transparent) !important;
   border-bottom: 1px solid var(--ob-line) !important;
@@ -1589,7 +1591,7 @@ html, body {
 [data-theme="light"] #auth-view .studio-header:not(.rr-scrolled) .studio-nav a,
 [data-theme="light"] #auth-view .studio-header:not(.rr-scrolled) .studio-brand span { color: #f5f6f8 !important; }
 [data-theme="light"] #auth-view .studio-header:not(.rr-scrolled) #landing-lang-select.setting-select {
-  background: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
   border-color: rgba(255, 255, 255, 0.18) !important;
   color: #f5f6f8 !important;
 }
@@ -1625,4 +1627,567 @@ html, body {
 .nx-sync-phone .nx-sync-scene { filter: grayscale(1) contrast(1.06) brightness(0.82) !important; }
 #auth-view .rr-device-art { filter: grayscale(1) contrast(1.08) brightness(0.92) !important; }
 
+/* ============================================================================
+ * 9. LANDING POLISH — language pill + "How it works" as three glass cards
+ * ========================================================================== */
+
+/* Language select: one glass pill with a globe icon and a custom chevron */
+#auth-view .studio-header #landing-lang-select.setting-select,
+#auth-view .studio-header:not(.rr-scrolled) #landing-lang-select.setting-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  padding: 0 34px 0 38px !important;
+  border-radius: 999px !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a909b' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a909b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: 13px center, right 13px center !important;
+  background-size: 15px 15px, 11px 11px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #f5f6f8 !important;
+  font-family: var(--rr-ui) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  cursor: pointer;
+  transition: background-color 160ms var(--ob-ease), border-color 160ms var(--ob-ease) !important;
+}
+html[dir="rtl"] #auth-view .studio-header #landing-lang-select.setting-select,
+html[dir="rtl"] #auth-view .studio-header:not(.rr-scrolled) #landing-lang-select.setting-select {
+  padding: 0 38px 0 34px !important;
+  background-position: right 13px center, left 13px center !important;
+}
+#auth-view .studio-header #landing-lang-select.setting-select:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+#auth-view .studio-header.rr-scrolled #landing-lang-select.setting-select {
+  background-color: var(--ob-glass-3) !important;
+  border-color: var(--ob-line) !important;
+  color: var(--ob-ink) !important;
+}
+#auth-view .studio-header.rr-scrolled #landing-lang-select.setting-select:hover {
+  background-color: var(--ob-glass-hi) !important;
+  border-color: var(--ob-line-2) !important;
+}
+#auth-view .studio-header #landing-lang-select.setting-select option { background: #16171b; color: #f5f6f8; }
+[data-theme="light"] #auth-view .studio-header.rr-scrolled #landing-lang-select.setting-select option { background: #ffffff; color: #0b0c10; }
+
+/* "How it works": header block + three frosted cards, numerals set in chrome */
+#auth-view .nx-steps-grid {
+  display: block !important;
+}
+#auth-view .nx-steps-head {
+  position: static !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  max-width: 760px;
+  margin: 0 0 clamp(28px, 3.4vw, 46px) !important;
+  padding: 0 !important;
+}
+#auth-view .nx-steps-head .nx-kicker { margin: 0 !important; }
+#auth-view .nx-steps-head h2 { margin: 0 !important; }
+#auth-view .nx-steps-head p:not(.nx-kicker) {
+  margin: 0 !important;
+  max-width: 54ch !important;
+  font-family: var(--rr-ui) !important;
+  color: var(--ob-ink-2) !important;
+}
+#auth-view .nx-step-list {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: clamp(14px, 1.7vw, 22px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#auth-view .nx-step {
+  position: relative;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: clamp(22px, 2.4vw, 32px) !important;
+  border: 1px solid var(--ob-line) !important;
+  border-radius: 26px !important;
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.02) 46%, rgba(255, 255, 255, 0) 100%),
+    var(--ob-glass) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 26px 60px rgba(0, 0, 0, 0.32) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  overflow: hidden;
+  transition: border-color 180ms var(--ob-ease), background-color 180ms var(--ob-ease) !important;
+}
+[data-theme="light"] #auth-view .nx-step {
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0.2) 100%),
+    var(--ob-glass) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 26px 60px rgba(15, 18, 24, 0.12) !important;
+}
+#auth-view .nx-step:hover { border-color: var(--ob-line-2) !important; }
+#auth-view .nx-step-no {
+  display: block !important;
+  margin: 0 0 clamp(22px, 2.8vw, 36px) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, #ffffff 0%, #aeb4bf 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  font-family: var(--rr-display) !important;
+  font-size: clamp(40px, 3.6vw, 54px) !important;
+  font-weight: 700 !important;
+  line-height: 0.9 !important;
+  letter-spacing: -0.05em !important;
+  box-shadow: none !important;
+}
+[data-theme="light"] #auth-view .nx-step-no {
+  background: linear-gradient(180deg, #22252c 0%, #7c828d 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+}
+#auth-view .nx-step-copy { display: block; }
+#auth-view .nx-step h3 {
+  margin: 0 0 10px !important;
+  font-family: var(--rr-display) !important;
+  font-size: clamp(20px, 1.7vw, 25px) !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.03em !important;
+  color: var(--ob-ink) !important;
+}
+[dir="rtl"] #auth-view .nx-step h3 { font-family: "IBM Plex Sans Arabic", "Sora", sans-serif !important; letter-spacing: 0 !important; line-height: 1.35 !important; }
+#auth-view .nx-step:hover h3 { color: var(--ob-ink) !important; }
+#auth-view .nx-step p {
+  margin: 0 !important;
+  max-width: none !important;
+  font-family: var(--rr-ui) !important;
+  font-size: 14.5px !important;
+  line-height: 1.6 !important;
+  color: var(--ob-ink-2) !important;
+}
+@media (max-width: 920px) {
+  #auth-view .nx-step-list { grid-template-columns: minmax(0, 1fr) !important; }
+  #auth-view .nx-step {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    column-gap: 18px !important;
+    align-items: start !important;
+    padding: 20px !important;
+    border-radius: 22px !important;
+  }
+  #auth-view .nx-step-no { margin: 2px 0 0 !important; font-size: 32px !important; line-height: 1 !important; min-width: 42px; }
+  #auth-view .nx-step-copy { grid-column: 2; }
+}
+
+/* ============================================================================
+ * 10. ROOM POLISH — compact topbar, grouped deck, quiet option strip
+ * ========================================================================== */
+
+#room-view .room-topbar .brand-group {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+}
+#room-view .room-title-block {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  overflow: hidden;
+}
+#room-view .room-head-title {
+  max-width: none !important;
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 16px !important;
+}
+#room-view .room-title-block .meta-mono { flex: 0 0 auto; }
+#room-view .room-topbar .topbar-right { flex: 0 0 auto; width: auto !important; flex-wrap: nowrap !important; overflow: visible !important; }
+#room-view #room-back-btn,
+#room-view .topbar-right :is(.btn-ghost, .btn-shield, .voice-quick-btn, .btn-solid) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  white-space: nowrap;
+}
+#room-view .topbar-right svg,
+#room-view #room-back-btn svg { flex: 0 0 auto; }
+
+/* Icon-only secondary actions on laptop, tablet and phone widths */
+@media (max-width: 1280px) {
+  #room-view .room-topbar .topbar-right :is(#room-voice-btn, #shield-toggle-btn, #copy-code-btn, #copy-link-btn, #room-qr-btn),
+  #room-view #room-back-btn {
+    width: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+  #room-view #room-back-btn span,
+  #room-view #room-voice-label,
+  #room-view #shield-label,
+  #room-view #copy-code-btn span,
+  #room-view #copy-link-btn span,
+  #room-view #room-qr-btn span { display: none !important; }
+  #room-view .topbar-divider { display: none !important; }
+}
+
+/* Fold-open widths (641-759px): keep one row, Load video becomes a round icon */
+@media (min-width: 641px) and (max-width: 759px) {
+  #room-view #open-load-btn { width: 42px !important; min-width: 42px !important; height: 42px !important; min-height: 42px !important; padding: 0 !important; gap: 0 !important; }
+  #room-view #open-load-btn span { display: none !important; }
+}
+
+/* Two-row topbar on phones: title row, then one scrollable action row */
+@media (max-width: 640px) {
+  #room-view .room-topbar {
+    flex-wrap: wrap !important;
+    row-gap: 8px !important;
+    padding: 10px 12px !important;
+  }
+  #room-view .room-topbar .brand-group { flex: 1 1 100% !important; width: 100%; }
+  #room-view .room-topbar .topbar-right {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 0 !important;
+  }
+  #room-view .room-topbar .topbar-right::-webkit-scrollbar { display: none; }
+  #room-view .room-topbar .topbar-right > * { flex: 0 0 auto; }
+  #room-view #open-load-btn { order: -1; margin-inline-end: auto; }
+}
+
+/* Deck: scrub, reactions, transport, then one quiet options strip */
+#room-view .stage-controls-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 12px 16px !important;
+}
+#room-view .inline-scrub-row { padding: 0 !important; }
+#room-view .moments-inline-meta {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+}
+#room-view .telemetry-bar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px 12px !important;
+  padding: 10px 0 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  border-top: 1px solid var(--ob-line) !important;
+}
+#room-view .transport-group { display: flex !important; align-items: center !important; gap: 6px !important; flex: 0 0 auto; }
+#room-view .ctrl-btn { width: 40px !important; height: 40px !important; }
+#room-view .ctrl-play { width: 50px !important; height: 50px !important; }
+#room-view .ctrl-play svg { width: 18px; height: 18px; }
+#room-view .timecode { font-size: 12px !important; color: var(--ob-ink-2) !important; padding: 0 !important; background: transparent !important; border: 0 !important; }
+#room-view .media-name-inline { color: var(--ob-ink-3) !important; font-size: 12.5px !important; flex: 1 1 80px; min-width: 0; }
+#room-view .ctrl-right {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  margin-inline-start: auto !important;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+#room-view .ctrl-status { display: flex !important; align-items: center !important; gap: 8px !important; flex-wrap: wrap !important; }
+#room-view .ctrl-options { display: flex !important; align-items: center !important; gap: 2px !important; flex-wrap: wrap !important; }
+#room-view .ctrl-status .sync-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 30px !important;
+  padding: 4px 10px !important;
+  background: var(--ob-glass-3) !important;
+  border: 1px solid var(--ob-line) !important;
+  border-radius: 999px !important;
+  color: var(--ob-ink-2) !important;
+  font-family: var(--rr-ui) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  white-space: nowrap;
+  box-shadow: none !important;
+}
+#room-view .ctrl-status .sync-badge .dot { width: 6px !important; height: 6px !important; background: var(--ob-ink-2) !important; box-shadow: none !important; }
+#room-view .ctrl-status .sync-badge.amber { border-color: var(--ob-line-2) !important; color: var(--ob-ink) !important; background: var(--ob-glass-hi) !important; }
+#room-view .ctrl-status .sync-badge.amber .dot { background: var(--ob-ink) !important; }
+#room-view .ctrl-status .sync-badge.hidden { display: none !important; }
+#room-view .empty-stage.hidden { display: none !important; }
+#room-view .ctrl-status .drift-inline { font-family: var(--rr-mono) !important; font-size: 11px !important; color: var(--ob-ink-3) !important; background: transparent !important; padding: 0 !important; }
+#room-view .ctrl-options :is(.btn-ghost, .btn-outline) {
+  min-height: 32px !important;
+  padding: 0 11px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: var(--ob-ink-2) !important;
+}
+#room-view .ctrl-options :is(.btn-ghost, .btn-outline):hover:not(:disabled) {
+  background: var(--ob-glass-3) !important;
+  border-color: var(--ob-line) !important;
+  color: var(--ob-ink) !important;
+}
+#room-view .ctrl-options .btn-ghost.active-accent {
+  background: var(--ob-glass-hi) !important;
+  border-color: var(--ob-line-2) !important;
+  color: var(--ob-ink) !important;
+}
+#room-view .ctrl-options #fullscreen-btn { display: inline-flex !important; align-items: center !important; gap: 6px !important; }
+#room-view .ctrl-options select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 24px 0 10px !important;
+  border-radius: 999px !important;
+  font-family: var(--rr-ui) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  background-color: transparent !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a909b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  background-size: 10px 10px !important;
+  border: 1px solid transparent !important;
+  color: var(--ob-ink-2) !important;
+}
+html[dir="rtl"] #room-view .ctrl-options select {
+  padding: 0 10px 0 24px !important;
+  background-position: left 8px center !important;
+}
+#room-view .ctrl-options select:hover {
+  background-color: var(--ob-glass-3) !important;
+  border-color: var(--ob-line) !important;
+  color: var(--ob-ink) !important;
+}
+#room-view .ctrl-options select option { background: #16171b; color: #f5f6f8; }
+[data-theme="light"] #room-view .ctrl-options select option { background: #ffffff; color: #0b0c10; }
+
+/* Empty stage: quieter disc so the real play button stays the hero of the deck */
+#room-view .empty-stage .empty-icon-ring { width: 72px !important; height: 72px !important; margin-bottom: 6px !important; }
+#room-view .empty-stage .empty-icon-ring svg { width: 26px !important; height: 26px !important; }
+
+@media (max-width: 640px) {
+  #room-view .stage-controls-wrap { padding: 10px 12px !important; gap: 6px !important; }
+  #room-view .ctrl-btn { width: 42px !important; height: 42px !important; }
+  #room-view .ctrl-play { width: 48px !important; height: 48px !important; }
+  #room-view .telemetry-bar { gap: 8px !important; padding-top: 8px !important; }
+  #room-view .ctrl-right {
+    margin-inline-start: 0 !important;
+    width: 100%;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+  }
+  #room-view .ctrl-status { justify-content: flex-start !important; }
+  #room-view .ctrl-options { justify-content: flex-start !important; gap: 2px 4px !important; }
+  #room-view .timecode { margin-inline-start: auto; }
+  #room-view .empty-stage .empty-icon-ring { width: 54px !important; height: 54px !important; }
+  #room-view .empty-stage .empty-icon-ring svg { width: 20px !important; height: 20px !important; }
+}
+
+/* ============================================================================
+ * 11. DEVICE ADAPTATION — TV, fold cover, fold open, square screens, phones,
+ *     landscape phones. Same layout rules, sized for each screen.
+ * ========================================================================== */
+
+/* --- TV / large living-room screens (1600px and up) --- */
+@media (min-width: 1600px) {
+  #auth-view .studio-header-inner { max-width: 1480px !important; }
+  #auth-view .nx-hero-inner { max-width: 1400px; }
+  #auth-view .nx-section { max-width: 1400px; }
+  #auth-view .studio-section { max-width: 1400px !important; }
+  #room-view .room-layout { padding: 20px 28px 24px !important; gap: 20px !important; }
+  #lobby-view .lobby-container { max-width: 1400px !important; }
+  #lobby-view .featured-room-banner { min-height: clamp(360px, 32vw, 520px) !important; }
+  #lobby-view .room-card-body { padding: 20px 22px 22px !important; }
+}
+
+/* --- TV mode (?tv=1 or Smart TV user agent): D-pad focus + bigger targets --- */
+html[data-tv-mode="true"] #auth-view .studio-header-inner,
+html[data-tv-mode="true"] #lobby-view .topbar,
+html[data-tv-mode="true"] #room-view .room-topbar { padding-inline: 56px !important; }
+html[data-tv-mode="true"] #auth-view .nx-hero { padding-inline: 64px; }
+html[data-tv-mode="true"] #auth-view .nx-lede { font-size: 19px !important; }
+html[data-tv-mode="true"] #auth-view .nx-bento { gap: 24px; }
+html[data-tv-mode="true"] #lobby-view .lobby-container,
+html[data-tv-mode="true"] #room-view .room-layout { padding-inline: 56px !important; }
+html[data-tv-mode="true"] :is(#lobby-view, #room-view) :is(button, select, input) { min-height: 52px !important; }
+html[data-tv-mode="true"] #lobby-view .lobby-tab { min-height: 48px !important; padding-inline: 22px !important; font-size: 15px !important; }
+html[data-tv-mode="true"] #lobby-view .room-card-title { font-size: 19px !important; }
+html[data-tv-mode="true"] #room-view .room-head-title { font-size: 20px !important; }
+html[data-tv-mode="true"] #room-view .transport-group .ctrl-btn { width: 52px !important; height: 52px !important; min-height: 52px !important; }
+html[data-tv-mode="true"] #room-view .transport-group .ctrl-play { width: 64px !important; height: 64px !important; min-height: 64px !important; }
+html[data-tv-mode="true"] #room-view .ctrl-options :is(.btn-ghost, .btn-outline) { min-height: 44px !important; font-size: 13px !important; padding-inline: 14px !important; }
+html[data-tv-mode="true"] #room-view .ctrl-options select { min-height: 44px !important; font-size: 13px !important; padding: 0 30px 0 14px !important; }
+html[data-tv-mode="true"] #room-view .ctrl-status .sync-badge { min-height: 40px !important; font-size: 13px !important; }
+html[data-tv-mode="true"] #room-view .tab-btn { min-height: 48px !important; font-size: 14px !important; }
+html[data-tv-mode="true"] :is(#auth-view, #lobby-view, #room-view) :is(button, a, select, [role="tab"]):focus-visible {
+  outline: 3px solid var(--ob-silver) !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 8px var(--ob-glass-hi) !important;
+}
+
+/* --- Phone (480px and under) --- */
+@media (max-width: 480px) {
+  #auth-view .nx-step { padding: 18px 16px !important; }
+  #auth-view .nx-step-no { font-size: 28px !important; min-width: 36px; }
+  #room-view .room-head-title { font-size: 15px !important; }
+  #lobby-view .lobby-toolbar-stream { gap: 8px !important; }
+}
+
+/* --- Fold cover screens and very small phones (360px and under) --- */
+@media (max-width: 360px) {
+  #auth-view .studio-header-inner { padding-inline: 12px !important; gap: 6px !important; }
+  #auth-view .studio-brand img { width: 28px !important; height: 28px !important; }
+  #auth-view .studio-brand span { font-size: 18px !important; }
+  #auth-view .studio-header-actions { gap: 6px !important; }
+  #auth-view .studio-header #landing-lang-select.setting-select {
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    padding: 0 24px 0 28px !important;
+    font-size: 11.5px !important;
+    background-size: 12px 12px, 8px 8px !important;
+    background-position: 9px center, right 8px center !important;
+  }
+  html[dir="rtl"] #auth-view .studio-header #landing-lang-select.setting-select {
+    padding: 0 28px 0 24px !important;
+    background-position: right 9px center, left 8px center !important;
+  }
+  #auth-view #nav-signin-btn { min-height: 40px !important; padding: 0 14px !important; font-size: 12.5px !important; }
+  #auth-view .nx-hero { padding: 100px 14px 36px !important; }
+  #auth-view .nx-hero h1 { font-size: clamp(32px, 12vw, 42px) !important; }
+  #auth-view .nx-section { padding-inline: 14px !important; }
+  #auth-view .nx-head h2, #auth-view .studio-section-heading h2 { font-size: clamp(26px, 8.6vw, 34px) !important; }
+  #room-view .room-layout { padding: 6px !important; gap: 6px !important; }
+  #room-view .room-topbar { padding: 8px !important; }
+  #room-view .stage-controls-wrap { padding: 8px 10px !important; }
+  #room-view .ctrl-btn { width: 38px !important; height: 38px !important; }
+  #room-view .ctrl-play { width: 44px !important; height: 44px !important; }
+  #room-view .empty-stage:not(.hidden) { padding: 18px 12px !important; }
+  #room-view .empty-stage .empty-title { font-size: 19px !important; }
+  #room-view .empty-stage .empty-sub { font-size: 12px !important; }
+  #room-view .composer input { font-size: 12.5px !important; }
+  #lobby-view .topbar { padding-inline: 8px !important; }
+  #lobby-view .lobby-container { padding-inline: 10px !important; }
+  #lobby-view .lobby-tab { padding: 0 10px !important; font-size: 12px !important; }
+  .modal-backdrop:not(.hidden) { padding: 10px !important; }
+  .modal-card { padding: 16px !important; border-radius: 20px !important; }
+  .modal-card .modal-actions > * { flex: 1 1 auto; }
+}
+@media (max-width: 330px) {
+  #auth-view .studio-brand span { display: none !important; }
+  #auth-view .studio-header-inner { padding-inline: 10px !important; }
+  #auth-view .studio-header-actions { margin-inline-start: auto; }
+}
+
+/* --- Square screens and portrait tablets (aspect ratio near 1:1) --- */
+@media (max-aspect-ratio: 11/10) and (min-width: 641px) {
+  #auth-view .nx-hero-inner { gap: 32px; }
+  #auth-view .nx-hero { padding-top: 116px; }
+  #auth-view .nx-section { padding-top: 64px; padding-bottom: 64px; }
+  #lobby-view .lobby-container { padding-bottom: 84px !important; }
+  #lobby-view .featured-room-banner { min-height: clamp(260px, 38vw, 400px) !important; }
+  #lobby-view .rooms-grid, #lobby-view .stream-rooms-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important; }
+  #lobby-friends-pane .friends-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important; }
+  #room-view .room-layout { grid-template-columns: minmax(0, 1fr) !important; }
+  #room-view .video-wrapper, #room-view .video-wrapper:has(#empty-stage:not(.hidden)) { max-height: min(44dvh, 420px) !important; }
+  #room-view .comms-pane { min-height: min(420px, 56dvh) !important; }
+}
+
+/* --- Fold open / small tablets (641px to 960px wide, landscape) --- */
+@media (min-width: 641px) and (max-width: 960px) and (min-aspect-ratio: 11/10) {
+  #room-view .room-layout { padding: 10px !important; gap: 10px !important; }
+  #room-view .stage-controls-wrap { padding: 10px 12px !important; gap: 6px !important; }
+  #room-view .moments-inline-meta { min-height: 0 !important; }
+  #room-view .ctrl-right { margin-inline-start: 0 !important; width: 100%; justify-content: flex-start !important; }
+}
+
+/* --- Landscape phones (short screens, wide) --- */
+@media (max-height: 560px) and (orientation: landscape) and (min-width: 620px) {
+  #room-view:not(.hidden) { height: 100dvh !important; min-height: 0 !important; overflow: hidden !important; }
+  #room-view .room-layout {
+    grid-template-columns: minmax(0, 1.5fr) minmax(230px, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+  #room-view .stage-pane { min-height: 0 !important; border: 0 !important; }
+  #room-view .video-wrapper, #room-view .video-wrapper:has(#empty-stage:not(.hidden)) {
+    flex: 1 1 auto !important;
+    aspect-ratio: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  #room-view .comms-pane { min-height: 0 !important; height: 100% !important; border-radius: 18px !important; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #room-view .room-topbar { flex-wrap: nowrap !important; padding: 6px 12px !important; min-height: 0 !important; }
+  #room-view .room-topbar .brand-group { flex: 1 1 auto !important; width: auto !important; }
+  #room-view .room-topbar .topbar-right { flex: 0 1 auto !important; width: auto !important; overflow: visible !important; padding: 0 !important; }
+  #room-view .room-layout { padding: 8px !important; gap: 8px !important; }
+  #room-view .stage-controls-wrap { padding: 8px 10px !important; gap: 4px !important; }
+  #room-view .moments-inline-meta { display: none !important; }
+  #room-view .inline-scrub-row { padding: 2px 0 0 !important; }
+  #room-view .telemetry-bar { padding-top: 6px !important; gap: 6px 10px !important; }
+  #room-view .ctrl-options { flex-wrap: nowrap !important; overflow-x: auto !important; max-width: 100%; scrollbar-width: none; flex: 1 1 auto; }
+  #room-view .ctrl-options::-webkit-scrollbar { display: none; }
+  #room-view .ctrl-right { margin-inline-start: auto !important; flex-wrap: nowrap !important; width: 100%; justify-content: flex-start !important; overflow: hidden; }
+  #room-view .ctrl-status { flex: 0 0 auto; }
+  #room-view .empty-stage:not(.hidden) { padding: 14px !important; gap: 4px !important; }
+  #room-view .empty-stage .empty-icon-ring { width: 46px !important; height: 46px !important; margin-bottom: 2px !important; }
+  #room-view .empty-stage .empty-icon-ring svg { width: 18px !important; height: 18px !important; }
+  #room-view .empty-stage .empty-title { font-size: 18px !important; }
+  #room-view .empty-stage .empty-sub { display: none !important; }
+  #room-view .empty-stage .btn-solid { min-height: 38px !important; }
+  #auth-view .nx-hero { min-height: 0; padding-top: 96px !important; padding-bottom: 36px !important; }
+  #auth-view .nx-section { padding-top: 56px !important; padding-bottom: 56px !important; }
+  .modal-card { max-height: calc(100dvh - 20px) !important; padding: 18px !important; }
+}
+
 .hidden { display: none !important; }
+#room-view .empty-stage.hidden { display: none !important; }
