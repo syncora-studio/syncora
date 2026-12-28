@@ -22,6 +22,19 @@
   <link rel="stylesheet" href="./styles/poster.css" />
   <link rel="stylesheet" href="./styles/nocturne.css" />
   <link rel="stylesheet" href="./styles/obsidian.css" />
+  <link rel="stylesheet" href="./styles/obsidian-v2.css" />
+  <script>
+    /* TV / leanback mode: ?tv=1 or a Smart TV user agent. Set early to avoid a layout flash. */
+    (function () {
+      try {
+        var q = new URLSearchParams(window.location.search || "");
+        var ua = navigator.userAgent || "";
+        if (q.get("tv") === "1" || /\b(AndroidTV|GoogleTV|SmartTV|SMART-TV|BRAVIA|AFTB|AFTS|AFTM|Tizen|Web0S|WebOS|AppleTV|Xbox|PlayStation)\b/i.test(ua)) {
+          document.documentElement.dataset.tvMode = "true";
+        }
+      } catch (_) {}
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="./assets/syncora-mark.svg" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
   <script src="https://www.youtube.com/iframe_api" defer></script>
@@ -687,7 +700,7 @@
                 <button id="fit-mode-btn" class="btn-ghost hide-xs" title="Toggle full frame vs clean crop" type="button" data-i18n="room.fit">Fit</button>
                 <button id="sync-diag-btn" class="btn-ghost hide-xs" title="Sync diagnostics (drift, jumps, stalls)" type="button" data-i18n="diag.stats">Stats</button>
                 <button id="resync-btn" class="btn-ghost" title="Re-sync to room" type="button" data-i18n="room.sync">Sync</button>
-                <button id="synclock-btn" class="btn-ghost active-accent hide-xs" title="Toggle auto-sync" type="button" data-i18n="room.auto">Auto</button>
+                <button id="synclock-btn" class="btn-ghost active-accent hide-xs" title="Toggle auto-sync" type="button" data-i18n="room.autoSync">Auto-sync</button>
                 <button id="fullscreen-btn" class="btn-outline btn-fs" title="Clean Fullscreen (F)" type="button">
                   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
                   <span data-i18n="room.fullscreen">Fullscreen</span>

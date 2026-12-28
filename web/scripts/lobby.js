@@ -189,8 +189,13 @@ function renderFeaturedRoom(room) {
     bg.alt = "";
     bg.loading = "eager";
     bg.decoding = "async";
-    bg.onerror = () => bg.remove();
+    bg.onerror = () => {
+      banner.classList.add("no-poster");
+      bg.remove();
+    };
     banner.appendChild(bg);
+  } else {
+    banner.classList.add("no-poster");
   }
   const scrim = el("div", "featured-room-scrim");
   banner.appendChild(scrim);
