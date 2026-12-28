@@ -81,6 +81,7 @@ function syncSettingsModalControls() {
   if ($("settings-version-val")) {
     $("settings-version-val").textContent = $("web-version-chip")?.textContent || "v1.0";
   }
+  $("demo-settings-section")?.classList.toggle("hidden", document.documentElement.dataset.demoMode !== "true");
 }
 
 export function openSettingsModal() {

@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="./styles/nocturne.css" />
   <link rel="stylesheet" href="./styles/obsidian.css" />
   <link rel="stylesheet" href="./styles/obsidian-v2.css" />
+  <link rel="stylesheet" href="./styles/obsidian-v3.css" />
   <script>
     /* TV / leanback mode: ?tv=1 or a Smart TV user agent. Set early to avoid a layout flash. */
     (function () {
@@ -96,6 +97,11 @@
               <span class="cp-hero-apk-meta" data-i18n="dl.androidMeta">Android 8.0+ · APK</span>
             </a>
           </div>
+          <button id="demo-start-btn" class="demo-entry-btn" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>
+            <span data-i18n="demo.try">Try demo</span>
+            <span class="demo-entry-meta" data-i18n="demo.tryMeta">No account · sample data</span>
+          </button>
           <div id="auth-error" class="error-box hidden" role="alert"></div>
         </div>
 
@@ -401,7 +407,7 @@
           <form class="join-inline join-inline-compact" onsubmit="return false;">
             <input id="join-code-input" class="input-code" type="text" maxlength="6" placeholder="Room code" data-i18n-placeholder="lobby.codeShortPh" title="Enter a 6-character room code" autocapitalize="characters" autocomplete="off" aria-label="6-character invite code" />
             <button id="join-room-btn" class="btn-outline" type="button" data-i18n="lobby.join">Join</button>
-            <button id="open-tv-qr-btn" class="btn-ghost" type="button" data-i18n="tv.qrBtn">TV QR</button>
+            <button id="open-tv-qr-btn" class="btn-ghost tv-qr-btn" type="button" aria-label="TV QR" data-i18n-aria="tv.qrBtn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h7v7h-7z"/></svg><span data-i18n="tv.qrBtn">TV QR</span></button>
           </form>
         </div>
         <div id="lobby-error" class="error-box hidden"></div>
@@ -430,8 +436,8 @@
 
       <!-- FRIENDS PANE -->
       <section id="lobby-friends-pane" class="lobby-pane hidden">
-        <div class="lobby-hero-strip">
-          <div>
+        <div class="lobby-hero-strip friends-hero">
+          <div class="friends-hero-title">
             <h2 class="section-display" data-i18n="lobby.friends">Friends</h2>
             <p class="section-sub" data-i18n="friends.sub">Add friends using their 6-8 character personal code.</p>
           </div>
@@ -441,17 +447,18 @@
             <button id="friends-copy-code-btn" class="btn-ghost btn-compact" type="button" data-i18n="friends.copy">Copy</button>
           </div>
         </div>
-        <form id="add-friend-form" class="friends-toolbar" onsubmit="return false;">
-          <input id="friend-code-input" class="input-code friend-code-input" type="text" maxlength="8" placeholder="Friend code" data-i18n-placeholder="friends.codePh" autocapitalize="characters" autocomplete="off" aria-label="Friend code" />
-          <button id="add-friend-btn" class="btn-solid btn-compact" type="button" data-i18n="friends.add">Add friend</button>
-        </form>
-        <div id="friends-error" class="error-box hidden"></div>
-        <div class="friends-filter">
-          <label for="friends-search" data-i18n="friends.searchLbl">Find in your friends</label>
-          <input id="friends-search" type="search" placeholder="Name or username" data-i18n-placeholder="friends.searchPh" autocomplete="off" />
-          <button id="friends-refresh" class="btn-ghost btn-compact" type="button" data-i18n="friends.refresh">Refresh status</button>
+        <div class="friends-controls">
+          <form id="add-friend-form" class="friends-toolbar" onsubmit="return false;">
+            <input id="friend-code-input" class="input-code friend-code-input" type="text" maxlength="8" placeholder="Friend code" data-i18n-placeholder="friends.codePh" autocapitalize="characters" autocomplete="off" aria-label="Friend code" />
+            <button id="add-friend-btn" class="btn-solid btn-compact" type="button" data-i18n="friends.add">Add friend</button>
+          </form>
+          <div class="friends-filter">
+            <input id="friends-search" type="search" placeholder="Name or username" data-i18n-placeholder="friends.searchPh" autocomplete="off" aria-label="Find in your friends" />
+            <button id="friends-refresh" class="btn-ghost btn-compact friends-refresh-btn" type="button" aria-label="Refresh status" data-i18n-aria="friends.refresh"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15 6.7L3 16m0 5v-5h5M3 12a9 9 0 0 1 15-6.7L21 8m0-5v5h-5"/></svg><span data-i18n="friends.refresh">Refresh status</span></button>
+          </div>
         </div>
-        <div class="section-head">
+        <div id="friends-error" class="error-box hidden"></div>
+        <div class="section-head friends-section-head">
           <span class="meta-label" data-i18n="friends.connected">Connected</span>
           <span id="friends-count" class="meta-mono">0</span>
         </div>
@@ -890,14 +897,45 @@
     </div>
   </div>
 
+  <!-- FRIEND PROFILE SHEET (opened from the Friends circles) -->
+  <div id="friend-profile-modal" class="modal-backdrop hidden">
+    <div class="modal-card friend-profile-card" role="dialog" aria-modal="true" aria-labelledby="friend-profile-name">
+      <button id="friend-profile-close-btn" class="friend-sheet-close" type="button" aria-label="Close" data-i18n-aria="modal.load.close">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="friend-cover" aria-hidden="true"><span class="friend-cover-ring"></span><span class="friend-cover-ring friend-cover-ring-b"></span></div>
+      <div class="friend-sheet-head">
+        <div id="friend-profile-avatar" class="avatar friend-sheet-avatar">F</div>
+        <div class="friend-sheet-id">
+          <h3 id="friend-profile-name">Friend</h3>
+          <span id="friend-profile-username" class="friend-handle"></span>
+          <span id="friend-profile-status" class="presence-label">Status unavailable</span>
+        </div>
+      </div>
+      <p id="friend-profile-bio" class="friend-bio"></p>
+      <div id="friend-profile-socials" class="friend-sheet-socials"></div>
+      <div class="friend-sheet-code">
+        <span class="meta-label" data-i18n="profile.friendCode">Friend code</span>
+        <strong id="friend-profile-code">------</strong>
+        <button id="friend-copy-code-btn" class="btn-outline btn-compact" type="button" data-i18n="room.copyCode">Copy code</button>
+      </div>
+      <div class="modal-actions friend-sheet-actions">
+        <button id="friend-remove-btn" class="btn-ghost friend-remove-btn" type="button" data-i18n="friends.remove">Remove</button>
+        <button id="friend-profile-done-btn" class="btn-solid btn-compact" type="button" data-i18n="modal.load.close">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PROFILE MODAL -->
   <div id="profile-modal" class="modal-backdrop hidden">
     <div class="modal-card modal-profile" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+      <div class="profile-cover" aria-hidden="true"><span class="friend-cover-ring"></span><span class="friend-cover-ring friend-cover-ring-b"></span></div>
       <div class="profile-modal-head">
-        <div id="profile-avatar-preview" class="avatar avatar-lg">G</div>
-        <div>
+        <div class="profile-avatar-ring"><div id="profile-avatar-preview" class="avatar avatar-lg">G</div></div>
+        <div class="profile-id-block">
           <h3 id="profile-modal-title" tabindex="-1" data-i18n="profile.title">Your profile</h3>
           <span id="profile-modal-sub" class="modal-sub" data-i18n="profile.sub">Synced with Android · pick a photo, username &amp; socials.</span>
+          <span id="profile-username-preview" class="friend-handle"></span>
         </div>
       </div>
       <div class="profile-avatar-row">
@@ -933,6 +971,10 @@
         <input id="profile-instagram-input" type="text" maxlength="120" placeholder="Instagram @handle or URL" data-i18n-placeholder="profile.instagramPh" />
       </div>
       <div id="profile-error" class="error-box hidden"></div>
+      <div class="profile-mobile-actions">
+        <button id="profile-settings-btn" class="btn-outline btn-compact" type="button" data-i18n="nav.settings">Settings</button>
+        <button id="profile-signout-btn" class="btn-ghost btn-compact" type="button" data-i18n="lobby.signout">Sign out</button>
+      </div>
       <div class="modal-actions">
         <button id="profile-cancel-btn" class="btn-ghost" type="button" data-i18n="room.cancel">Cancel</button>
         <button id="profile-save-btn" class="btn-solid btn-compact" type="button" data-i18n="profile.save">Save profile</button>
@@ -1010,6 +1052,15 @@
           </div>
           <input id="settings-shield-toggle" class="ps-switch" type="checkbox" checked />
         </label>
+      </section>
+
+      <section class="settings-section hidden" id="demo-settings-section">
+        <span class="meta-label" data-i18n="demo.section">Demo mode</span>
+        <p class="setting-sub" data-i18n="demo.note">This demo account and its rooms, friends and messages stay on this device only.</p>
+        <div class="setting-row demo-settings-actions">
+          <button id="demo-reset-btn" class="btn-outline btn-compact" type="button" data-i18n="demo.reset">Reset demo data</button>
+          <button id="demo-exit-btn" class="btn-ghost btn-compact" type="button" data-i18n="demo.exit">Exit demo</button>
+        </div>
       </section>
 
       <div class="setting-row">

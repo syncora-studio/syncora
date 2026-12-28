@@ -1,5 +1,6 @@
 import { store, actions, displayName, photoUrl } from "./state.js";
 import { desiredPresence, presenceLabel } from "./presence.js";
+import { t } from "./i18n.js";
 import {
   $,
   el,
@@ -261,12 +262,19 @@ export function clearFriendPresence() {
   friendPresence.clear();
 }
 
+const PRESENCE_KEYS = { online: "presence.online", afk: "presence.afk", offline: "presence.offline", unknown: "presence.unknown" };
+
 function updateFriendPresenceLabels() {
   document.querySelectorAll("[data-presence-code]").forEach((node) => {
     const entry = friendPresence.get(node.dataset.presenceCode);
     const state = presenceLabel(entry?.state, entry?.updatedAt);
+    const label = t(PRESENCE_KEYS[state] || "presence.unknown");
     node.dataset.state = state;
-    node.textContent = ({ online: "Online", afk: "Away (AFK)", offline: "Offline", unknown: "Status unavailable" })[state];
+    node.setAttribute("aria-label", label);
+    node.title = label;
+    if (!node.classList.contains("friend-ring") && !node.classList.contains("friend-status-dot")) {
+      node.textContent = label;
+    }
   });
 }
 
@@ -352,71 +360,119 @@ export function renderFriendsList() {
   if (!host) return;
   host.replaceChildren();
   if (store.friendsList.length === 0) {
-    const empty = el("div", "console-card");
-    empty.style.gridColumn = "1 / -1";
-    empty.style.alignItems = "center";
-    empty.style.textAlign = "center";
-    empty.appendChild(el("div", "micro", "NO FRIENDS YET"));
-    empty.appendChild(el("p", "auth-desc", "Share your friend code from your profile or enter a friend's code above."));
+    const empty = el("div", "friends-empty");
+    empty.appendChild(el("div", "micro", t("friends.noFriends").toUpperCase()));
+    empty.appendChild(el("p", "auth-desc", t("friends.noFriendsSub")));
     host.appendChild(empty);
     return;
   }
   if (!visibleFriends.length) {
-    host.appendChild(el("p", "friends-no-results", "No friends match your search."));
+    host.appendChild(el("p", "friends-no-results", t("friends.noResults")));
     return;
   }
+  const rail = el("div", "friends-rail");
+  rail.setAttribute("role", "list");
+  rail.setAttribute("aria-label", t("friends.listLbl"));
   for (const friend of visibleFriends) {
-    const card = el("article", "friend-card");
+    const circle = el("button", "friend-circle");
+    circle.type = "button";
+    circle.setAttribute("role", "listitem");
+    circle.dataset.friendUid = friend.friendUid;
+    circle.title = friend.displayName || "Friend";
+    const ring = el("span", "friend-ring");
+    ring.dataset.presenceCode = normalizeFriendCode(friend.friendCode || "");
     const safePhoto = sanitizeAvatarValue(friend.photoUrl || "");
     if (safePhoto && !safePhoto.startsWith("preset:")) {
-      const img = el("img", "avatar");
+      const img = el("img", "avatar friend-circle-avatar");
       img.src = safePhoto;
       img.loading = "lazy";
       img.decoding = "async";
-      img.alt = friend.displayName || "Friend";
-      card.appendChild(img);
+      img.alt = "";
+      ring.appendChild(img);
     } else {
-      const av = el("div", "avatar", (friend.displayName || "F").charAt(0).toUpperCase());
+      const av = el("span", "avatar friend-circle-avatar", (friend.displayName || "F").charAt(0).toUpperCase());
       if (safePhoto.startsWith("preset:")) av.classList.add(`preset-${safePhoto.slice(7)}`);
-      card.appendChild(av);
+      ring.appendChild(av);
     }
-    const meta = el("div", "friend-card-meta");
-    meta.appendChild(el("strong", "", friend.displayName || "Friend"));
-    const bits = [];
-    if (friend.username) bits.push(`@${friend.username}`);
-    if (friend.bio || friend.friendCode) bits.push(friend.bio || friend.friendCode);
-    meta.appendChild(el("span", "", bits.join(" · ") || "Connected"));
+    ring.appendChild(el("i", "friend-status-dot"));
+    circle.appendChild(ring);
+    const shortName = String(friend.displayName || friend.username || "Friend").trim().split(/\s+/)[0].slice(0, 12);
+    const nameEl = el("span", "friend-circle-name", shortName);
+    nameEl.dir = "auto";
+    circle.appendChild(nameEl);
+    circle.addEventListener("click", () => openFriendProfile(friend.friendUid));
+    rail.appendChild(circle);
+  }
+  host.appendChild(rail);
+  updateFriendPresenceLabels();
+}
+
+let friendSheetUid = "";
+
+function closeFriendProfile() {
+  $("friend-profile-modal")?.classList.add("hidden");
+  friendSheetUid = "";
+}
+
+export function openFriendProfile(friendUid) {
+  const friend = store.friendsList.find((f) => f.friendUid === friendUid);
+  const modal = $("friend-profile-modal");
+  if (!friend || !modal) return;
+  friendSheetUid = friend.friendUid;
+  const safePhoto = sanitizeAvatarValue(friend.photoUrl || "");
+  const oldAvatar = $("friend-profile-avatar");
+  if (oldAvatar) {
+    let next;
+    if (safePhoto && !safePhoto.startsWith("preset:")) {
+      next = el("img", "avatar friend-sheet-avatar");
+      next.src = safePhoto;
+      next.alt = friend.displayName || "Friend";
+    } else {
+      next = el("div", "avatar friend-sheet-avatar", (friend.displayName || "F").charAt(0).toUpperCase());
+      if (safePhoto.startsWith("preset:")) next.classList.add(`preset-${safePhoto.slice(7)}`);
+    }
+    next.id = "friend-profile-avatar";
+    oldAvatar.replaceWith(next);
+  }
+  const card = modal.querySelector(".friend-profile-card");
+  if (card) card.dataset.cover = safePhoto.startsWith("preset:") ? safePhoto.slice(7) : "silver";
+  if ($("friend-profile-name")) {
+    $("friend-profile-name").textContent = friend.displayName || "Friend";
+    $("friend-profile-name").dir = "auto";
+  }
+  if ($("friend-profile-username")) {
+    $("friend-profile-username").textContent = friend.username ? `@${friend.username}` : "";
+    $("friend-profile-username").classList.toggle("hidden", !friend.username);
+  }
+  const bioEl = $("friend-profile-bio");
+  if (bioEl) {
+    bioEl.textContent = friend.bio || "";
+    bioEl.dir = "auto";
+    bioEl.classList.toggle("hidden", !friend.bio);
+  }
+  if ($("friend-profile-code")) $("friend-profile-code").textContent = friend.friendCode || "------";
+  const status = $("friend-profile-status");
+  if (status) status.dataset.presenceCode = normalizeFriendCode(friend.friendCode || "");
+  const socialsHost = $("friend-profile-socials");
+  if (socialsHost) {
+    socialsHost.replaceChildren();
     const socials = [
       ["TikTok", buildSocialUrl("tiktok", friend.tiktok)],
       ["YouTube", buildSocialUrl("youtube", friend.youtube)],
-      ["IG", buildSocialUrl("instagram", friend.instagram)],
+      ["Instagram", buildSocialUrl("instagram", friend.instagram)],
     ].filter(([, url]) => Boolean(url));
-    if (socials.length > 0) {
-      const sRow = el("div", "friend-socials");
-      for (const [label, url] of socials) {
-        const a = el("a", "friend-social-chip", label);
-        a.href = url;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        sRow.appendChild(a);
-      }
-      meta.appendChild(sRow);
+    for (const [label, url] of socials) {
+      const a = el("a", "friend-social-chip", label);
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      socialsHost.appendChild(a);
     }
-    const status = el("span", "presence-label", "Status unavailable");
-    status.dataset.presenceCode = normalizeFriendCode(friend.friendCode || "");
-    meta.appendChild(status);
-    card.appendChild(meta);
-    const rmBtn = el("button", "btn-ghost btn-compact", "Remove");
-    rmBtn.type = "button";
-    rmBtn.addEventListener("click", () => {
-      if (window.confirm(`Remove ${friend.displayName || "this friend"} from your friends?`)) {
-        removeFriend(friend.friendUid);
-      }
-    });
-    card.appendChild(rmBtn);
-    host.appendChild(card);
+    socialsHost.classList.toggle("hidden", socials.length === 0);
   }
   updateFriendPresenceLabels();
+  modal.classList.remove("hidden");
+  $("friend-profile-done-btn")?.focus({ preventScroll: true });
 }
 
 async function addFriendByCode(rawCode) {
@@ -662,6 +718,12 @@ export function openProfileModal(isOnboarding = false) {
   if ($("profile-save-btn")) $("profile-save-btn").textContent = profileModalIsOnboarding ? "Save & continue" : "Save profile";
   highlightSelectedPreset(pendingProfilePhoto);
   renderAvatarPreviewEl($("profile-avatar-preview"), pendingProfilePhoto, nameVal);
+  const usernamePreview = $("profile-username-preview");
+  if (usernamePreview) {
+    const username = sanitizeUsernameValue(store.userProfile?.username || "");
+    usernamePreview.textContent = username ? `@${username}` : "";
+    usernamePreview.classList.toggle("hidden", !username);
+  }
   $("profile-modal")?.classList.remove("hidden");
   $("profile-modal-title")?.focus({ preventScroll: true });
 }
@@ -802,5 +864,58 @@ export function initFriendsProfileBindings() {
     addFriendByCode($("friend-code-input")?.value).catch((err) => {
       showErrorBox("friends-error", err?.message || "Unable to add friend.");
     });
+  });
+
+  const syncUsernamePreview = () => {
+    const preview = $("profile-username-preview");
+    if (!preview) return;
+    const username = sanitizeUsernameValue($("profile-username-input")?.value || "");
+    preview.textContent = username ? `@${username}` : "";
+    preview.classList.toggle("hidden", !username);
+  };
+  $("profile-username-input")?.addEventListener("input", syncUsernamePreview);
+  window.addEventListener("syncora:langchange", () => {
+    if (store.lobbyTab === "friends") renderFriendsList();
+    updateFriendPresenceLabels();
+  });
+
+  $("friend-profile-close-btn")?.addEventListener("click", closeFriendProfile);
+  $("friend-profile-done-btn")?.addEventListener("click", closeFriendProfile);
+  $("friend-profile-modal")?.addEventListener("click", (e) => {
+    if (e.target === $("friend-profile-modal")) closeFriendProfile();
+  });
+  $("friend-profile-modal")?.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeFriendProfile();
+    }
+  });
+  $("friend-copy-code-btn")?.addEventListener("click", async () => {
+    const code = $("friend-profile-code")?.textContent || "";
+    if (!code || code === "------") return;
+    try {
+      await navigator.clipboard.writeText(code);
+      showToast(`Copied friend code ${code}`);
+    } catch {
+      showToast(`Friend code: ${code}`);
+    }
+  });
+  $("friend-remove-btn")?.addEventListener("click", () => {
+    const friend = store.friendsList.find((f) => f.friendUid === friendSheetUid);
+    if (!friend) return;
+    if (window.confirm(`Remove ${friend.displayName || "this friend"} from your friends?`)) {
+      closeFriendProfile();
+      removeFriend(friend.friendUid);
+    }
+  });
+
+  // Phone header is minimal: Settings and Sign out live inside the profile sheet.
+  $("profile-settings-btn")?.addEventListener("click", () => {
+    $("profile-cancel-btn")?.click();
+    $("lobby-settings-btn")?.click();
+  });
+  $("profile-signout-btn")?.addEventListener("click", () => {
+    $("profile-cancel-btn")?.click();
+    $("signout-btn")?.click();
   });
 }
