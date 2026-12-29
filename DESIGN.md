@@ -128,7 +128,15 @@ blur.
 - **Friends**: code card is a glass pill with a mono silver code; Add friend is one
   glass dock; friend cards are glass tiles.
 - **Room**: glass topbar, floating glass stage frame and a glass transport deck with a
-  chrome play disc, chrome tip on the seek slider and glass reaction pills. The comms
+  chrome play disc and glass reaction pills. The timeline is YouTube-style: a 3px
+  silver progress line that grows on hover, a soft white thumb, and a preview bubble
+  (frame or poster still + time in minutes) on hover and drag, inline and in
+  fullscreen, LTR and RTL. The deck has no word buttons: sync dot, speed/quality
+  selects and round icon buttons (fit, stats, re-sync, auto-sync, fullscreen) with
+  tooltips; the media title, drift readout and phase wave live in fullscreen and the
+  diagnostics panel only. On phones the room header becomes one row of seven even
+  round buttons (Load video first, silver), and the deck is two rows: transport with
+  timecode, then sync dot with option icons. The comms
   panel is a frosted deck with a segmented pill tab bar; chat bubbles, composer, voice
   card and in-room list use inset glass wells. The empty stage is always obsidian in
   both themes with a chrome play disc and a single chrome Load button.
