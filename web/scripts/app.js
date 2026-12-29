@@ -4,6 +4,7 @@ import { store, registerActions, displayName, photoUrl } from "./state.js";
 import { $, normalizeCode, showToast, showErrorBox } from "./dom.js";
 import { initShieldBindings } from "./media-shield.js";
 import { initVersionFeed, pollVersionFeed } from "./version-feed.js";
+import { initAds } from "./ads.js";
 import { initWebSettings } from "./settings-ui.js";
 import { t } from "./i18n.js";
 import {
@@ -283,6 +284,7 @@ initChatAndFullscreenBindings();
 initVoiceUiBindings();
 initVersionFeed();
 initWebSettings();
+initAds();
 
 $("google-signin-btn")?.addEventListener("click", handleStartAuthOrLobby);
 $("nav-signin-btn")?.addEventListener("click", handleStartAuthOrLobby);

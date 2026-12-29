@@ -87,6 +87,7 @@ import com.syncora.app.ui.components.FriendsPanel
 import com.syncora.app.ui.components.HistoryPanel
 import com.syncora.app.ui.components.HomeFriendsStrip
 import com.syncora.app.ui.components.LibraryGridPanel
+import com.syncora.app.ui.components.LobbyAdBanner
 import com.syncora.app.ui.components.OfflineStatusBanner
 import com.syncora.app.ui.components.PlayInAppUpdateBanner
 import com.syncora.app.ui.components.ProfileSheet
@@ -326,11 +327,14 @@ fun LobbyScreen(
             contentWindowInsets = WindowInsets.safeDrawing,
             bottomBar = {
                 if (!useSideRail) {
-                    PhoneLobbyNavigation(
-                        activeTab = activeTab,
-                        requestsBadgeCount = incomingFriendRequests.size,
-                        onSelectTab = { activeTab = it }
-                    )
+                    Column {
+                        LobbyAdBanner(enabled = !isTv)
+                        PhoneLobbyNavigation(
+                            activeTab = activeTab,
+                            requestsBadgeCount = incomingFriendRequests.size,
+                            onSelectTab = { activeTab = it }
+                        )
+                    }
                 }
             },
             floatingActionButton = {
@@ -721,6 +725,9 @@ fun LobbyScreen(
                                 )
                             }
                         }
+                    }
+                    if (useSideRail) {
+                        LobbyAdBanner(enabled = !isTv)
                     }
                 }
             }

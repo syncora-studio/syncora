@@ -172,3 +172,14 @@ blur.
 - **Phone lobby header**: brand + scan + avatar only; TV pairing and settings
   move to the rail (tablet/TV) or the profile sheet.
 - Auth screen keeps the "no Settings before sign-in" guard and APK focus.
+- **Ads (non-intrusive)**: web shows a small labelled, dismissible card in three
+  spots (landing above footer, lobby after the rooms list, room Library tab) while
+  `ADS_CONFIG.adsenseClient` is empty; set it plus `ADS_CONFIG.slots` in
+  `web/config.js` to serve real AdSense units there. Android shows one AdMob
+  banner in the lobby only (above the bottom tabs / under the side rail); set
+  `ADMOB_APP_ID` and `ADMOB_BANNER_UNIT_ID` repository secrets for real ads, else
+  debug builds use Google test IDs and release builds hide the banner. Ads never
+  appear inside the player, voice call or chat.
+- **Room header + deck**: "Load video" is one round silver icon button on every
+  width; quick emoji reactions row removed; lobby header is one row from 641px up
+  (brand | tabs | actions), never cut off.

@@ -39,6 +39,13 @@ android {
     buildConfigField("String", "TURN_USERNAME", envQuoted("TURN_USERNAME"))
     buildConfigField("String", "TURN_CREDENTIAL", envQuoted("TURN_CREDENTIAL"))
     buildConfigField("int", "APP_BUILD_NUMBER", ciBuildNumber.toString())
+    // AdMob: set ADMOB_APP_ID and ADMOB_BANNER_UNIT_ID (e.g. via repo secrets) to
+    // serve real ads. Empty values fall back to Google's official test IDs so
+    // debug builds never crash and never earn from invalid traffic.
+    buildConfigField("String", "ADMOB_BANNER_UNIT_ID", envQuoted("ADMOB_BANNER_UNIT_ID"))
+    manifestPlaceholders["admobAppId"] = envQuoted("ADMOB_APP_ID").trim('"').ifBlank {
+      "ca-app-pub-3940256099942544~3347511713"
+    }
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -145,6 +152,7 @@ dependencies {
   implementation(libs.play.app.update.ktx)
   implementation(libs.zxing.core)
   implementation(libs.play.services.code.scanner)
+  implementation(libs.play.services.ads)
   implementation(libs.androidx.window)
   implementation(libs.stream.webrtc.android)
   implementation(libs.kotlinx.coroutines.android)

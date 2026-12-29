@@ -353,6 +353,7 @@
       <picture><source type="image/webp" srcset="./assets/cinema-devices.webp" /><img class="rr-device-art" src="./assets/cinema-devices.jpg" alt="" width="1392" height="752" loading="lazy" decoding="async" /></picture>
     </section>
 
+    <div class="ad-slot" data-ad-placement="landing"></div>
     <footer class="studio-footer"><span>Syncora</span><span data-i18n="footer.roomsLine">Watch rooms · Web, TV &amp; Android</span></footer>
   </main>
 
@@ -428,6 +429,7 @@
           <span id="rooms-count" class="meta-mono stream-section-count">0</span>
         </div>
         <section id="rooms-grid" class="rooms-grid stream-rooms-grid"></section>
+        <div class="ad-slot ad-slot-lobby" data-ad-placement="lobby"></div>
       </section>
 
       <!-- LIBRARY PANE -->
@@ -525,9 +527,8 @@
         <button id="room-settings-btn" class="nav-icon-btn" type="button" title="Settings" aria-label="Settings" data-i18n-title="nav.settings" data-i18n-aria="nav.settings">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.78 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
-        <button id="open-load-btn" class="btn-solid btn-compact" type="button" title="Load video" data-i18n-title="room.loadVideo">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          <span data-i18n="room.loadVideo">Load video</span>
+        <button id="open-load-btn" class="btn-solid btn-compact" type="button" title="Load video" aria-label="Load video" data-i18n-title="room.loadVideo" data-i18n-aria="room.loadVideo">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
         </button>
       </div>
     </header>
@@ -602,7 +603,6 @@
               <span id="fs-time-dur" class="meta-mono fs-time">00:00</span>
             </div>
             <div class="fs-moments-row">
-              <div id="fs-moment-reactions" class="quick-moment-bar" role="group" aria-label="React at current moment"></div>
               <div id="fs-moments-strip" class="moments-chip-strip hidden" aria-label="Saved moments"></div>
             </div>
             <div class="fs-bottom-actions">
@@ -679,7 +679,6 @@
             </div>
           </div>
           <div class="moments-inline-meta">
-            <div id="inline-quick-reactions" class="quick-moment-bar" role="group" aria-label="React at current moment"></div>
             <div id="inline-moments-strip" class="moments-chip-strip hidden" aria-label="Saved moments"></div>
           </div>
           <div class="telemetry-bar">
@@ -844,6 +843,7 @@
             <button id="room-add-lib-btn" class="btn-outline" style="width:100%" type="button" data-i18n="room.saveTitle">+ Save title</button>
             <div id="room-lib-filters" class="filter-chips" style="margin-top:4px;"></div>
             <div id="room-library-grid" class="room-lib-grid"></div>
+            <div class="ad-slot ad-slot-room" data-ad-placement="room"></div>
           </div>
         </div>
       </aside>

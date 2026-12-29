@@ -19,3 +19,17 @@ export const ICE_CONFIG = {
   turnCredential: "",
 };
 
+// Ads: fill adsenseClient (e.g. "ca-pub-1234567890123456") and the matching slot
+// IDs from AdSense to serve real ads. While they stay empty, Syncora shows a
+// small sponsored card for its own apps (never inside the player).
+export const ADS_CONFIG = {
+  enabled: true,
+  houseAds: true,
+  adsenseClient: "",
+  slots: {
+    landing: "",
+    lobby: "",
+    room: "",
+  },
+};
+
