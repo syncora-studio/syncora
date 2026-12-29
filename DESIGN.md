@@ -154,6 +154,10 @@ blur.
   profile sheet (cover banner, ringed avatar, @handle, presence, bio, code,
   socials, Join / Invite / Remove). Search filters circles; Requests tab and
   add-by-code stay.
+- **Home friends strip**: the Rooms (Home) tab shows a horizontal row of the
+  same friend circles with a "Manage" button that opens the Friends tab; on web
+  this is `#home-friends-strip` / `#home-friends-list`, on Android
+  `HomeFriendsStrip` (`home_friends_strip`).
 - **Profile sheet**: cover banner, overlapping silver-ring avatar, headline name,
   @handle, stats row, friend-code pill with QR/copy, mood, avatar presets,
   socials; carries the Settings entry on phones.

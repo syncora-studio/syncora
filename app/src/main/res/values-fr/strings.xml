@@ -254,6 +254,7 @@
     <string name="profile_settings">Paramètres</string>
     <string name="profile_settings_cd">Ouvrir les paramètres</string>
     <string name="friends_title">Amis</string>
+    <string name="friends_view_all">Gérer</string>
     <string name="friends_subtitle">Ajoutez vos amis avec leur code de 6 à 8 caractères.</string>
     <string name="friends_code_hint">Code ami (ex. X7K9P2)</string>
     <string name="friends_add_cta">Ajouter</string>

@@ -255,6 +255,7 @@
     <string name="profile_settings">الإعدادات</string>
     <string name="profile_settings_cd">فتح الإعدادات</string>
     <string name="friends_title">الأصدقاء</string>
+    <string name="friends_view_all">إدارة</string>
     <string name="friends_subtitle">أضف أصدقاءك عبر رمزهم المكوّن من 6–8 أحرف.</string>
     <string name="friends_code_hint">رمز الصديق (مثال X7K9P2)</string>
     <string name="friends_add_cta">إضافة صديق</string>

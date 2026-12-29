@@ -264,6 +264,7 @@
     <string name="profile_settings">Settings</string>
     <string name="profile_settings_cd">Open settings</string>
     <string name="friends_title">Friends</string>
+    <string name="friends_view_all">Manage</string>
     <string name="friends_subtitle">Add friends using their 6-8 character code to stay connected.</string>
     <string name="friends_code_hint">Friend code (e.g. X7K9P2)</string>
     <string name="friends_add_cta">Add friend</string>

@@ -254,6 +254,7 @@
     <string name="profile_settings">Ajustes</string>
     <string name="profile_settings_cd">Abrir ajustes</string>
     <string name="friends_title">Amigos</string>
+    <string name="friends_view_all">Gestionar</string>
     <string name="friends_subtitle">Agrega amigos con su código de 6 a 8 caracteres.</string>
     <string name="friends_code_hint">Código de amigo (ej. X7K9P2)</string>
     <string name="friends_add_cta">Agregar</string>

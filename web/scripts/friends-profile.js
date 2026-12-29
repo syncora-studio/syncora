@@ -320,6 +320,7 @@ export function cleanupFriends() {
   }
   store.friendsList = [];
   updateFriendsBadge();
+  renderHomeFriends();
 }
 
 function updateFriendsBadge() {
@@ -350,7 +351,56 @@ export function startFriendsListener() {
   );
 }
 
+function buildFriendCircle(friend) {
+  const circle = el("button", "friend-circle");
+  circle.type = "button";
+  circle.setAttribute("role", "listitem");
+  circle.dataset.friendUid = friend.friendUid;
+  circle.title = friend.displayName || "Friend";
+  const ring = el("span", "friend-ring");
+  ring.dataset.presenceCode = normalizeFriendCode(friend.friendCode || "");
+  const safePhoto = sanitizeAvatarValue(friend.photoUrl || "");
+  if (safePhoto && !safePhoto.startsWith("preset:")) {
+    const img = el("img", "avatar friend-circle-avatar");
+    img.src = safePhoto;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = "";
+    ring.appendChild(img);
+  } else {
+    const av = el("span", "avatar friend-circle-avatar", (friend.displayName || "F").charAt(0).toUpperCase());
+    if (safePhoto.startsWith("preset:")) av.classList.add(`preset-${safePhoto.slice(7)}`);
+    ring.appendChild(av);
+  }
+  ring.appendChild(el("i", "friend-status-dot"));
+  circle.appendChild(ring);
+  const shortName = String(friend.displayName || friend.username || "Friend").trim().split(/\s+/)[0].slice(0, 12);
+  const nameEl = el("span", "friend-circle-name", shortName);
+  nameEl.dir = "auto";
+  circle.appendChild(nameEl);
+  circle.addEventListener("click", () => openFriendProfile(friend.friendUid));
+  return circle;
+}
+
+function renderHomeFriends() {
+  const strip = $("home-friends-strip");
+  const host = $("home-friends-list");
+  const count = $("home-friends-count");
+  if (!strip || !host) return;
+  host.replaceChildren();
+  if (count) count.textContent = String(store.friendsList.length);
+  strip.classList.toggle("hidden", store.friendsList.length === 0);
+  if (store.friendsList.length === 0) return;
+  const rail = el("div", "friends-rail home-friends-rail-inner");
+  rail.setAttribute("role", "list");
+  rail.setAttribute("aria-label", t("friends.listLbl"));
+  for (const friend of store.friendsList) rail.appendChild(buildFriendCircle(friend));
+  host.appendChild(rail);
+  updateFriendPresenceLabels();
+}
+
 export function renderFriendsList() {
+  renderHomeFriends();
   const filter = String($("friends-search")?.value || "").trim().toLocaleLowerCase();
   const visibleFriends = store.friendsList.filter((friend) =>
     [friend.displayName, friend.username, friend.friendCode]
@@ -373,36 +423,7 @@ export function renderFriendsList() {
   const rail = el("div", "friends-rail");
   rail.setAttribute("role", "list");
   rail.setAttribute("aria-label", t("friends.listLbl"));
-  for (const friend of visibleFriends) {
-    const circle = el("button", "friend-circle");
-    circle.type = "button";
-    circle.setAttribute("role", "listitem");
-    circle.dataset.friendUid = friend.friendUid;
-    circle.title = friend.displayName || "Friend";
-    const ring = el("span", "friend-ring");
-    ring.dataset.presenceCode = normalizeFriendCode(friend.friendCode || "");
-    const safePhoto = sanitizeAvatarValue(friend.photoUrl || "");
-    if (safePhoto && !safePhoto.startsWith("preset:")) {
-      const img = el("img", "avatar friend-circle-avatar");
-      img.src = safePhoto;
-      img.loading = "lazy";
-      img.decoding = "async";
-      img.alt = "";
-      ring.appendChild(img);
-    } else {
-      const av = el("span", "avatar friend-circle-avatar", (friend.displayName || "F").charAt(0).toUpperCase());
-      if (safePhoto.startsWith("preset:")) av.classList.add(`preset-${safePhoto.slice(7)}`);
-      ring.appendChild(av);
-    }
-    ring.appendChild(el("i", "friend-status-dot"));
-    circle.appendChild(ring);
-    const shortName = String(friend.displayName || friend.username || "Friend").trim().split(/\s+/)[0].slice(0, 12);
-    const nameEl = el("span", "friend-circle-name", shortName);
-    nameEl.dir = "auto";
-    circle.appendChild(nameEl);
-    circle.addEventListener("click", () => openFriendProfile(friend.friendUid));
-    rail.appendChild(circle);
-  }
+  for (const friend of visibleFriends) rail.appendChild(buildFriendCircle(friend));
   host.appendChild(rail);
   updateFriendPresenceLabels();
 }
@@ -753,6 +774,9 @@ export function initFriendsProfileBindings() {
     publishPresence();
   });
 
+  $("home-friends-manage-btn")?.addEventListener("click", () => {
+    document.querySelector('.lobby-tab[data-lobby-tab="friends"]')?.click();
+  });
   $("friends-search")?.addEventListener("input", renderFriendsList);
   $("friends-refresh")?.addEventListener("click", () => {
     clearFriendPresence();

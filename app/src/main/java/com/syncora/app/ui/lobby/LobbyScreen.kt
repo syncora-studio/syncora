@@ -85,6 +85,7 @@ import com.syncora.app.ui.components.AddLibraryItemSheet
 import com.syncora.app.ui.components.AppUpdateBanner
 import com.syncora.app.ui.components.FriendsPanel
 import com.syncora.app.ui.components.HistoryPanel
+import com.syncora.app.ui.components.HomeFriendsStrip
 import com.syncora.app.ui.components.LibraryGridPanel
 import com.syncora.app.ui.components.OfflineStatusBanner
 import com.syncora.app.ui.components.PlayInAppUpdateBanner
@@ -675,28 +676,50 @@ fun LobbyScreen(
                                 onDeleteEntry = viewModel::deleteHistoryEntry,
                                 modifier = Modifier.weight(1f).fillMaxWidth()
                             )
-                            else -> LobbyRoomsTab(
-                                roomsState = roomsState,
-                                currentUserId = viewModel.currentUserId,
-                                joinCode = joinCode,
-                                busy = busy,
-                                errorBanner = errorBanner,
-                                useSideRail = useSideRail,
-                                isInlineHero = isInlineHero,
-                                isTightPhone = isTightPhone,
-                                columnCount = columnCount,
-                                onJoinCodeChange = { joinCode = it },
-                                onJoinSubmit = {
-                                    if (joinCode.length == 6 && !busy) {
-                                        viewModel.joinRoom(joinCode, onOpenRoom)
-                                    }
-                                },
-                                onDismissError = { viewModel.clearError() },
-                                onShowCreateDialog = { showCreateDialog = true },
-                                onOpenRoom = onOpenRoom,
-                                onRemoveRoom = viewModel::leaveOrDeleteRoom,
-                                modifier = Modifier.weight(1f)
-                            )
+                            else -> Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                            ) {
+                                if (friends.isNotEmpty()) {
+                                    val codes = remember(friends) { friends.map { it.friendCode }.distinct().sorted() }
+                                    val presenceFlow = remember(viewModel, codes) { viewModel.observeFriendPresence(codes) }
+                                    val friendPresence by presenceFlow.collectAsStateWithLifecycle(initialValue = emptyMap())
+                                    HomeFriendsStrip(
+                                        friends = friends,
+                                        myRooms = myRoomsList,
+                                        presence = friendPresence,
+                                        isWide = foldState.isWide,
+                                        onOpenFriends = { activeTab = 3 },
+                                        onJoinRoomCode = { code -> viewModel.joinRoom(code, onOpenRoom) },
+                                        onRemoveFriend = viewModel::removeFriend,
+                                        onInviteFriendToRoom = viewModel::sendRoomInvite,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                                LobbyRoomsTab(
+                                    roomsState = roomsState,
+                                    currentUserId = viewModel.currentUserId,
+                                    joinCode = joinCode,
+                                    busy = busy,
+                                    errorBanner = errorBanner,
+                                    useSideRail = useSideRail,
+                                    isInlineHero = isInlineHero,
+                                    isTightPhone = isTightPhone,
+                                    columnCount = columnCount,
+                                    onJoinCodeChange = { joinCode = it },
+                                    onJoinSubmit = {
+                                        if (joinCode.length == 6 && !busy) {
+                                            viewModel.joinRoom(joinCode, onOpenRoom)
+                                        }
+                                    },
+                                    onDismissError = { viewModel.clearError() },
+                                    onShowCreateDialog = { showCreateDialog = true },
+                                    onOpenRoom = onOpenRoom,
+                                    onRemoveRoom = viewModel::leaveOrDeleteRoom,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
                     }
                 }

@@ -796,3 +796,32 @@ html[data-tv-mode="true"] .friend-profile-card .friend-sheet-id h3 { font-size: 
 html[data-tv-mode="true"] .friend-sheet-close { width: 46px; height: 46px; }
 html[data-tv-mode="true"] .friend-profile-card .friend-sheet-actions .btn-ghost,
 html[data-tv-mode="true"] .friend-profile-card .friend-sheet-actions .btn-solid { min-height: 50px !important; padding: 0 26px !important; font-size: 15px !important; }
+
+/* ---------- 7. Home (Rooms) panes: friends circles strip ---------- */
+#home-friends-strip { margin: 4px 0 2px; }
+#home-friends-strip.hidden { display: none !important; }
+#home-friends-strip .home-friends-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 0;
+}
+#home-friends-strip .home-friends-manage { margin-inline-start: auto; }
+#home-friends-list { display: block; overflow: hidden; }
+#home-friends-list .home-friends-rail-inner {
+  display: flex;
+  grid-template-columns: none;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 12px 4px 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+#home-friends-list .home-friends-rail-inner::-webkit-scrollbar { display: none; }
+#home-friends-list .friend-circle {
+  flex: 0 0 auto;
+  width: 86px;
+  scroll-snap-align: start;
+}
+html[data-tv-mode="true"] #home-friends-list .friend-circle { width: 132px; }

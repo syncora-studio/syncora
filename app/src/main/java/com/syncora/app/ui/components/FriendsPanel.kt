@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -629,82 +630,233 @@ fun FriendsPanel(
     }
 
     removingFriend?.let { friend ->
-        AlertDialog(
-            onDismissRequest = { removingFriend = null },
-            title = { Text(stringResource(R.string.friends_remove_cd)) },
-            text = { Text(stringResource(R.string.friends_remove_confirm, friend.displayName)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    removingFriend = null
-                    selectedFriendUid = null
-                    onRemoveFriend(friend.friendUid)
-                }) { Text(stringResource(R.string.action_remove)) }
+        RemoveFriendConfirmDialog(
+            friend = friend,
+            onConfirm = {
+                removingFriend = null
+                selectedFriendUid = null
+                onRemoveFriend(friend.friendUid)
             },
-            dismissButton = {
-                TextButton(onClick = { removingFriend = null }) { Text(stringResource(R.string.action_cancel)) }
-            }
+            onDismiss = { removingFriend = null }
         )
     }
 
     invitingFriend?.let { friend ->
-        AlertDialog(
-            onDismissRequest = { invitingFriend = null },
-            title = { Text(stringResource(R.string.friends_invite_title, friend.displayName)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    myRooms.take(6).forEach { room ->
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        InviteFriendDialog(
+            friend = friend,
+            myRooms = myRooms,
+            onInviteFriendToRoom = onInviteFriendToRoom,
+            onDismiss = { invitingFriend = null }
+        )
+    }
+}
+
+/** Friends circles strip shown on the Home tab: tap a circle for the profile sheet, or open the full Friends tab. */
+@Composable
+fun HomeFriendsStrip(
+    friends: List<FriendRecord>,
+    myRooms: List<WatchRoom> = emptyList(),
+    presence: Map<String, FriendPresence> = emptyMap(),
+    isWide: Boolean = false,
+    onOpenFriends: () -> Unit,
+    onJoinRoomCode: (String) -> Unit = {},
+    onRemoveFriend: (String) -> Unit,
+    onInviteFriendToRoom: (WatchRoom, String, (Result<Unit>) -> Unit) -> Unit = { _, _, _ -> },
+    modifier: Modifier = Modifier
+) {
+    if (friends.isEmpty()) return
+    var selectedFriendUid by remember { mutableStateOf<String?>(null) }
+    var removingFriend by remember { mutableStateOf<FriendRecord?>(null) }
+    var invitingFriend by remember { mutableStateOf<FriendRecord?>(null) }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+
+    LaunchedEffect(presence.isNotEmpty()) {
+        if (presence.isNotEmpty()) {
+            while (true) {
+                delay(60_000)
+                now = System.currentTimeMillis()
+            }
+        }
+    }
+
+    val selectedFriend = remember(friends, selectedFriendUid) {
+        friends.firstOrNull { it.friendUid == selectedFriendUid }
+    }
+
+    Column(modifier = modifier.testTag("home_friends_strip")) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 8.dp, top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.friends_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = friends.size.toString(),
+                style = MonoMicroLabel,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            TextButton(
+                onClick = onOpenFriends,
+                modifier = Modifier
+                    .tvFocusHalo(CircleShape)
+                    .testTag("home_friends_manage_button")
+            ) {
+                Text(
+                    text = stringResource(R.string.friends_view_all),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            items(friends, key = { it.friendUid }) { friend ->
+                val p = presence[friend.friendCode]
+                val state = p?.effectiveState(now) ?: "unknown"
+                FriendCircle(
+                    friend = friend,
+                    presenceState = state,
+                    onClick = { selectedFriendUid = friend.friendUid },
+                    modifier = Modifier.width(86.dp)
+                )
+            }
+        }
+    }
+
+    selectedFriend?.let { friend ->
+        val p = presence[friend.friendCode]
+        val state = p?.effectiveState(now) ?: "unknown"
+        val activeRoom = p?.activeRoomCode?.takeIf { it.length == 6 && state == "online" }.orEmpty()
+        FriendProfileDialog(
+            friend = friend,
+            presenceState = state,
+            activeRoomCode = activeRoom,
+            canInvite = myRooms.isNotEmpty() && activeRoom.isBlank(),
+            isWide = isWide,
+            onJoinRoom = {
+                selectedFriendUid = null
+                onJoinRoomCode(activeRoom)
+            },
+            onInvite = {
+                selectedFriendUid = null
+                invitingFriend = friend
+            },
+            onRemove = { removingFriend = friend },
+            onClose = { selectedFriendUid = null }
+        )
+    }
+
+    removingFriend?.let { friend ->
+        RemoveFriendConfirmDialog(
+            friend = friend,
+            onConfirm = {
+                removingFriend = null
+                selectedFriendUid = null
+                onRemoveFriend(friend.friendUid)
+            },
+            onDismiss = { removingFriend = null }
+        )
+    }
+
+    invitingFriend?.let { friend ->
+        InviteFriendDialog(
+            friend = friend,
+            myRooms = myRooms,
+            onInviteFriendToRoom = onInviteFriendToRoom,
+            onDismiss = { invitingFriend = null }
+        )
+    }
+}
+
+@Composable
+private fun RemoveFriendConfirmDialog(
+    friend: FriendRecord,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.friends_remove_cd)) },
+        text = { Text(stringResource(R.string.friends_remove_confirm, friend.displayName)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_remove)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        }
+    )
+}
+
+@Composable
+private fun InviteFriendDialog(
+    friend: FriendRecord,
+    myRooms: List<WatchRoom>,
+    onInviteFriendToRoom: (WatchRoom, String, (Result<Unit>) -> Unit) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.friends_invite_title, friend.displayName)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                myRooms.take(6).forEach { room ->
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { onInviteFriendToRoom(room, friend.friendUid) { onDismiss() } }
+                            .tvFocusHalo(RoundedCornerShape(12.dp))
+                    ) {
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable {
-                                    onInviteFriendToRoom(room, friend.friendUid) {
-                                        invitingFriend = null
-                                    }
-                                }
-                                .tvFocusHalo(RoundedCornerShape(12.dp))
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = room.title,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = room.roomCode,
-                                        style = MonoMicroLabel,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                                Icon(
-                                    imageVector = Icons.Outlined.Send,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = room.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = room.roomCode,
+                                    style = MonoMicroLabel,
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
+                            Icon(
+                                imageVector = Icons.Outlined.Send,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { invitingFriend = null }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
             }
-        )
-    }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        }
+    )
 }
 
 @Composable
