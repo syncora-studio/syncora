@@ -68,6 +68,23 @@ Requirements: Android Studio, the SDK version declared in `app/build.gradle.kts`
 
 See the [extension guide](./browser-extension/README.md).
 
+### Admin console (`/admin.html`)
+
+Owner-only dashboard to watch and control the live app: users, rooms, every saved library item, and the ads switches.
+
+1. Put your Google email in **both** places (keep them identical):
+   - `web/config.js` → `ADMIN_EMAILS`
+   - `firestore.rules` → `isAdmin()`
+2. Deploy the rules (`firebase deploy --only firestore:rules`) and publish `web/`.
+3. Open `/admin.html`, sign in with that Google account.
+
+Inside the console you can close any room, delete a user profile with its data, remove library items, and turn ads on/off or set AdSense client/slots. Ads settings are saved in Firestore `config/site` and applied on the next page load; the player never shows ads. In demo mode (`/admin.html?demo=1`) the console opens with the local demo data.
+
+### Where secrets go
+
+- **Browser app + browser extension:** no server secrets. Public client settings live in `web/config.js` (`FIREBASE_CONFIG`, `ADMIN_EMAILS`, `ADS_CONFIG`, `ICE_CONFIG`). The extension only needs the Syncora URL and an optional room code in its own ⚙ settings.
+- **Server secrets** (TURN API keys, paid metadata keys): Cloudflare Worker secrets only — `npx wrangler secret put NAME`. Never put them in `web/` or `browser-extension/`. See [cloudflare-worker/README.md](./cloudflare-worker/README.md).
+
 ### Cloudflare Worker (optional)
 
 ```bash

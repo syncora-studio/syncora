@@ -5,6 +5,7 @@
 //    tracking, dismissible, remembered per placement).
 import { ADS_CONFIG } from "../config.js";
 import { t, applyTranslations } from "./i18n.js";
+import { store } from "./state.js";
 
 const APK_URL = "https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-debug.apk";
 
@@ -138,20 +139,56 @@ function mountHouseAd(slot, placement) {
   // applyTranslations sets textContent for <a data-i18n>, which drops the href text only; href stays.
 }
 
-export function initAds() {
-  if (!ADS_CONFIG || ADS_CONFIG.enabled === false) return;
-  const client = String(ADS_CONFIG.adsenseClient || "").trim();
-  const slots = ADS_CONFIG.slots || {};
+function renderAds(config) {
+  const slots = config.slots || {};
+  const client = String(config.adsenseClient || "").trim();
   document.querySelectorAll("[data-ad-placement]").forEach((slot) => {
     const placement = slot.getAttribute("data-ad-placement");
     if (!placement) return;
+    if (config.enabled === false) {
+      slot.replaceChildren();
+      slot.hidden = true;
+      return;
+    }
     const slotId = String(slots[placement] || "").trim();
     if (client && slotId) {
       mountAdsense(slot, client, slotId);
-    } else if (ADS_CONFIG.houseAds !== false) {
+    } else if (config.houseAds !== false) {
       mountHouseAd(slot, placement);
     } else {
+      slot.replaceChildren();
       slot.hidden = true;
     }
   });
+}
+
+// Owner settings saved from /admin.html live in Firestore config/site and
+// override the static ADS_CONFIG above. If the read fails, the static config stays.
+async function refreshAdsFromAdmin() {
+  for (let i = 0; i < 24; i += 1) {
+    if (store.backendReady && store.db && store.fsApi?.getDoc) break;
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  if (!store.backendReady || !store.db || !store.fsApi?.getDoc) return;
+  try {
+    const snap = await store.fsApi.getDoc(store.fsApi.doc(store.db, "config", "site"));
+    if (!snap || typeof snap.exists !== "function" || !snap.exists()) return;
+    const remote = snap.data() || {};
+    const merged = {
+      ...ADS_CONFIG,
+      ...(typeof remote.adsEnabled === "boolean" ? { enabled: remote.adsEnabled } : {}),
+      ...(typeof remote.houseAds === "boolean" ? { houseAds: remote.houseAds } : {}),
+      ...(typeof remote.adsenseClient === "string" ? { adsenseClient: remote.adsenseClient } : {}),
+      ...(remote.slots && typeof remote.slots === "object" ? { slots: { ...(ADS_CONFIG.slots || {}), ...remote.slots } } : {}),
+    };
+    renderAds(merged);
+  } catch {
+    // Keep the static config when config/site is unreadable.
+  }
+}
+
+export function initAds() {
+  if (!ADS_CONFIG || ADS_CONFIG.enabled === false) return;
+  renderAds(ADS_CONFIG);
+  refreshAdsFromAdmin();
 }

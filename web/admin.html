@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050506" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Syncora — لوحة الإدارة</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/syncora-mark.svg" />
+  <link rel="stylesheet" href="./styles/admin.css" />
+</head>
+<body>
+  <header class="admin-header">
+    <a class="admin-brand" href="./index.html">
+      <img src="./assets/syncora-mark.svg" alt="" width="30" height="30" />
+      <span>Syncora <em>Admin</em></span>
+    </a>
+    <div class="admin-header-actions">
+      <span id="admin-who" class="admin-who"></span>
+      <button id="admin-refresh-btn" class="btn btn-ghost hidden" type="button">تحديث</button>
+      <button id="admin-signout-btn" class="btn btn-ghost hidden" type="button">تسجيل الخروج</button>
+      <button id="admin-signin-btn" class="btn btn-solid" type="button">تسجيل الدخول</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section id="admin-gate" class="admin-card admin-gate">
+      <h1>لوحة تحكم Syncora</h1>
+      <p>صفحة خاصة بمالك الموقع. سجّل الدخول بحساب Google المُسجَّل في <code>ADMIN_EMAILS</code> داخل <code>web/config.js</code> و<code>firestore.rules</code>.</p>
+      <div id="admin-gate-error" class="admin-error hidden" role="alert"></div>
+    </section>
+
+    <section id="admin-denied" class="admin-card admin-gate hidden">
+      <h1>لا تملك صلاحية الدخول</h1>
+      <p>هذا الحساب ليس ضمن قائمة المدراء. أضف بريده إلى <code>ADMIN_EMAILS</code> في <code>web/config.js</code> ثم أعد نشر قواعد <code>firestore.rules</code>.</p>
+      <p id="admin-denied-who" class="admin-muted"></p>
+    </section>
+
+    <section id="admin-app" class="hidden">
+      <nav class="admin-tabs" role="tablist" aria-label="أقسام لوحة الإدارة">
+        <button class="admin-tab active" type="button" data-admin-tab="overview" role="tab" aria-selected="true">نظرة عامة</button>
+        <button class="admin-tab" type="button" data-admin-tab="users" role="tab" aria-selected="false">المستخدمون</button>
+        <button class="admin-tab" type="button" data-admin-tab="rooms" role="tab" aria-selected="false">الغرف</button>
+        <button class="admin-tab" type="button" data-admin-tab="library" role="tab" aria-selected="false">المكتبة</button>
+        <button class="admin-tab" type="button" data-admin-tab="ads" role="tab" aria-selected="false">الإعلانات</button>
+      </nav>
+
+      <div id="admin-loading" class="admin-muted admin-loading">جارٍ تحميل البيانات…</div>
+      <div id="admin-error" class="admin-error hidden" role="alert"></div>
+
+      <section class="admin-pane" data-admin-pane="overview">
+        <div class="stat-grid">
+          <article class="stat-card"><span>المستخدمون</span><strong id="stat-users">0</strong></article>
+          <article class="stat-card"><span>الغرف</span><strong id="stat-rooms">0</strong></article>
+          <article class="stat-card"><span>غرف تعمل الآن</span><strong id="stat-playing">0</strong></article>
+          <article class="stat-card"><span>عناصر المكتبات</span><strong id="stat-library">0</strong></article>
+        </div>
+        <div id="admin-overview-note" class="admin-muted"></div>
+      </section>
+
+      <section class="admin-pane hidden" data-admin-pane="users">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>الاسم</th><th>المعرّف (UID)</th><th>رمز الصديق</th><th>المكتبة</th><th>الغرف</th><th>إجراء</th></tr></thead>
+            <tbody id="admin-users-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-pane hidden" data-admin-pane="rooms">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>الرمز</th><th>العنوان</th><th>المستخدمون</th><th>المشغّل</th><th>آخر تحديث</th><th>إجراء</th></tr></thead>
+            <tbody id="admin-rooms-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-pane hidden" data-admin-pane="library">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>العنوان</th><th>النوع</th><th>المالك</th><th>ملاحظة</th><th>إجراء</th></tr></thead>
+            <tbody id="admin-library-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-pane hidden" data-admin-pane="ads">
+        <form id="admin-ads-form" class="admin-form">
+          <label class="admin-check"><input id="ad-enabled" type="checkbox" /> <span>تشغيل الإعلانات في الموقع</span></label>
+          <label class="admin-check"><input id="ad-house" type="checkbox" /> <span>إظهار بطاقات الترويج الداخلية عندما لا توجد إعلانات AdSense</span></label>
+          <label class="admin-field">
+            <span>معرّف AdSense (ca-pub-…)</span>
+            <input id="ad-client" type="text" inputmode="latin" dir="ltr" placeholder="ca-pub-1234567890123456" autocomplete="off" />
+          </label>
+          <div class="admin-field-row">
+            <label class="admin-field"><span>فتحة الصفحة الرئيسية</span><input id="ad-slot-landing" type="text" dir="ltr" autocomplete="off" /></label>
+            <label class="admin-field"><span>فتحة اللوبي</span><input id="ad-slot-lobby" type="text" dir="ltr" autocomplete="off" /></label>
+            <label class="admin-field"><span>فتحة الغرفة</span><input id="ad-slot-room" type="text" dir="ltr" autocomplete="off" /></label>
+          </div>
+          <p class="admin-muted">تُحفظ القيم في Firestore داخل <code>config/site</code> وتُطبَّق فوراً على الموقع. الإعلانات لا تظهر أبداً داخل مشغّل الفيديو.</p>
+          <div class="admin-form-actions">
+            <button id="admin-ads-save" class="btn btn-solid" type="submit">حفظ الإعلانات</button>
+            <span id="admin-ads-status" class="admin-muted" role="status"></span>
+          </div>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <div id="admin-toast" class="admin-toast hidden" role="status" aria-live="polite"></div>
+  <script type="module" src="./scripts/admin.js"></script>
+</body>
+</html>

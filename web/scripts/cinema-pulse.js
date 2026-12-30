@@ -15,15 +15,7 @@
     const splash = document.getElementById("cp-splash");
     if (!splash) return;
 
-    const SEEN_KEY = "syncora_cp_splash_seen_v1";
-    let alreadySeen = false;
-    try {
-      alreadySeen = sessionStorage.getItem(SEEN_KEY) === "1";
-    } catch (_) {
-      alreadySeen = false;
-    }
-
-    if (prefersReduced || alreadySeen) {
+    if (prefersReduced) {
       splash.remove();
       document.documentElement.classList.add("cp-ready");
       return;
@@ -33,20 +25,19 @@
     const dismiss = () => {
       if (dismissed) return;
       dismissed = true;
-      try {
-        sessionStorage.setItem(SEEN_KEY, "1");
-      } catch (_) {}
       splash.classList.add("cp-splash-exit");
       document.documentElement.classList.add("cp-ready");
-      window.setTimeout(() => splash.remove(), 460);
+      window.setTimeout(() => splash.remove(), 420);
     };
 
-    const timer = window.setTimeout(dismiss, 1320);
+    const timer = window.setTimeout(dismiss, 1250);
     const skip = () => {
       window.clearTimeout(timer);
       dismiss();
     };
     splash.addEventListener("click", skip, { once: true });
+    splash.addEventListener("touchend", skip, { once: true, passive: true });
+    splash.addEventListener("wheel", skip, { once: true, passive: true });
     document.addEventListener("keydown", skip, { once: true });
   }
 

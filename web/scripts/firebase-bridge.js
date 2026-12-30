@@ -102,6 +102,7 @@ export async function loadFirebaseServices() {
           deleteDoc: fsMod.deleteDoc,
           doc: fsMod.doc,
           getDoc: fsMod.getDoc,
+          getDocs: fsMod.getDocs,
           limitToLast: fsMod.limitToLast,
           onSnapshot: fsMod.onSnapshot,
           orderBy: fsMod.orderBy,

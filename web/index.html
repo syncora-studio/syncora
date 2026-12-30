@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="./styles/obsidian.css" />
   <link rel="stylesheet" href="./styles/obsidian-v2.css" />
   <link rel="stylesheet" href="./styles/obsidian-v3.css" />
+  <link rel="stylesheet" href="./styles/brand-intro.css" />
   <script>
     /* TV / leanback mode: ?tv=1 or a Smart TV user agent. Set early to avoid a layout flash. */
     (function () {
@@ -102,6 +103,10 @@
             <span data-i18n="demo.try">Try demo</span>
             <span class="demo-entry-meta" data-i18n="demo.tryMeta">No account · sample data</span>
           </button>
+          <div id="import-login-note" class="import-login-note hidden" role="status" aria-live="polite">
+            <strong data-i18n="import.loginTitle">Sign in to save this video</strong>
+            <span data-i18n="import.loginDesc">Sign in with Google first. The video from the browser extension saves to your Library automatically after sign-in.</span>
+          </div>
           <div id="auth-error" class="error-box hidden" role="alert"></div>
         </div>
 
@@ -1084,6 +1089,14 @@
         <div class="setting-row demo-settings-actions">
           <button id="demo-reset-btn" class="btn-outline btn-compact" type="button" data-i18n="demo.reset">Reset demo data</button>
           <button id="demo-exit-btn" class="btn-ghost btn-compact" type="button" data-i18n="demo.exit">Exit demo</button>
+        </div>
+      </section>
+
+      <section class="settings-section hidden" id="admin-settings-section">
+        <span class="meta-label">Admin</span>
+        <div class="setting-row">
+          <span class="setting-title">Admin console</span>
+          <a id="admin-link" class="btn-outline btn-compact hidden" href="./admin.html" target="_blank" rel="noopener">Open admin</a>
         </div>
       </section>
 

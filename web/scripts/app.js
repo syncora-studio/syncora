@@ -21,6 +21,7 @@ import {
 import {
   initLibraryBindings,
   captureInitialImportHash,
+  decodeSyncoraImportHash,
   handleSyncoraImportHash,
   cleanupLibrary,
   startLibraryListener,
@@ -58,6 +59,7 @@ let authObserverAttached = false;
 let isAuthenticating = false;
 
 captureInitialImportHash();
+window.addEventListener("syncora:langchange", () => updateImportLoginNote());
 
 registerActions({
   openLobby,
@@ -101,6 +103,24 @@ function setAuthButtonsBusy(busy) {
   }
 }
 
+function updateImportLoginNote() {
+  const note = $("import-login-note");
+  const pending = !store.currentUser && Boolean(decodeSyncoraImportHash());
+  if (note) note.classList.toggle("hidden", !pending);
+  const heroBtn = $("google-signin-btn");
+  if (!heroBtn) return;
+  const label = store.currentUser
+    ? t("hero.openRooms")
+    : pending
+      ? t("import.signInBtn")
+      : t("hero.getStarted");
+  const span = heroBtn.querySelector("span");
+  if (span) span.textContent = label;
+  else if (heroBtn.firstChild?.nodeType === Node.TEXT_NODE && heroBtn.firstChild.textContent.trim()) {
+    heroBtn.firstChild.textContent = `${label} `;
+  }
+}
+
 async function handleAuthUserChanged(user) {
   if (!user) {
     publishPresence("offline");
@@ -109,16 +129,7 @@ async function handleAuthUserChanged(user) {
   store.currentUser = user;
   const navBtn = $("nav-signin-btn");
   if (navBtn) navBtn.textContent = user ? t("nav.openApp") : t("nav.signin");
-  const heroBtn = $("google-signin-btn");
-  if (heroBtn) {
-    const label = user ? t("hero.openRooms") : t("hero.getStarted");
-    const span = heroBtn.querySelector("span");
-    if (heroBtn.firstChild?.nodeType === Node.TEXT_NODE && heroBtn.firstChild.textContent.trim()) {
-      heroBtn.firstChild.textContent = `${label} `;
-    } else if (span && !heroBtn.textContent.includes(label)) {
-      span.textContent = label;
-    }
-  }
+  updateImportLoginNote();
   if (!user) {
     cleanupLobby();
     cleanupLibrary();
@@ -127,6 +138,7 @@ async function handleAuthUserChanged(user) {
     store.userProfile = null;
     await exitRoom();
     showView("auth");
+    updateImportLoginNote();
     return;
   }
 
@@ -285,6 +297,7 @@ initVoiceUiBindings();
 initVersionFeed();
 initWebSettings();
 initAds();
+updateImportLoginNote();
 
 $("google-signin-btn")?.addEventListener("click", handleStartAuthOrLobby);
 $("nav-signin-btn")?.addEventListener("click", handleStartAuthOrLobby);

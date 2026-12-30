@@ -40,6 +40,13 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // Owner-only dashboard (/admin.html). Keep this email in sync with
+    // ADMIN_EMAILS inside web/config.js (rules cannot import JavaScript).
+    function isAdmin() {
+      return isSignedIn() && ('email' in request.auth.token) &&
+        request.auth.token.email in ['syncora.contact@gmail.com'];
+    }
+
     function isRoomMember(roomCode) {
       return isSignedIn() &&
         exists(/databases/$(database)/documents/rooms/$(roomCode)) &&
@@ -294,8 +301,8 @@ service cloud.firestore {
 
     // 1. User Profiles (strictly owner-isolated)
     match /users/{userId} {
-      allow get: if isValidId(userId) && isOwner(userId);
-      allow list: if isOwner(userId);
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isOwner(userId) || isAdmin();
       allow create: if isValidId(userId) &&
         isOwner(userId) &&
         incoming().userId == request.auth.uid &&
@@ -308,12 +315,12 @@ service cloud.firestore {
         incoming().userId == existing().userId &&
         incoming().createdAt == existing().createdAt &&
         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'lastRoomCode', 'bio', 'friendCode', 'username', 'tiktok', 'youtube', 'instagram', 'profileCompleted', 'statusMood', 'updatedAt']);
-      allow delete: if isValidId(userId) && isOwner(userId);
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
 
       // 1a. Personal Movie & Video Library with Posters (strictly owner-isolated)
       match /library/{itemId} {
-        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
-        allow list: if isValidId(userId) && isOwner(userId);
+        allow get: if isValidId(userId) && isValidId(itemId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
         allow create: if isValidId(userId) &&
           isValidId(itemId) &&
           isOwner(userId) &&
@@ -328,13 +335,13 @@ service cloud.firestore {
           incoming().ownerUid == existing().ownerUid &&
           incoming().createdAt == existing().createdAt &&
           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'mediaUrl', 'posterUrl', 'mediaType', 'youtubeId', 'category', 'note', 'updatedAt']);
-        allow delete: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+        allow delete: if isValidId(userId) && isValidId(itemId) && (isOwner(userId) || isAdmin());
       }
 
       // 1b. Personal Friends List (strictly owner-isolated)
       match /friends/{friendUid} {
-        allow get: if isValidId(userId) && isValidId(friendUid) && isOwner(userId);
-        allow list: if isValidId(userId) && isOwner(userId);
+        allow get: if isValidId(userId) && isValidId(friendUid) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
         allow create: if isValidId(userId) &&
           isValidId(friendUid) &&
           friendUid != userId &&
@@ -349,13 +356,13 @@ service cloud.firestore {
           incoming().friendUid == existing().friendUid &&
           incoming().createdAt == existing().createdAt &&
           incoming().diff(existing()).affectedKeys().hasOnly(['friendCode', 'displayName', 'photoUrl', 'bio', 'username', 'tiktok', 'youtube', 'instagram', 'updatedAt']);
-        allow delete: if isValidId(userId) && isValidId(friendUid) && isOwner(userId);
+        allow delete: if isValidId(userId) && isValidId(friendUid) && (isOwner(userId) || isAdmin());
       }
 
       // 1c. Personal Watch History (strictly owner-isolated)
       match /history/{entryId} {
-        allow get: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
-        allow list: if isValidId(userId) && isOwner(userId);
+        allow get: if isValidId(userId) && isValidId(entryId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
         allow create: if isValidId(userId) &&
           isValidId(entryId) &&
           isOwner(userId) &&
@@ -370,7 +377,7 @@ service cloud.firestore {
           incoming().ownerUid == existing().ownerUid &&
           incoming().createdAt == existing().createdAt &&
           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'mediaUrl', 'posterUrl', 'mediaType', 'youtubeId', 'roomCode', 'positionMs', 'updatedAt']);
-        allow delete: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+        allow delete: if isValidId(userId) && isValidId(entryId) && (isOwner(userId) || isAdmin());
       }
     }
 
@@ -458,8 +465,8 @@ service cloud.firestore {
     match /rooms/{roomCode} {
       // Any authenticated user knowing the 6-char room code can fetch it to join.
       allow get: if isSignedIn() && isValidRoomCode(roomCode);
-      // Queries must filter with whereArrayContains("memberUids", uid).
-      allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+      // Queries must filter with whereArrayContains("memberUids", uid), unless admin.
+      allow list: if (isSignedIn() && request.auth.uid in resource.data.memberUids) || isAdmin();
 
       allow create: if isSignedIn() &&
         isValidRoomCode(roomCode) &&
@@ -518,7 +525,7 @@ service cloud.firestore {
           )
         );
 
-      allow delete: if isSignedIn() && isValidRoomCode(roomCode) && existing().hostUid == request.auth.uid;
+      allow delete: if isValidRoomCode(roomCode) && (isAdmin() || (isSignedIn() && existing().hostUid == request.auth.uid));
 
       // 2a. Room Participants (Presence & Voice Intercom State)
       match /participants/{participantUid} {
@@ -539,7 +546,7 @@ service cloud.firestore {
           request.auth.uid == participantUid &&
           incoming().userId == existing().userId &&
           incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'inVoice', 'micMuted', 'deafened', 'speaking', 'lastSeenAt']);
-        allow delete: if isValidRoomCode(roomCode) && isValidId(participantUid) && isRoomMember(roomCode) && request.auth.uid == participantUid;
+        allow delete: if isValidRoomCode(roomCode) && isValidId(participantUid) && ((isRoomMember(roomCode) && request.auth.uid == participantUid) || isAdmin());
       }
 
       // 2b. Room Chat & System Telemetry Log
@@ -554,8 +561,9 @@ service cloud.firestore {
           incoming().keys().hasOnly(['senderUid', 'senderName', 'senderPhotoUrl', 'text', 'kind', 'stickerId', 'audioData', 'audioDurationMs', 'replyToId', 'replyToSender', 'replyToText', 'hasTimestamp', 'videoPositionMs', 'createdAt']) &&
           isValidMessage(incoming());
         allow update: if false;
-        allow delete: if isValidRoomCode(roomCode) && isValidId(messageId) && isRoomMember(roomCode) &&
-          (existing().senderUid == request.auth.uid || isRoomHost(roomCode));
+        allow delete: if isValidRoomCode(roomCode) && isValidId(messageId) && isAdmin() ||
+          (isValidRoomCode(roomCode) && isValidId(messageId) && isRoomMember(roomCode) &&
+          (existing().senderUid == request.auth.uid || isRoomHost(roomCode)));
       }
 
       // 2b-i. Per-user Chat Message Reactions (deterministic id: messageId_userId)
@@ -595,8 +603,9 @@ service cloud.firestore {
           incoming().keys().hasOnly(['addedByUid', 'addedByName', 'mediaUrl', 'mediaTitle', 'mediaType', 'youtubeId', 'posterUrl', 'createdAt']) &&
           isValidQueueItem(incoming());
         allow update: if false;
-        allow delete: if isValidRoomCode(roomCode) && isValidId(itemId) && isRoomMember(roomCode) &&
-          (existing().addedByUid == request.auth.uid || isRoomHost(roomCode));
+        allow delete: if isValidRoomCode(roomCode) && isValidId(itemId) && isAdmin() ||
+          (isValidRoomCode(roomCode) && isValidId(itemId) && isRoomMember(roomCode) &&
+          (existing().addedByUid == request.auth.uid || isRoomHost(roomCode)));
       }
 
       // 2d. Ephemeral WebRTC Signaling (strictly peer-scoped)
@@ -614,8 +623,9 @@ service cloud.firestore {
           incoming().keys().hasOnly(['fromUid', 'toUid', 'signalType', 'sdp', 'candidate', 'candidateMid', 'candidateIndex', 'createdAt']) &&
           isValidSignal(incoming());
         allow update: if false;
-        allow delete: if isValidRoomCode(roomCode) && isValidId(signalId) && isRoomMember(roomCode) &&
-          (existing().toUid == request.auth.uid || existing().fromUid == request.auth.uid);
+        allow delete: if isValidRoomCode(roomCode) && isValidId(signalId) && isAdmin() ||
+          (isValidRoomCode(roomCode) && isValidId(signalId) && isRoomMember(roomCode) &&
+          (existing().toUid == request.auth.uid || existing().fromUid == request.auth.uid));
       }
 
       // 2e. Timeline Moments (Reaction markers anchored to video timestamp)
@@ -630,8 +640,9 @@ service cloud.firestore {
           incoming().keys().hasOnly(['senderUid', 'senderName', 'emoji', 'label', 'mediaUrl', 'videoPositionMs', 'createdAt']) &&
           isValidRoomMoment(incoming());
         allow update: if false;
-        allow delete: if isValidRoomCode(roomCode) && isValidId(momentId) && isRoomMember(roomCode) &&
-          (existing().senderUid == request.auth.uid || isRoomHost(roomCode));
+        allow delete: if isValidRoomCode(roomCode) && isValidId(momentId) && isAdmin() ||
+          (isValidRoomCode(roomCode) && isValidId(momentId) && isRoomMember(roomCode) &&
+          (existing().senderUid == request.auth.uid || isRoomHost(roomCode)));
       }
     }
 
@@ -663,6 +674,12 @@ service cloud.firestore {
         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'roomCode', 'pairedByUid', 'mediaUrl', 'mediaTitle', 'updatedAt']);
       allow delete: if isSignedIn() && isValidPairCode(pairCode) &&
         (existing().tvUid == request.auth.uid || existing().pairedByUid == request.auth.uid);
+    }
+
+    // 4. Public site settings (ads switches), editable only from /admin.html
+    match /config/{docId} {
+      allow read: if docId == 'site';
+      allow write: if isAdmin();
     }
   }
 }

@@ -1,0 +1,93 @@
+/* ============================================================================
+ * Syncora — Logo intro (YouTube-style cold-boot splash) + brand entrance
+ * Loaded last so it wins over the earlier splash layers.
+ * Plays on every page load, skippable, and fully disabled for reduced motion.
+ * ============================================================================ */
+
+.cp-splash {
+  background: #060607 !important;
+  overflow: hidden;
+}
+
+.cp-splash-mark-wrap {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: auto !important;
+  height: auto !important;
+}
+
+/* two soft sonar rings that leave the mark like a play signal */
+.cp-splash-mark-wrap::before,
+.cp-splash-mark-wrap::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 38px;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+  animation: cp-sonar 900ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.cp-splash-mark-wrap::after {
+  animation-delay: 150ms;
+}
+
+.nc-splash-mark {
+  animation: cp-mark-pop 560ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both !important;
+}
+
+.cp-splash-word {
+  animation: cp-word-reveal 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 180ms both !important;
+  letter-spacing: 0.01em;
+}
+[dir="rtl"] .cp-splash-word {
+  letter-spacing: 0 !important;
+}
+
+.cp-splash-exit {
+  opacity: 0 !important;
+  transform: scale(1.12) !important;
+  filter: blur(8px);
+  transition: opacity 380ms ease, transform 420ms cubic-bezier(0.4, 0, 0.2, 1), filter 380ms ease !important;
+  pointer-events: none;
+}
+
+@keyframes cp-mark-pop {
+  0% { opacity: 0; transform: scale(0.45) rotate(-14deg); }
+  62% { opacity: 1; transform: scale(1.08) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes cp-word-reveal {
+  from { opacity: 0; transform: translateY(12px); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes cp-sonar {
+  0% { opacity: 0.55; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+
+/* Brand mark breathes in once the splash lifts, on the landing and lobby */
+html.cp-ready .studio-brand img,
+html.cp-ready .brand-mark img {
+  animation: cp-brand-in 620ms cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+}
+@keyframes cp-brand-in {
+  0% { opacity: 0; transform: scale(0.7) rotate(-8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-splash { display: none !important; }
+  .cp-splash-mark-wrap::before,
+  .cp-splash-mark-wrap::after { display: none !important; animation: none !important; }
+  .nc-splash-mark,
+  .cp-splash-word,
+  html.cp-ready .studio-brand img,
+  html.cp-ready .brand-mark img { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+}
