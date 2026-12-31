@@ -96,7 +96,8 @@ jobs:
           import re, sys
           from pathlib import Path
 
-          html = Path("web/index.html").read_text(encoding="utf-8")
+          html_files = sorted(Path("web").glob("*.html"))
+          html = "\n".join(p.read_text(encoding="utf-8") for p in html_files)
           js_files = sorted(Path("web").rglob("*.js"))
           js = "\n".join(p.read_text(encoding="utf-8") for p in js_files)
           css_files = sorted(Path("web").rglob("*.css"))
@@ -106,7 +107,7 @@ jobs:
           js_refs = set(re.findall(r'\$\("([^"]+)"\)', js))
           missing_ids = sorted(js_refs - html_ids)
           if missing_ids:
-              sys.exit(f"ERROR: DOM IDs referenced in web JS missing from web/index.html: {missing_ids}")
+              sys.exit(f"ERROR: DOM IDs referenced in web JS missing from web HTML pages: {missing_ids}")
 
           defined_vars = set(re.findall(r'(--[a-zA-Z0-9_-]+)\s*:', css)) | set(re.findall(r'setProperty\(\s*"(--[a-zA-Z0-9_-]+)"', js))
           used_vars = set(re.findall(r'var\((--[a-zA-Z0-9_-]+)', css))
