@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,108 +7,414 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Syncora — لوحة الإدارة</title>
   <link rel="icon" type="image/svg+xml" href="./assets/syncora-mark.svg" />
+  <script>
+    try {
+      var t = localStorage.getItem("syncora_admin_theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="./styles/admin.css" />
 </head>
 <body>
-  <header class="admin-header">
-    <a class="admin-brand" href="./index.html">
-      <img src="./assets/syncora-mark.svg" alt="" width="30" height="30" />
-      <span>Syncora <em>Admin</em></span>
-    </a>
-    <div class="admin-header-actions">
-      <span id="admin-who" class="admin-who"></span>
-      <button id="admin-refresh-btn" class="btn btn-ghost hidden" type="button">تحديث</button>
-      <button id="admin-signout-btn" class="btn btn-ghost hidden" type="button">تسجيل الخروج</button>
-      <button id="admin-signin-btn" class="btn btn-solid" type="button">تسجيل الدخول</button>
-    </div>
-  </header>
-
-  <main class="admin-main">
-    <section id="admin-gate" class="admin-card admin-gate">
+  <!-- LOGIN GATE -->
+  <div id="admin-gate" class="adm-gate">
+    <div class="adm-gate-card">
+      <a class="adm-gate-brand" href="./index.html">
+        <img src="./assets/syncora-mark.svg" alt="" width="34" height="34" />
+        <span>Syncora <em>Admin</em></span>
+      </a>
       <h1>لوحة تحكم Syncora</h1>
-      <p>صفحة خاصة بمالك الموقع. سجّل الدخول بحساب Google المُسجَّل في <code>ADMIN_EMAILS</code> داخل <code>web/config.js</code> و<code>firestore.rules</code>.</p>
-      <div id="admin-gate-error" class="admin-error hidden" role="alert"></div>
-    </section>
+      <p>صفحة خاصة بمالك الموقع فقط. سجّل الدخول بحساب Google المُسجَّل في <code>web/config.js</code> و<code>firestore.rules</code>.</p>
+      <div id="admin-gate-error" class="adm-alert adm-alert-danger hidden" role="alert"></div>
+      <button id="admin-signin-btn" class="adm-btn adm-btn-primary adm-btn-lg" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.2-4.7 3.2-8.1Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4Z"/></svg>
+        تسجيل الدخول بحساب Google
+      </button>
+      <div class="adm-gate-note">لا يوجد تسجيل حساب جديد هنا. الدخول مسموح لبريد المدير فقط.</div>
+    </div>
+  </div>
 
-    <section id="admin-denied" class="admin-card admin-gate hidden">
+  <!-- ACCESS DENIED -->
+  <div id="admin-denied" class="adm-gate hidden">
+    <div class="adm-gate-card">
       <h1>لا تملك صلاحية الدخول</h1>
       <p>هذا الحساب ليس ضمن قائمة المدراء. أضف بريده إلى <code>ADMIN_EMAILS</code> في <code>web/config.js</code> ثم أعد نشر قواعد <code>firestore.rules</code>.</p>
-      <p id="admin-denied-who" class="admin-muted"></p>
-    </section>
+      <p id="admin-denied-who" class="adm-muted"></p>
+      <button id="admin-denied-signout" class="adm-btn" type="button">تسجيل الخروج</button>
+    </div>
+  </div>
 
-    <section id="admin-app" class="hidden">
-      <nav class="admin-tabs" role="tablist" aria-label="أقسام لوحة الإدارة">
-        <button class="admin-tab active" type="button" data-admin-tab="overview" role="tab" aria-selected="true">نظرة عامة</button>
-        <button class="admin-tab" type="button" data-admin-tab="users" role="tab" aria-selected="false">المستخدمون</button>
-        <button class="admin-tab" type="button" data-admin-tab="rooms" role="tab" aria-selected="false">الغرف</button>
-        <button class="admin-tab" type="button" data-admin-tab="library" role="tab" aria-selected="false">المكتبة</button>
-        <button class="admin-tab" type="button" data-admin-tab="ads" role="tab" aria-selected="false">الإعلانات</button>
+  <!-- APP SHELL -->
+  <div id="admin-app" class="adm-shell hidden">
+    <aside id="admin-sidebar" class="adm-side" aria-label="أقسام لوحة الإدارة">
+      <div class="adm-side-head">
+        <a class="adm-brand" href="./index.html">
+          <img src="./assets/syncora-mark.svg" alt="" width="30" height="30" />
+          <span>Syncora <em>Admin</em></span>
+        </a>
+        <button id="admin-sidebar-close" class="adm-icon-btn adm-side-close" type="button" aria-label="إغلاق القائمة">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <nav class="adm-nav">
+        <div class="adm-nav-label">الرئيسية</div>
+        <button class="adm-nav-btn active" type="button" data-admin-tab="overview" aria-current="page">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          <span>لوحة التحكم</span>
+        </button>
+        <button class="adm-nav-btn" type="button" data-admin-tab="users">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3 3 0 0 1 0 6"/><path d="M18 14.5a5.5 5.5 0 0 1 3.5 5.5"/></svg>
+          <span>المستخدمون</span>
+          <span id="nav-users-count" class="adm-nav-badge">0</span>
+        </button>
+        <button class="adm-nav-btn" type="button" data-admin-tab="rooms">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>
+          <span>الغرف</span>
+          <span id="nav-rooms-count" class="adm-nav-badge">0</span>
+        </button>
+        <button class="adm-nav-btn" type="button" data-admin-tab="library">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+          <span>المكتبة</span>
+        </button>
+        <div class="adm-nav-label">الموقع</div>
+        <button class="adm-nav-btn" type="button" data-admin-tab="ads">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M14 8.5a5 5 0 0 1 0 7M17 6a8 8 0 0 1 0 12"/></svg>
+          <span>الإعلانات</span>
+          <span id="nav-ads-dot" class="adm-nav-dot" aria-hidden="true"></span>
+        </button>
+        <button class="adm-nav-btn" type="button" data-admin-tab="settings">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.78 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>الإعدادات</span>
+        </button>
       </nav>
 
-      <div id="admin-loading" class="admin-muted admin-loading">جارٍ تحميل البيانات…</div>
-      <div id="admin-error" class="admin-error hidden" role="alert"></div>
-
-      <section class="admin-pane" data-admin-pane="overview">
-        <div class="stat-grid">
-          <article class="stat-card"><span>المستخدمون</span><strong id="stat-users">0</strong></article>
-          <article class="stat-card"><span>الغرف</span><strong id="stat-rooms">0</strong></article>
-          <article class="stat-card"><span>غرف تعمل الآن</span><strong id="stat-playing">0</strong></article>
-          <article class="stat-card"><span>عناصر المكتبات</span><strong id="stat-library">0</strong></article>
+      <div class="adm-side-foot">
+        <div class="adm-side-card">
+          <span class="adm-side-card-title">آخر تحديث للبيانات</span>
+          <strong id="admin-last-sync">—</strong>
+          <span id="admin-mode-note" class="adm-muted">متصل بقاعدة بيانات Syncora</span>
         </div>
-        <div id="admin-overview-note" class="admin-muted"></div>
-      </section>
+        <a class="adm-side-link" href="./index.html" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>
+          فتح الموقع
+        </a>
+        <a class="adm-side-link" href="https://github.com/syncora-studio/syncora/releases/latest" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-4 5 5 5-5"/><path d="M5 21h14"/></svg>
+          أحدث نسخة APK
+        </a>
+      </div>
+    </aside>
 
-      <section class="admin-pane hidden" data-admin-pane="users">
-        <div class="admin-table-wrap">
-          <table class="admin-table">
-            <thead><tr><th>الاسم</th><th>المعرّف (UID)</th><th>رمز الصديق</th><th>المكتبة</th><th>الغرف</th><th>إجراء</th></tr></thead>
-            <tbody id="admin-users-body"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="admin-pane hidden" data-admin-pane="rooms">
-        <div class="admin-table-wrap">
-          <table class="admin-table">
-            <thead><tr><th>الرمز</th><th>العنوان</th><th>المستخدمون</th><th>المشغّل</th><th>آخر تحديث</th><th>إجراء</th></tr></thead>
-            <tbody id="admin-rooms-body"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="admin-pane hidden" data-admin-pane="library">
-        <div class="admin-table-wrap">
-          <table class="admin-table">
-            <thead><tr><th>العنوان</th><th>النوع</th><th>المالك</th><th>ملاحظة</th><th>إجراء</th></tr></thead>
-            <tbody id="admin-library-body"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="admin-pane hidden" data-admin-pane="ads">
-        <form id="admin-ads-form" class="admin-form">
-          <label class="admin-check"><input id="ad-enabled" type="checkbox" /> <span>تشغيل الإعلانات في الموقع</span></label>
-          <label class="admin-check"><input id="ad-house" type="checkbox" /> <span>إظهار بطاقات الترويج الداخلية عندما لا توجد إعلانات AdSense</span></label>
-          <label class="admin-field">
-            <span>معرّف AdSense (ca-pub-…)</span>
-            <input id="ad-client" type="text" inputmode="latin" dir="ltr" placeholder="ca-pub-1234567890123456" autocomplete="off" />
-          </label>
-          <div class="admin-field-row">
-            <label class="admin-field"><span>فتحة الصفحة الرئيسية</span><input id="ad-slot-landing" type="text" dir="ltr" autocomplete="off" /></label>
-            <label class="admin-field"><span>فتحة اللوبي</span><input id="ad-slot-lobby" type="text" dir="ltr" autocomplete="off" /></label>
-            <label class="admin-field"><span>فتحة الغرفة</span><input id="ad-slot-room" type="text" dir="ltr" autocomplete="off" /></label>
+    <div class="adm-body">
+      <header class="adm-top">
+        <div class="adm-top-lead">
+          <button id="admin-menu-btn" class="adm-icon-btn adm-menu-btn" type="button" aria-label="فتح القائمة">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div>
+            <h1 id="admin-page-title">لوحة التحكم</h1>
+            <p id="admin-page-sub">نظرة سريعة على حالة Syncora.</p>
           </div>
-          <p class="admin-muted">تُحفظ القيم في Firestore داخل <code>config/site</code> وتُطبَّق فوراً على الموقع. الإعلانات لا تظهر أبداً داخل مشغّل الفيديو.</p>
-          <div class="admin-form-actions">
-            <button id="admin-ads-save" class="btn btn-solid" type="submit">حفظ الإعلانات</button>
-            <span id="admin-ads-status" class="admin-muted" role="status"></span>
+        </div>
+        <div class="adm-top-actions">
+          <div class="adm-theme-switch" role="group" aria-label="المظهر">
+            <button type="button" class="adm-theme-btn active" data-admin-theme="dark" title="مظهر داكن" aria-label="مظهر داكن">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+            </button>
+            <button type="button" class="adm-theme-btn" data-admin-theme="light" title="مظهر فاتح" aria-label="مظهر فاتح">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+            </button>
           </div>
-        </form>
-      </section>
-    </section>
-  </main>
+          <button id="admin-refresh-btn" class="adm-btn" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+            <span>تحديث</span>
+          </button>
+          <div class="adm-user">
+            <span class="adm-user-avatar" id="admin-user-avatar" aria-hidden="true">A</span>
+            <span class="adm-user-meta">
+              <strong id="admin-who">—</strong>
+              <span id="admin-who-sub" class="adm-muted"></span>
+            </span>
+          </div>
+          <button id="admin-signout-btn" class="adm-btn adm-btn-ghost" type="button" title="تسجيل الخروج" aria-label="تسجيل الخروج">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5m5-4 4-4-4-4m-6 4h10"/></svg>
+            <span>خروج</span>
+          </button>
+        </div>
+      </header>
 
-  <div id="admin-toast" class="admin-toast hidden" role="status" aria-live="polite"></div>
+      <main class="adm-main">
+        <div id="admin-loading" class="adm-loading">جارٍ تحميل البيانات…</div>
+        <div id="admin-error" class="adm-alert adm-alert-danger hidden" role="alert"></div>
+
+        <!-- OVERVIEW -->
+        <section class="adm-pane" data-admin-pane="overview">
+          <div class="adm-stats">
+            <article class="adm-stat">
+              <div class="adm-stat-head"><span>المستخدمون</span>
+                <span class="adm-stat-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3 3 0 0 1 0 6"/><path d="M18 14.5a5.5 5.5 0 0 1 3.5 5.5"/></svg></span>
+              </div>
+              <strong id="stat-users">0</strong>
+              <span id="stat-users-delta" class="adm-delta">—</span>
+            </article>
+            <article class="adm-stat">
+              <div class="adm-stat-head"><span>الغرف</span>
+                <span class="adm-stat-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg></span>
+              </div>
+              <strong id="stat-rooms">0</strong>
+              <span id="stat-rooms-delta" class="adm-delta">—</span>
+            </article>
+            <article class="adm-stat">
+              <div class="adm-stat-head"><span>غرف تعمل الآن</span>
+                <span class="adm-stat-icon adm-stat-icon-live"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a7 7 0 0 1 14 0"/><path d="M8.5 15.5a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="18.5" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+              </div>
+              <strong id="stat-playing">0</strong>
+              <span id="stat-playing-note" class="adm-delta">—</span>
+            </article>
+            <article class="adm-stat">
+              <div class="adm-stat-head"><span>عناصر المكتبات</span>
+                <span class="adm-stat-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+              </div>
+              <strong id="stat-library">0</strong>
+              <span id="stat-library-note" class="adm-delta">—</span>
+            </article>
+          </div>
+
+          <div class="adm-grid-2">
+            <article class="adm-card adm-chart-card">
+              <div class="adm-card-head">
+                <div>
+                  <h2>النشاط خلال 14 يوماً</h2>
+                  <p class="adm-muted">عدد الحسابات أو الغرف الجديدة كل يوم.</p>
+                </div>
+                <div class="adm-seg" role="group" aria-label="نوع الرسم">
+                  <button type="button" class="adm-seg-btn active" data-chart-metric="users">المستخدمون</button>
+                  <button type="button" class="adm-seg-btn" data-chart-metric="rooms">الغرف</button>
+                  <button type="button" class="adm-seg-btn" data-chart-metric="library">المكتبة</button>
+                </div>
+              </div>
+              <div class="adm-chart-total"><strong id="chart-total">0</strong><span id="chart-total-label">حساب جديد</span></div>
+              <div id="admin-chart" class="adm-chart" role="img" aria-label="رسم بياني للنشاط"></div>
+            </article>
+
+            <div class="adm-col">
+              <article class="adm-card">
+                <div class="adm-card-head"><div><h2>الغرف الآن</h2><p class="adm-muted">نسبة الغرف التي تشغّل فيديو.</p></div></div>
+                <div class="adm-status-line"><span>تعمل الآن</span><strong id="overview-playing">0</strong></div>
+                <div class="adm-bar"><span id="overview-bar-playing" class="adm-bar-fill"></span></div>
+                <div class="adm-status-line adm-muted"><span>متوقفة</span><span id="overview-idle">0</span></div>
+              </article>
+              <article class="adm-card">
+                <div class="adm-card-head"><div><h2>أحدث المستخدمين</h2></div></div>
+                <ul id="admin-recent-users" class="adm-recent-list"></ul>
+              </article>
+            </div>
+          </div>
+          <p id="admin-overview-note" class="adm-muted adm-foot-note"></p>
+        </section>
+
+        <!-- USERS -->
+        <section class="adm-pane hidden" data-admin-pane="users">
+          <div class="adm-toolbar">
+            <div class="adm-search">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="filter-users" type="search" placeholder="ابحث بالاسم أو UID أو رمز الصديق…" aria-label="بحث في المستخدمين" autocomplete="off" />
+            </div>
+            <span id="admin-users-count" class="adm-muted">0 مستخدم</span>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>المستخدم</th><th>المعرّف (UID)</th><th>رمز الصديق</th><th>المكتبة</th><th>الغرف</th><th>تاريخ الانضمام</th><th>إجراء</th></tr></thead>
+              <tbody id="admin-users-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ROOMS -->
+        <section class="adm-pane hidden" data-admin-pane="rooms">
+          <div class="adm-toolbar">
+            <div class="adm-search">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="filter-rooms" type="search" placeholder="ابحث بالرمز أو العنوان أو المضيف…" aria-label="بحث في الغرف" autocomplete="off" />
+            </div>
+            <span id="admin-rooms-count" class="adm-muted">0 غرفة</span>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>الحالة</th><th>الرمز</th><th>العنوان</th><th>المحتوى الحالي</th><th>الأعضاء</th><th>المضيف</th><th>آخر تحديث</th><th>إجراء</th></tr></thead>
+              <tbody id="admin-rooms-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- LIBRARY -->
+        <section class="adm-pane hidden" data-admin-pane="library">
+          <div class="adm-toolbar">
+            <div class="adm-search">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="filter-library" type="search" placeholder="ابحث بالعنوان أو المالك…" aria-label="بحث في المكتبة" autocomplete="off" />
+            </div>
+            <div class="adm-chips" role="group" aria-label="تصفية النوع">
+              <button type="button" class="adm-chip active" data-lib-cat="ALL">الكل</button>
+              <button type="button" class="adm-chip" data-lib-cat="MOVIE">أفلام</button>
+              <button type="button" class="adm-chip" data-lib-cat="SERIES">مسلسلات</button>
+              <button type="button" class="adm-chip" data-lib-cat="VIDEO">فيديو</button>
+              <button type="button" class="adm-chip" data-lib-cat="STREAM">بث</button>
+            </div>
+            <span id="admin-library-count" class="adm-muted">0 عنصر</span>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>العنوان</th><th>النوع</th><th>المالك</th><th>ملاحظة</th><th>أُضيف</th><th>إجراء</th></tr></thead>
+              <tbody id="admin-library-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ADS -->
+        <section class="adm-pane hidden" data-admin-pane="ads">
+          <div class="adm-ads-status">
+            <article id="ads-state-card" class="adm-mini-card">
+              <span class="adm-mini-label">الإعلانات في الموقع</span>
+              <strong id="ads-state-label">—</strong>
+              <span id="ads-state-detail" class="adm-muted">—</span>
+            </article>
+            <article id="adsense-state-card" class="adm-mini-card">
+              <span class="adm-mini-label">إعلانات Google AdSense</span>
+              <strong id="adsense-state-label">—</strong>
+              <span id="adsense-state-detail" class="adm-muted">—</span>
+            </article>
+            <article id="house-state-card" class="adm-mini-card">
+              <span class="adm-mini-label">بطاقات الترويج الداخلية</span>
+              <strong id="house-state-label">—</strong>
+              <span id="house-state-detail" class="adm-muted">—</span>
+            </article>
+          </div>
+
+          <div class="adm-grid-2 adm-grid-ads">
+            <form id="admin-ads-form" class="adm-card adm-form">
+              <div class="adm-card-head"><div><h2>إعدادات الإعلانات</h2><p class="adm-muted">أي تغيير يُحفظ هنا يُطبَّق فوراً على الموقع.</p></div></div>
+
+              <label class="adm-switch-row">
+                <span>
+                  <strong>تشغيل الإعلانات في الموقع</strong>
+                  <span class="adm-muted">إيقاف هذا الخيار يخفي كل الإعلانات من كل الصفحات فوراً.</span>
+                </span>
+                <input id="ad-enabled" type="checkbox" class="adm-switch" />
+              </label>
+
+              <label class="adm-switch-row">
+                <span>
+                  <strong>بطاقات الترويج الداخلية</strong>
+                  <span class="adm-muted">تظهر فقط عندما لا يوجد إعلان AdSense جاهز: بطاقة صغيرة تعرّف بتطبيق Syncora ويمكن للزائر إغلاقها.</span>
+                </span>
+                <input id="ad-house" type="checkbox" class="adm-switch" />
+              </label>
+
+              <div class="adm-form-section">
+                <h3>حساب AdSense</h3>
+                <label class="adm-field">
+                  <span>معرّف الناشر (Publisher ID)</span>
+                  <input id="ad-client" type="text" inputmode="latin" dir="ltr" placeholder="ca-pub-1234567890123456" autocomplete="off" spellcheck="false" />
+                  <small id="ad-client-help" class="adm-muted">تنسيقه: <code>ca-pub-</code> ثم 16 رقماً. تجده في AdSense ← الحساب ← المعلومات.</small>
+                </label>
+              </div>
+
+              <div class="adm-form-section">
+                <h3>فتحات الإعلانات</h3>
+                <p class="adm-muted">كل فتحة تحتاج رقم الوحدة الإعلانية (Slot ID) من AdSense. اتركها فارغة إذا لم تُنشئ الوحدة بعد.</p>
+                <label class="adm-field">
+                  <span>1 — صفحة الهبوط <em>(الأعلى قيمة)</em></span>
+                  <input id="ad-slot-landing" type="text" inputmode="numeric" dir="ltr" placeholder="1234567890" autocomplete="off" />
+                  <small class="adm-muted">تظهر أسفل قسم الأجهزة وقبل الفوتر. كل زائر جديد يراها.</small>
+                </label>
+                <label class="adm-field">
+                  <span>2 — أسفل قائمة الغرف في اللوبي</span>
+                  <input id="ad-slot-lobby" type="text" inputmode="numeric" dir="ltr" placeholder="1234567890" autocomplete="off" />
+                  <small class="adm-muted">وحدة In-feed تحت قائمة الغرف. لا تعترض الاستخدام.</small>
+                </label>
+                <label class="adm-field">
+                  <span>3 — تبويب المكتبة داخل الغرفة</span>
+                  <input id="ad-slot-room" type="text" inputmode="numeric" dir="ltr" placeholder="1234567890" autocomplete="off" />
+                  <small class="adm-muted">في القائمة الجانبية فقط. لا تظهر أبداً داخل مشغّل الفيديو.</small>
+                </label>
+              </div>
+
+              <div class="adm-form-actions">
+                <button id="admin-ads-save" class="adm-btn adm-btn-primary" type="submit">حفظ الإعلانات</button>
+                <span id="admin-ads-status" class="adm-muted" role="status"></span>
+              </div>
+            </form>
+
+            <aside class="adm-col">
+              <article class="adm-card adm-help-card">
+                <h2>كيف تحصل على المعرّفات؟</h2>
+                <ol class="adm-steps">
+                  <li>سجّل موقعك في AdSense وأضف الموقع: <code>syncora-studio.github.io/syncora</code>.</li>
+                  <li>بعد قبول الموقع (قد يستغرق أياماً) افتح <strong>Ads ← By ad unit</strong> وأنشئ 3 وحدات إعلانية بنوع <em>Display</em>.</li>
+                  <li>انسخ رقم كل وحدة (Slot ID) ورقم الناشر <code>ca-pub-…</code> والصقها هنا ثم احفظ.</li>
+                </ol>
+                <a class="adm-link-btn" href="https://adsense.google.com/" target="_blank" rel="noopener">
+                  فتح AdSense
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>
+                </a>
+              </article>
+              <article class="adm-card">
+                <h2>قواعد مهمة</h2>
+                <ul class="adm-rules">
+                  <li>لا تلمس إعدادات <strong>Auto ads</strong> ولا Anchor ولا Vignette، لأنها تزعج الزوار.</li>
+                  <li>إعلان واحد لكل شاشة، وثلاث وحدات منفصلة لتعرف أي موضع يربح أكثر.</li>
+                  <li>الإعلانات لا تظهر أبداً داخل مشغّل الفيديو.</li>
+                  <li>الأرقام تظهر في AdSense بعد 24–48 ساعة من التركيب.</li>
+                </ul>
+              </article>
+            </aside>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="adm-pane hidden" data-admin-pane="settings">
+          <div class="adm-grid-2">
+            <article class="adm-card">
+              <div class="adm-card-head"><div><h2>حساب المدير</h2><p class="adm-muted">الدخول مسموح لهذا الحساب فقط.</p></div></div>
+              <dl class="adm-dl">
+                <div><dt>البريد</dt><dd id="settings-who">—</dd></div>
+                <div><dt>المعرّف (UID)</dt><dd id="settings-uid" class="adm-mono">—</dd></div>
+                <div><dt>المدراء المسموحون</dt><dd id="settings-admins">—</dd></div>
+              </dl>
+              <p class="adm-muted">لإضافة مدير جديد: أضف بريده في <code>web/config.js</code> وفي <code>firestore.rules</code> ثم أعد النشر.</p>
+            </article>
+            <article class="adm-card">
+              <div class="adm-card-head"><div><h2>المظهر</h2><p class="adm-muted">اختر المظهر المناسب للوحة.</p></div></div>
+              <div class="adm-theme-cards">
+                <button type="button" class="adm-theme-card active" data-admin-theme="dark">
+                  <span class="adm-theme-swatch adm-theme-swatch-dark"></span>
+                  <strong>داكن</strong>
+                  <span class="adm-muted">مثل مظهر الموقع الحالي</span>
+                </button>
+                <button type="button" class="adm-theme-card" data-admin-theme="light">
+                  <span class="adm-theme-swatch adm-theme-swatch-light"></span>
+                  <strong>فاتح</strong>
+                  <span class="adm-muted">خلفية بيضاء ونصوص داكنة</span>
+                </button>
+              </div>
+              <div class="adm-card-divider"></div>
+              <h2>أمان البيانات</h2>
+              <ul class="adm-rules">
+                <li>كل القراءات والتعديلات تمر بصلاحيات Firestore وتُقبل لحساب المدير فقط.</li>
+                <li>الحذف نهائي ولا يمكن التراجع عنه.</li>
+                <li>هذه الصفحة غير مفهرسة في محركات البحث (<code>noindex</code>).</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="admin-sidebar-backdrop" class="adm-side-backdrop hidden"></div>
+  </div>
+
+  <div id="admin-toast" class="adm-toast hidden" role="status" aria-live="polite"></div>
   <script type="module" src="./scripts/admin.js"></script>
 </body>
 </html>
