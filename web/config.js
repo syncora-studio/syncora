@@ -48,7 +48,7 @@ export const ICE_CONFIG = {
 export const ADS_CONFIG = {
   enabled: true,
   houseAds: true,
-  adsenseClient: "",
+  adsenseClient: "ca-pub-2617625400687078",
   slots: {
     landing: "",
     lobby: "",

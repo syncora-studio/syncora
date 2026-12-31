@@ -47,6 +47,8 @@ let adsenseRequested = false;
 function loadAdsense(client) {
   if (adsenseRequested) return;
   adsenseRequested = true;
+  // The static verification snippet in each HTML page already loads the same script.
+  if (document.querySelector('script[src*="adsbygoogle.js"]')) return;
   const script = document.createElement("script");
   script.async = true;
   script.crossOrigin = "anonymous";
