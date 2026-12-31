@@ -43,6 +43,8 @@ const ICONS = {
 };
 
 let adsenseRequested = false;
+let lastConfig = ADS_CONFIG;
+const CONSENT_KEY = "syncora.ads.consent";
 
 function loadAdsense(client) {
   if (adsenseRequested) return;
@@ -80,6 +82,44 @@ function houseDismissed(placement) {
   } catch {
     return false;
   }
+}
+
+function adsConsent() {
+  try {
+    const value = localStorage.getItem(CONSENT_KEY);
+    return value === "granted" || value === "denied" ? value : "";
+  } catch {
+    return "";
+  }
+}
+
+function setAdsConsent(value) {
+  try {
+    localStorage.setItem(CONSENT_KEY, value);
+  } catch {
+    // Storage unavailable: the choice applies to this page view only.
+  }
+}
+
+function setupConsentBanner() {
+  const banner = document.getElementById("cookie-consent");
+  if (!banner) return;
+  if (adsConsent()) {
+    banner.classList.add("hidden");
+    return;
+  }
+  banner.classList.remove("hidden");
+  applyTranslations(banner);
+  banner.querySelector("#cookie-accept")?.addEventListener("click", () => {
+    setAdsConsent("granted");
+    banner.classList.add("hidden");
+    renderAds(lastConfig);
+  });
+  banner.querySelector("#cookie-decline")?.addEventListener("click", () => {
+    setAdsConsent("denied");
+    banner.classList.add("hidden");
+    renderAds(lastConfig);
+  });
 }
 
 function dismissHouse(placement, slot) {
@@ -142,6 +182,7 @@ function mountHouseAd(slot, placement) {
 }
 
 function renderAds(config) {
+  lastConfig = config;
   const slots = config.slots || {};
   const client = String(config.adsenseClient || "").trim();
   document.querySelectorAll("[data-ad-placement]").forEach((slot) => {
@@ -153,7 +194,7 @@ function renderAds(config) {
       return;
     }
     const slotId = String(slots[placement] || "").trim();
-    if (client && slotId) {
+    if (client && slotId && adsConsent() !== "denied") {
       mountAdsense(slot, client, slotId);
     } else if (config.houseAds !== false) {
       mountHouseAd(slot, placement);
@@ -192,5 +233,6 @@ async function refreshAdsFromAdmin() {
 export function initAds() {
   if (!ADS_CONFIG || ADS_CONFIG.enabled === false) return;
   renderAds(ADS_CONFIG);
+  setupConsentBanner();
   refreshAdsFromAdmin();
 }

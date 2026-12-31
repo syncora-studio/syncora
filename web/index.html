@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#050506" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="Syncora — free private watch rooms for YouTube, HLS and MP4 links. Press play once and every phone, laptop and TV in the room stays in sync. Works on web, Android and Android TV." />
+  <link rel="canonical" href="https://syncora-studio.github.io/syncora/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Syncora" />
+  <meta property="og:title" content="Syncora — Watch Together" />
+  <meta property="og:description" content="Free private watch rooms with synced playback, chat, and voice. Web, Android and Android TV." />
+  <meta property="og:url" content="https://syncora-studio.github.io/syncora/" />
+  <meta property="og:image" content="https://syncora-studio.github.io/syncora/assets/cinema-hero.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2617625400687078" crossorigin="anonymous"></script>
   <title>Syncora — Watch Together</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,6 +35,7 @@
   <link rel="stylesheet" href="./styles/obsidian-v2.css" />
   <link rel="stylesheet" href="./styles/obsidian-v3.css" />
   <link rel="stylesheet" href="./styles/brand-intro.css" />
+  <link rel="stylesheet" href="./styles/legal.css" />
   <script>
     /* TV / leanback mode: ?tv=1 or a Smart TV user agent. Set early to avoid a layout flash. */
     (function () {
@@ -41,6 +51,9 @@
   <link rel="icon" type="image/svg+xml" href="./assets/syncora-mark.svg" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
   <script src="https://www.youtube.com/iframe_api" defer></script>
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebApplication","name":"Syncora","url":"https://syncora-studio.github.io/syncora/","description":"Free private watch rooms for YouTube, HLS and MP4 links. Playback stays in sync across web, Android and TV.","applicationCategory":"EntertainmentApplication","operatingSystem":"Web, Android, Android TV","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  </script>
 </head>
 <body>
   <div id="cp-splash" class="cp-splash" role="status" aria-label="Syncora">
@@ -360,7 +373,14 @@
     </section>
 
     <div class="ad-slot" data-ad-placement="landing"></div>
-    <footer class="studio-footer"><span>Syncora</span><span data-i18n="footer.roomsLine">Watch rooms · Web, TV &amp; Android</span></footer>
+    <footer class="studio-footer">
+      <span>Syncora</span>
+      <span data-i18n="footer.roomsLine">Watch rooms · Web, TV &amp; Android</span>
+      <nav class="studio-footer-links" aria-label="Legal">
+        <a href="./privacy.html" data-i18n="footer.privacy">Privacy Policy</a>
+        <a href="./terms.html" data-i18n="footer.terms">Terms of Service</a>
+      </nav>
+    </footer>
   </main>
 
   <!-- LOBBY VIEW -->
@@ -1177,6 +1197,17 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <div id="cookie-consent" class="cookie-consent hidden" role="region" aria-label="Cookie consent">
+    <div class="cookie-consent-inner">
+      <p data-i18n="cookie.text">We use cookies, including Google AdSense cookies, to run the site and show ads. See our Privacy Policy.</p>
+      <div class="cookie-consent-actions">
+        <a class="cookie-link" href="./privacy.html" data-i18n="cookie.more">Privacy Policy</a>
+        <button id="cookie-decline" class="btn-ghost" type="button" data-i18n="cookie.decline">Decline non-essential</button>
+        <button id="cookie-accept" class="btn-solid" type="button" data-i18n="cookie.accept">Accept</button>
+      </div>
+    </div>
+  </div>
 
   <script src="./scripts/reelroom.js" defer></script>
   <script src="./scripts/cinema-pulse.js" defer></script>

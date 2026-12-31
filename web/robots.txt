@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /syncora/admin.html
+Disallow: /syncora/lab/
+Disallow: /syncora/tests/
+
+Sitemap: https://syncora-studio.github.io/syncora/sitemap.xml
