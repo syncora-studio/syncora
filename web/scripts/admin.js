@@ -4,9 +4,10 @@
 // Demo mode (?demo=1) opens the console with the local demo database.
 import { ADMIN_EMAILS, ADMIN_UIDS, ADS_CONFIG } from "../config.js";
 import { loadFirebaseServices } from "./firebase-bridge.js";
-import { createDemoServices, isDemoRequested } from "./demo-backend.js";
+import { createDemoServices, isDemoRequested, exitDemoMode } from "./demo-backend.js";
+import { presenceLabel } from "./presence.js";
 
-const ROOM_SUBS = ["messages", "queue", "moments", "participants", "signals"];
+const ROOM_SUBS = ["messages", "messageReactions", "queue", "moments", "participants", "signals"];
 const USER_SUBS = ["library", "friends", "history"];
 const THEME_KEY = "syncora_admin_theme";
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -33,8 +34,11 @@ const state = {
   users: [],
   rooms: [],
   library: [],
+  friendCodes: [],
+  presences: {},
   site: null,
   tab: "overview",
+  userStatus: "ALL",
   libCat: "ALL",
   chartMetric: "users",
   lastSync: 0,
@@ -233,7 +237,11 @@ async function loadAll() {
   showError("");
   $("admin-loading").classList.remove("hidden");
   try {
-    const [users, rooms] = await Promise.all([getCollectionDocs(["users"]), getCollectionDocs(["rooms"])]);
+    const [users, rooms, friendCodes] = await Promise.all([
+      getCollectionDocs(["users"]),
+      getCollectionDocs(["rooms"]),
+      getCollectionDocs(["friendCodes"]).catch(() => []),
+    ]);
     const libraryBatches = await Promise.all(
       users.map(async (u) => {
         let items = [];
@@ -262,6 +270,8 @@ async function loadAll() {
     state.users = users;
     state.rooms = rooms;
     state.library = library;
+    state.friendCodes = friendCodes;
+    state.presences = buildPresenceMap(friendCodes);
     state.site = site;
     state.lastSync = Date.now();
     renderAll();
@@ -270,6 +280,32 @@ async function loadAll() {
   } finally {
     $("admin-loading").classList.add("hidden");
   }
+}
+
+function buildPresenceMap(codes) {
+  const map = {};
+  for (const c of codes) {
+    if (!c.userId) continue;
+    const prev = map[c.userId];
+    const ms = toMs(c.presenceUpdatedAt);
+    if (!prev || ms > prev.ms) {
+      map[c.userId] = { state: c.presenceState || "", updatedAt: c.presenceUpdatedAt, ms };
+    }
+  }
+  return map;
+}
+
+function presenceForUser(u) {
+  const p = state.presences[u.id];
+  const seenMs = toMs(p?.updatedAt) || toMs(u.updatedAt) || toMs(u.createdAt);
+  const stateName = presenceLabel(p?.state, toMs(p?.updatedAt));
+  return { state: stateName, lastActive: toMs(p?.updatedAt) || toMs(u.updatedAt) || 0 };
+}
+
+const STATUS_LABEL = { online: "متصل الآن", afk: "بعيد", offline: "غير متصل", unknown: "غير معروف" };
+
+function isOnlineState(stateName) {
+  return stateName === "online" || stateName === "afk";
 }
 
 function renderAll() {
@@ -287,6 +323,7 @@ function renderSideMeta() {
   $("admin-mode-note").textContent = state.demo
     ? "الوضع التجريبي: هذه البيانات محلية على هذا الجهاز فقط."
     : "متصل مباشرة بقاعدة بيانات Syncora.";
+  $("admin-demo-exit").classList.toggle("hidden", !state.demo);
   $("nav-users-count").textContent = String(state.users.length);
   $("nav-rooms-count").textContent = String(state.rooms.length);
 }
@@ -321,6 +358,15 @@ function renderOverview() {
   const libOwners = new Set(state.library.map((it) => it.ownerUid)).size;
   $("stat-library").textContent = String(state.library.length);
   $("stat-library-note").textContent = `عند ${libOwners} ${libOwners === 1 ? "مستخدم" : "مستخدمين"}`;
+
+  const onlineCount = state.users.filter((u) => isOnlineState(presenceForUser(u).state)).length;
+  const activeDay = state.users.filter((u) => {
+    const seen = presenceForUser(u).lastActive;
+    return seen > 0 && now - seen <= DAY_MS;
+  }).length;
+  $("stat-users-online").textContent = String(onlineCount);
+  $("stat-users-online-note").textContent = `${activeDay} نشط خلال 24 ساعة`;
+  $("stat-users-online-note").className = `adm-delta${onlineCount > 0 ? " live" : ""}`;
 
   $("overview-playing").textContent = String(playing);
   $("overview-idle").textContent = `${idle} ${idle === 1 ? "غرفة" : "غرف"}`;
@@ -453,13 +499,19 @@ function renderUsers() {
   const tbody = $("admin-users-body");
   tbody.replaceChildren();
   const q = $("filter-users").value.trim().toLowerCase();
-  const rows = sortNewestFirst(state.users).filter((u) => {
+  const filteredRows = sortNewestFirst(state.users).filter((u) => {
+    if (state.userStatus !== "ALL") {
+      const online = isOnlineState(presenceForUser(u).state);
+      if (state.userStatus === "online" && !online) return false;
+      if (state.userStatus === "offline" && online) return false;
+    }
     if (!q) return true;
     return [u.displayName, u.username, u.id, u.friendCode].some((v) => String(v || "").toLowerCase().includes(q));
   });
-  $("admin-users-count").textContent = `${rows.length} ${rows.length === 1 ? "مستخدم" : "مستخدم"}${q ? ` من ${state.users.length}` : ""}`;
+  const rows = filteredRows;
+  $("admin-users-count").textContent = `${rows.length} مستخدم${q || state.userStatus !== "ALL" ? ` من ${state.users.length}` : ""}`;
   if (!rows.length) {
-    emptyRow(tbody, 7, q ? "لا توجد نتائج مطابقة." : "لا يوجد مستخدمون.");
+    emptyRow(tbody, 9, q || state.userStatus !== "ALL" ? "لا توجد نتائج مطابقة." : "لا يوجد مستخدمون.");
     return;
   }
   for (const u of rows) {
@@ -477,9 +529,15 @@ function renderUsers() {
     userTd.appendChild(cell);
     tr.appendChild(userTd);
     tr.appendChild(el("td", "cell-uid", u.id));
+    const presence = presenceForUser(u);
+    const statusTd = el("td");
+    const online = isOnlineState(presence.state);
+    statusTd.appendChild(el("span", `adm-badge ${online ? "ok" : "idle"}`, STATUS_LABEL[presence.state] || STATUS_LABEL.unknown));
+    tr.appendChild(statusTd);
     tr.appendChild(el("td", "cell-code", u.friendCode || "—"));
     tr.appendChild(el("td", "", String(libCount)));
     tr.appendChild(el("td", "", String(roomCount)));
+    tr.appendChild(el("td", "adm-muted", presence.lastActive ? formatDate(presence.lastActive) : "—"));
     tr.appendChild(el("td", "adm-muted", formatDate(u.createdAt)));
     const td = el("td");
     const btn = el("button", "adm-btn adm-btn-danger", "حذف البيانات");
@@ -783,8 +841,17 @@ async function deleteUser(user) {
         // Empty or missing subcollection.
       }
     }
+    for (const codeDoc of state.friendCodes.filter((c) => c.userId === user.id)) {
+      try {
+        await fsApi.deleteDoc(fsApi.doc(db, "friendCodes", codeDoc.id));
+      } catch {
+        // Friend code may already be gone or rules not updated yet.
+      }
+    }
     await fsApi.deleteDoc(fsApi.doc(db, "users", user.id));
     state.users = state.users.filter((u) => u.id !== user.id);
+    state.friendCodes = state.friendCodes.filter((c) => c.userId !== user.id);
+    state.presences = buildPresenceMap(state.friendCodes);
     state.library = state.library.filter((it) => it.ownerUid !== user.id);
     renderOverview();
     renderUsers();
@@ -793,6 +860,75 @@ async function deleteUser(user) {
     toast("حُذفت بيانات المستخدم");
   } catch (err) {
     toast(err?.message || "تعذّر حذف المستخدم");
+  }
+}
+
+async function deleteAllData() {
+  const status = $("admin-danger-status");
+  const btn = $("admin-danger-btn");
+  const ok = window.confirm(
+    "حذف كل البيانات؟ سيُحذف كل المستخدمين ومكتباتهم وأصدقاؤهم وسجلّهم، وكل الغرف ورسائلها وقوائمها، وكل رموز الأصدقاء. لا يمكن التراجع."
+  );
+  if (!ok) return;
+  const typed = window.prompt("للتأكيد اكتب: حذف");
+  if (String(typed || "").trim() !== "حذف") {
+    if (status) status.textContent = "أُلغيت العملية.";
+    return;
+  }
+  btn.disabled = true;
+  if (status) status.textContent = "جارٍ الحذف…";
+  try {
+    const { db, fsApi } = state.services;
+    let removed = 0;
+    for (const user of state.users) {
+      for (const sub of USER_SUBS) {
+        try {
+          const docs = await getCollectionDocs(["users", user.id, sub]);
+          for (const d of docs) {
+            await fsApi.deleteDoc(fsApi.doc(db, "users", user.id, sub, d.id));
+            removed += 1;
+          }
+        } catch {}
+      }
+      try {
+        await fsApi.deleteDoc(fsApi.doc(db, "users", user.id));
+        removed += 1;
+      } catch {}
+    }
+    for (const room of state.rooms) {
+      for (const sub of ROOM_SUBS) {
+        try {
+          const docs = await getCollectionDocs(["rooms", room.id, sub]);
+          for (const d of docs) {
+            await fsApi.deleteDoc(fsApi.doc(db, "rooms", room.id, sub, d.id));
+            removed += 1;
+          }
+        } catch {}
+      }
+      try {
+        await fsApi.deleteDoc(fsApi.doc(db, "rooms", room.id));
+        removed += 1;
+      } catch {}
+    }
+    for (const codeDoc of state.friendCodes) {
+      try {
+        await fsApi.deleteDoc(fsApi.doc(db, "friendCodes", codeDoc.id));
+        removed += 1;
+      } catch {}
+    }
+    state.users = [];
+    state.rooms = [];
+    state.library = [];
+    state.friendCodes = [];
+    state.presences = {};
+    renderAll();
+    if (status) status.textContent = `تم الحذف (${removed} مستند).`;
+    toast("حُذفت كل البيانات");
+  } catch (err) {
+    if (status) status.textContent = err?.message || "تعذّر حذف البيانات";
+    toast(err?.message || "تعذّر حذف البيانات");
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -835,6 +971,13 @@ function bindNavigation() {
       renderChart();
     });
   });
+  document.querySelectorAll("[data-user-status]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.userStatus = btn.dataset.userStatus || "ALL";
+      document.querySelectorAll("[data-user-status]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderUsers();
+    });
+  });
   document.querySelectorAll("[data-lib-cat]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.libCat = btn.dataset.libCat;
@@ -862,6 +1005,11 @@ async function boot() {
   $("admin-denied-signout").addEventListener("click", startSignOut);
   $("admin-refresh-btn").addEventListener("click", loadAll);
   $("admin-ads-form").addEventListener("submit", saveAds);
+  $("admin-danger-btn").addEventListener("click", deleteAllData);
+  $("admin-demo-exit").addEventListener("click", () => {
+    exitDemoMode();
+    location.href = location.pathname;
+  });
   const adsForm = $("admin-ads-form");
   adsForm.addEventListener("input", () => {
     $("admin-ads-status").textContent = "";

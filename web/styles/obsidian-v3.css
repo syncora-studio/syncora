@@ -1304,8 +1304,11 @@ html[data-tv-mode="true"] #home-friends-list .friend-circle { width: 132px; }
     margin: 0 0 16px !important;
     border-radius: 20px !important;
   }
-  #lobby-view .lobby-toolbar-stream .lobby-search-wrap { flex: 1 1 auto !important; min-width: 0 !important; }
-  #lobby-view .lobby-toolbar-stream .join-inline { flex: 0 0 auto !important; flex-wrap: nowrap !important; }
+  #lobby-view .lobby-toolbar-stream .lobby-search-wrap { flex: 1 1 auto !important; min-width: 140px !important; }
+  #lobby-view .lobby-toolbar-stream .join-inline { flex: 0 0 auto !important; flex-wrap: nowrap !important; width: auto !important; }
+  #lobby-view .lobby-toolbar-stream .join-inline #join-code-input { flex: 0 0 auto !important; width: 132px !important; min-width: 0 !important; }
+  #lobby-view .lobby-toolbar-stream .join-inline #join-room-btn,
+  #lobby-view .lobby-toolbar-stream .join-inline #open-tv-qr-btn { flex: 0 0 auto !important; }
   #home-friends-strip {
     margin: 0 0 18px !important;
     padding: 10px 14px 8px !important;

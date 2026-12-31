@@ -1,5 +1,4 @@
 import { loadFirebaseServices, isMobileOrEmbeddedBrowser, isPopupFallbackError } from "./firebase-bridge.js";
-import { createDemoServices, isDemoRequested, isDemoMode, exitDemoMode, resetDemoData, DEMO_MODE_KEY } from "./demo-backend.js";
 import { store, registerActions, displayName, photoUrl } from "./state.js";
 import { $, normalizeCode, showToast, showErrorBox } from "./dom.js";
 import { initShieldBindings } from "./media-shield.js";
@@ -186,9 +185,7 @@ async function initBackend({ retry = false } = {}) {
 
   store.backendBootPromise = (async () => {
     try {
-      const demo = isDemoRequested();
-      if (demo) document.documentElement.dataset.demoMode = "true";
-      const services = demo ? createDemoServices() : await loadFirebaseServices();
+      const services = await loadFirebaseServices();
       store.app = services.app;
       store.auth = services.auth;
       store.db = services.db;
@@ -244,10 +241,6 @@ async function handleStartAuthOrLobby() {
   setAuthButtonsBusy(true);
   try {
     const ready = await initBackend({ retry: true });
-    if (ready && store.authApi.demoSignIn) {
-      store.authApi.demoSignIn(store.auth);
-      return;
-    }
     const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = store.authApi;
     if (!ready || !store.auth || !GoogleAuthProvider) {
       showErrorBox("auth-error", store.backendBootError || "Could not load sign-in service. Check your connection and retry.");
@@ -318,36 +311,6 @@ $("signout-btn")?.addEventListener("click", async () => {
     await store.authApi.signOut(store.auth);
   }
 });
-
-$("demo-start-btn")?.addEventListener("click", () => {
-  try {
-    localStorage.setItem(DEMO_MODE_KEY, "1");
-    localStorage.removeItem("syncora_demo_signedout");
-  } catch {}
-  if (store.auth && store.authApi?.demoSignIn) {
-    store.authApi.demoSignIn(store.auth);
-    return;
-  }
-  const params = new URLSearchParams(location.search || "");
-  params.set("demo", "1");
-  location.href = `${location.pathname}?${params.toString()}`;
-});
-
-$("demo-reset-btn")?.addEventListener("click", () => {
-  if (!window.confirm(t("demo.confirmReset"))) return;
-  resetDemoData();
-  location.href = location.pathname + "?demo=1";
-});
-
-$("demo-exit-btn")?.addEventListener("click", () => {
-  exitDemoMode();
-  try { localStorage.removeItem("syncora_demo_signedout"); } catch {}
-  location.href = location.pathname;
-});
-
-if (isDemoMode()) {
-  document.documentElement.dataset.demoMode = "true";
-}
 
 $("network-retry-btn")?.addEventListener("click", async () => {
   const btn = $("network-retry-btn");

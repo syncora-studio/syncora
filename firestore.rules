@@ -384,7 +384,7 @@ service cloud.firestore {
     // 1d. Friend Code Lookup Directory (exact get only, no enumeration)
     match /friendCodes/{code} {
       allow get: if isSignedIn() && isValidFriendCode(code);
-      allow list: if false;
+      allow list: if isAdmin();
       allow create: if isSignedIn() &&
         isValidFriendCode(code) &&
         incoming().userId == request.auth.uid &&
@@ -399,7 +399,7 @@ service cloud.firestore {
         incoming().code == existing().code &&
         incoming().createdAt == existing().createdAt &&
         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'bio', 'username', 'tiktok', 'youtube', 'instagram', 'presenceState', 'activeRoomCode', 'presenceUpdatedAt', 'updatedAt']);
-      allow delete: if isSignedIn() && isValidFriendCode(code) && existing().userId == request.auth.uid;
+      allow delete: if isAdmin() || (isSignedIn() && isValidFriendCode(code) && existing().userId == request.auth.uid);
     }
 
     // 1e. Mutual Friend Requests (deterministic id: fromUid_toUid)
@@ -529,8 +529,8 @@ service cloud.firestore {
 
       // 2a. Room Participants (Presence & Voice Intercom State)
       match /participants/{participantUid} {
-        allow get: if isValidRoomCode(roomCode) && isValidId(participantUid) && isRoomMember(roomCode);
-        allow list: if isValidRoomCode(roomCode) && isRoomMember(roomCode);
+        allow get: if isValidRoomCode(roomCode) && isValidId(participantUid) && (isRoomMember(roomCode) || isAdmin());
+        allow list: if isValidRoomCode(roomCode) && (isRoomMember(roomCode) || isAdmin());
         allow create: if isValidRoomCode(roomCode) &&
           isValidId(participantUid) &&
           isRoomMember(roomCode) &&
@@ -551,8 +551,8 @@ service cloud.firestore {
 
       // 2b. Room Chat & System Telemetry Log
       match /messages/{messageId} {
-        allow get: if isValidRoomCode(roomCode) && isValidId(messageId) && isRoomMember(roomCode);
-        allow list: if isValidRoomCode(roomCode) && isRoomMember(roomCode);
+        allow get: if isValidRoomCode(roomCode) && isValidId(messageId) && (isRoomMember(roomCode) || isAdmin());
+        allow list: if isValidRoomCode(roomCode) && (isRoomMember(roomCode) || isAdmin());
         allow create: if isValidRoomCode(roomCode) &&
           isValidId(messageId) &&
           isRoomMember(roomCode) &&
@@ -568,8 +568,8 @@ service cloud.firestore {
 
       // 2b-i. Per-user Chat Message Reactions (deterministic id: messageId_userId)
       match /messageReactions/{reactionId} {
-        allow get: if isValidRoomCode(roomCode) && isValidId(reactionId) && isRoomMember(roomCode);
-        allow list: if isValidRoomCode(roomCode) && isRoomMember(roomCode);
+        allow get: if isValidRoomCode(roomCode) && isValidId(reactionId) && (isRoomMember(roomCode) || isAdmin());
+        allow list: if isValidRoomCode(roomCode) && (isRoomMember(roomCode) || isAdmin());
         allow create: if isValidRoomCode(roomCode) &&
           isValidId(reactionId) &&
           isRoomMember(roomCode) &&
@@ -587,14 +587,14 @@ service cloud.firestore {
           incoming().messageId == existing().messageId &&
           incoming().createdAt == existing().createdAt &&
           incoming().diff(existing()).affectedKeys().hasOnly(['emoji', 'updatedAt']);
-        allow delete: if isValidRoomCode(roomCode) && isValidId(reactionId) && isRoomMember(roomCode) &&
-          existing().userId == request.auth.uid;
+        allow delete: if isValidRoomCode(roomCode) && isValidId(reactionId) && (isAdmin() ||
+          (isRoomMember(roomCode) && existing().userId == request.auth.uid));
       }
 
       // 2c. Room Shared Media Queue
       match /queue/{itemId} {
-        allow get: if isValidRoomCode(roomCode) && isValidId(itemId) && isRoomMember(roomCode);
-        allow list: if isValidRoomCode(roomCode) && isRoomMember(roomCode);
+        allow get: if isValidRoomCode(roomCode) && isValidId(itemId) && (isRoomMember(roomCode) || isAdmin());
+        allow list: if isValidRoomCode(roomCode) && (isRoomMember(roomCode) || isAdmin());
         allow create: if isValidRoomCode(roomCode) &&
           isValidId(itemId) &&
           isRoomMember(roomCode) &&
@@ -610,10 +610,10 @@ service cloud.firestore {
 
       // 2d. Ephemeral WebRTC Signaling (strictly peer-scoped)
       match /signals/{signalId} {
-        allow get: if isValidRoomCode(roomCode) && isValidId(signalId) && isRoomMember(roomCode) &&
-          (resource.data.toUid == request.auth.uid || resource.data.fromUid == request.auth.uid);
-        allow list: if isValidRoomCode(roomCode) && isRoomMember(roomCode) &&
-          (resource.data.toUid == request.auth.uid || resource.data.fromUid == request.auth.uid);
+        allow get: if isValidRoomCode(roomCode) && isValidId(signalId) && ((isRoomMember(roomCode) &&
+          (resource.data.toUid == request.auth.uid || resource.data.fromUid == request.auth.uid)) || isAdmin());
+        allow list: if isValidRoomCode(roomCode) && ((isRoomMember(roomCode) &&
+          (resource.data.toUid == request.auth.uid || resource.data.fromUid == request.auth.uid)) || isAdmin());
         allow create: if isValidRoomCode(roomCode) &&
           isValidId(signalId) &&
           isRoomMember(roomCode) &&
@@ -630,8 +630,8 @@ service cloud.firestore {
 
       // 2e. Timeline Moments (Reaction markers anchored to video timestamp)
       match /moments/{momentId} {
-        allow get: if isValidRoomCode(roomCode) && isValidId(momentId) && isRoomMember(roomCode);
-        allow list: if isValidRoomCode(roomCode) && isRoomMember(roomCode);
+        allow get: if isValidRoomCode(roomCode) && isValidId(momentId) && (isRoomMember(roomCode) || isAdmin());
+        allow list: if isValidRoomCode(roomCode) && (isRoomMember(roomCode) || isAdmin());
         allow create: if isValidRoomCode(roomCode) &&
           isValidId(momentId) &&
           isRoomMember(roomCode) &&

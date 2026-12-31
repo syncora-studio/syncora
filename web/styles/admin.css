@@ -268,6 +268,11 @@ button { font: inherit; }
   text-decoration: none;
 }
 .adm-side-link:hover { color: var(--ink); background: var(--panel-2); }
+.adm-side-btn { width: 100%; border: 0; background: transparent; font: inherit; text-align: start; cursor: pointer; }
+.adm-gate-demo { margin: 0 auto; }
+.adm-danger-zone { border-color: var(--danger-line); }
+.adm-btn-danger-solid { background: var(--danger-bg); min-height: 38px; padding: 0 16px; font-size: 13px; border-radius: 11px; }
+.adm-btn-danger-solid:hover { background: var(--danger); color: #fff; }
 .adm-side-backdrop { display: none; }
 
 .adm-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
@@ -352,7 +357,7 @@ button { font: inherit; }
 .adm-foot-note { margin-top: 14px; }
 
 /* ---------- Stats ---------- */
-.adm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.adm-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 .adm-stat {
   display: flex;
   flex-direction: column;
@@ -671,7 +676,7 @@ button { font: inherit; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1120px) {
-  .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .adm-grid-2, .adm-grid-ads { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
@@ -695,6 +700,7 @@ button { font: inherit; }
 }
 @media (max-width: 640px) {
   .adm-top { padding: 10px 14px; gap: 10px; }
+  .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .adm-top-lead h1 { font-size: 16px; }
   .adm-top-lead p { display: none; }
   .adm-user-meta { display: none; }

@@ -31,6 +31,7 @@
         تسجيل الدخول بحساب Google
       </button>
       <div class="adm-gate-note">لا يوجد تسجيل حساب جديد هنا. الدخول مسموح لبريد المدير فقط.</div>
+      <a class="adm-link-btn adm-gate-demo" href="./admin.html?demo=1">فتح الوضع التجريبي (بيانات محلية للتجربة فقط)</a>
     </div>
   </div>
 
@@ -99,6 +100,10 @@
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>
           فتح الموقع
         </a>
+        <button class="adm-side-link adm-side-btn hidden" id="admin-demo-exit" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          الخروج من الوضع التجريبي
+        </button>
         <a class="adm-side-link" href="https://github.com/syncora-studio/syncora/releases/latest" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-4 5 5 5-5"/><path d="M5 21h14"/></svg>
           أحدث نسخة APK
@@ -179,6 +184,13 @@
               <strong id="stat-library">0</strong>
               <span id="stat-library-note" class="adm-delta">—</span>
             </article>
+            <article class="adm-stat">
+              <div class="adm-stat-head"><span>متصل الآن</span>
+                <span class="adm-stat-icon adm-stat-icon-live"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></span>
+              </div>
+              <strong id="stat-users-online">0</strong>
+              <span id="stat-users-online-note" class="adm-delta">—</span>
+            </article>
           </div>
 
           <div class="adm-grid-2">
@@ -221,11 +233,16 @@
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
               <input id="filter-users" type="search" placeholder="ابحث بالاسم أو UID أو رمز الصديق…" aria-label="بحث في المستخدمين" autocomplete="off" />
             </div>
+            <div class="adm-chips" role="group" aria-label="تصفية حالة المستخدم">
+              <button type="button" class="adm-chip active" data-user-status="ALL">الكل</button>
+              <button type="button" class="adm-chip" data-user-status="online">متصل الآن</button>
+              <button type="button" class="adm-chip" data-user-status="offline">غير متصل</button>
+            </div>
             <span id="admin-users-count" class="adm-muted">0 مستخدم</span>
           </div>
           <div class="adm-table-wrap">
             <table class="adm-table">
-              <thead><tr><th>المستخدم</th><th>المعرّف (UID)</th><th>رمز الصديق</th><th>المكتبة</th><th>الغرف</th><th>تاريخ الانضمام</th><th>إجراء</th></tr></thead>
+              <thead><tr><th>المستخدم</th><th>المعرّف (UID)</th><th>الحالة</th><th>رمز الصديق</th><th>المكتبة</th><th>الغرف</th><th>آخر نشاط</th><th>تاريخ الانضمام</th><th>إجراء</th></tr></thead>
               <tbody id="admin-users-body"></tbody>
             </table>
           </div>
@@ -385,6 +402,14 @@
                 <div><dt>المدراء المسموحون</dt><dd id="settings-admins">—</dd></div>
               </dl>
               <p class="adm-muted">لإضافة مدير جديد: أضف بريده في <code>web/config.js</code> وفي <code>firestore.rules</code> ثم أعد النشر.</p>
+            </article>
+            <article class="adm-card adm-danger-zone">
+              <div class="adm-card-head"><div><h2>التحكم في البيانات</h2><p class="adm-muted">مسح كامل لبيانات الموقع المحفوظة في قاعدة البيانات.</p></div></div>
+              <p class="adm-muted">سيُحذف: كل المستخدمين وملفاتهم ومكتباتهم وأصدقاؤهم وسجلّهم، وكل الغرف ورسائلها وقوائمها، وكل رموز الأصدقاء. لا يُحذف: إعدادات الإعلانات وحساب المدير.</p>
+              <div class="adm-form-actions">
+                <button id="admin-danger-btn" class="adm-btn adm-btn-danger adm-btn-danger-solid" type="button">حذف كل البيانات</button>
+                <span id="admin-danger-status" class="adm-muted" role="status"></span>
+              </div>
             </article>
             <article class="adm-card">
               <div class="adm-card-head"><div><h2>المظهر</h2><p class="adm-muted">اختر المظهر المناسب للوحة.</p></div></div>

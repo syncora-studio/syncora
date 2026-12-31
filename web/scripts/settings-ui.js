@@ -82,14 +82,12 @@ function syncSettingsModalControls() {
   if ($("settings-version-val")) {
     $("settings-version-val").textContent = $("web-version-chip")?.textContent || "v1.0";
   }
-  $("demo-settings-section")?.classList.toggle("hidden", document.documentElement.dataset.demoMode !== "true");
   const admin = isAdminUser();
   $("admin-settings-section")?.classList.toggle("hidden", !admin);
   $("admin-link")?.classList.toggle("hidden", !admin);
 }
 
 function isAdminUser() {
-  if (document.documentElement.dataset.demoMode === "true") return true;
   const user = store.currentUser;
   if (!user) return false;
   const email = String(user.email || "").toLowerCase();
