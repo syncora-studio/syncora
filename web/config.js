@@ -50,8 +50,8 @@ export const ADS_CONFIG = {
   houseAds: true,
   adsenseClient: "ca-pub-2617625400687078",
   slots: {
-    landing: "",
-    lobby: "",
-    room: "",
+    landing: "6331947239",
+    lobby: "7109988073",
+    room: "4549548549",
   },
 };
