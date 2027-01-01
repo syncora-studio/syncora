@@ -130,12 +130,11 @@ async function handleAuthUserChanged(user) {
   if (navBtn) navBtn.textContent = user ? t("nav.openApp") : t("nav.signin");
   updateImportLoginNote();
   if (!user) {
-    cleanupLobby();
-    cleanupLibrary();
-    cleanupFriends();
-    cleanupHistory();
+    for (const step of [cleanupLobby, cleanupLibrary, cleanupFriends, cleanupHistory]) {
+      try { step(); } catch (err) { console.warn("Sign-out cleanup failed:", err); }
+    }
     store.userProfile = null;
-    await exitRoom();
+    try { await exitRoom(); } catch (err) { console.warn("Room exit before sign-out failed:", err); }
     showView("auth");
     updateImportLoginNote();
     return;
@@ -301,14 +300,24 @@ $("brand-overview-btn")?.addEventListener("click", () => {
 });
 
 $("signout-btn")?.addEventListener("click", async () => {
-  await exitRoom();
-  cleanupLibrary();
-  cleanupFriends();
-  cleanupHistory();
-  cleanupLobby();
-  store.userProfile = null;
-  if (store.auth && store.authApi.signOut) {
-    await store.authApi.signOut(store.auth);
+  const btn = $("signout-btn");
+  if (btn) btn.disabled = true;
+  try {
+    try { await exitRoom(); } catch (err) { console.warn("Room exit before sign-out failed:", err); }
+    for (const step of [cleanupLibrary, cleanupFriends, cleanupHistory, cleanupLobby]) {
+      try { step(); } catch (err) { console.warn("Sign-out cleanup failed:", err); }
+    }
+    store.userProfile = null;
+    if (store.auth && store.authApi?.signOut) {
+      await store.authApi.signOut(store.auth);
+    } else {
+      await handleAuthUserChanged(null);
+    }
+  } catch (err) {
+    console.warn("Sign-out failed:", err);
+    showToast("Sign out failed. Check your connection and try again.");
+  } finally {
+    if (btn) btn.disabled = false;
   }
 });
 
@@ -344,4 +353,15 @@ window.addEventListener("online", () => {
 if (navigator.onLine === false) {
   updateNetworkBanner(true, "Offline mode — cached overview loaded");
 }
-initBackend();
+function scheduleBackendInit() {
+  const start = () => {
+    initBackend();
+  };
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(start, { timeout: 2000 });
+  } else {
+    window.setTimeout(start, 600);
+  }
+}
+if (document.readyState === "complete") scheduleBackendInit();
+else window.addEventListener("load", scheduleBackendInit, { once: true });

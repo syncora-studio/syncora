@@ -15,11 +15,19 @@
     const splash = document.getElementById("cp-splash");
     if (!splash) return;
 
-    if (prefersReduced) {
+    let seen = false;
+    try {
+      seen = window.sessionStorage.getItem("syncora_splash_seen") === "1";
+    } catch (_) {}
+
+    if (prefersReduced || seen) {
       splash.remove();
       document.documentElement.classList.add("cp-ready");
       return;
     }
+    try {
+      window.sessionStorage.setItem("syncora_splash_seen", "1");
+    } catch (_) {}
 
     let dismissed = false;
     const dismiss = () => {
@@ -30,7 +38,7 @@
       window.setTimeout(() => splash.remove(), 420);
     };
 
-    const timer = window.setTimeout(dismiss, 1250);
+    const timer = window.setTimeout(dismiss, 850);
     const skip = () => {
       window.clearTimeout(timer);
       dismiss();

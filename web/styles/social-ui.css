@@ -61,7 +61,7 @@
 .presence-label[data-state="online"]::before { background: #43ce85; }
 .presence-label[data-state="afk"]::before { background: #e9b65b; }
 .lobby-nav-icon, .signout-icon { flex: 0 0 auto; }
-#signout-btn .signout-icon { display: none; }
+#signout-btn .signout-icon { display: block; }
 #profile-photo-file {
   position: absolute;
   width: 1px !important;

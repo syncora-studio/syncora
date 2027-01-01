@@ -18,7 +18,9 @@
   <title>Syncora — Watch Together</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&display=swap" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&display=swap" /></noscript>
   <link rel="stylesheet" href="./styles/base.css" />
   <link rel="stylesheet" href="./styles/mobile.css" />
   <link rel="stylesheet" href="./styles/cinema.css" />
@@ -49,8 +51,6 @@
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="./assets/syncora-mark.svg" />
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
-  <script src="https://www.youtube.com/iframe_api" defer></script>
   <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"WebApplication","name":"Syncora","url":"https://syncora-studio.github.io/syncora/","description":"Free private watch rooms for YouTube, HLS and MP4 links. Playback stays in sync across web, Android and TV.","applicationCategory":"EntertainmentApplication","operatingSystem":"Web, Android, Android TV","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
   </script>
@@ -89,8 +89,8 @@
     <section id="top" class="nx-hero">
       <div class="nx-hero-bg" aria-hidden="true">
         <picture>
-          <source type="image/webp" srcset="./assets/cinema-hero.webp" />
-          <img src="./assets/cinema-hero.jpg" alt="" width="1392" height="752" fetchpriority="high" />
+          <source type="image/webp" srcset="./assets/cinema-hero-800.webp 800w, ./assets/cinema-hero.webp 1600w" sizes="100vw" />
+          <img src="./assets/cinema-hero.jpg" alt="" width="1392" height="752" fetchpriority="high" decoding="async" />
         </picture>
       </div>
       <div class="nx-hero-inner">
@@ -127,7 +127,7 @@
           </div>
           <div class="nx-screen-view">
             <picture>
-              <source type="image/webp" srcset="./assets/cinema-screen.webp" />
+              <source type="image/webp" srcset="./assets/cinema-screen-640.webp 640w, ./assets/cinema-screen.webp 1280w" sizes="(max-width: 900px) 92vw, 560px" />
               <img src="./assets/cinema-screen.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async" />
             </picture>
             <span class="nx-screen-play" aria-hidden="true">
@@ -364,7 +364,7 @@
           </a>
         </div>
       </div>
-      <picture><source type="image/webp" srcset="./assets/cinema-devices.webp" /><img class="rr-device-art" src="./assets/cinema-devices.jpg" alt="" width="1392" height="752" loading="lazy" decoding="async" /></picture>
+      <picture><source type="image/webp" srcset="./assets/cinema-devices-800.webp 800w, ./assets/cinema-devices.webp 1600w" sizes="(max-width: 900px) 92vw, 560px" /><img class="rr-device-art" src="./assets/cinema-devices.jpg" alt="" width="1392" height="752" loading="lazy" decoding="async" /></picture>
     </section>
 
     <div class="ad-slot" data-ad-placement="landing"></div>

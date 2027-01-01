@@ -15,6 +15,58 @@ let lastSyncWritePosMs = -1;
 let lastPhaseWaveMs = 0;
 let nativeIsBuffering = false;
 
+const HLS_SCRIPT_URL = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
+const YT_API_URL = "https://www.youtube.com/iframe_api";
+
+function loadExternalScript(src, marker) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[data-syncora-script="${marker}"]`);
+    if (existing && existing.dataset.loaded === "1") {
+      resolve();
+      return;
+    }
+    if (existing) {
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => reject(new Error(`Failed to load ${src}`)), { once: true });
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.dataset.syncoraScript = marker;
+    script.addEventListener("load", () => {
+      script.dataset.loaded = "1";
+      resolve();
+    }, { once: true });
+    script.addEventListener("error", () => reject(new Error(`Failed to load ${src}`)), { once: true });
+    document.head.appendChild(script);
+  });
+}
+
+export function ensureHlsLoaded() {
+  if (window.Hls?.isSupported?.()) return Promise.resolve(true);
+  return loadExternalScript(HLS_SCRIPT_URL, "hls")
+    .then(() => Boolean(window.Hls?.isSupported?.()))
+    .catch(() => false);
+}
+
+export function ensureYouTubeApiLoaded(timeoutMs = 12000) {
+  if (window.YT?.Player) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    loadExternalScript(YT_API_URL, "yt").catch(() => {});
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => {
+      if (window.YT?.Player) {
+        window.clearInterval(timer);
+        resolve(true);
+      } else if (Date.now() - startedAt > timeoutMs) {
+        window.clearInterval(timer);
+        resolve(false);
+      }
+    }, 120);
+  });
+}
+
 export function expectedRoomPositionMs(room) {
   if (!room) return 0;
   const anchorMs = room.stateUpdatedAt?.toMillis ? room.stateUpdatedAt.toMillis() : 0;
@@ -213,6 +265,7 @@ export function ensureMediaLoaded(room) {
       });
     } else {
       store.loadedMediaKey = "";
+      ensureYouTubeApiLoaded();
     }
   } else if (room.mediaUrl) {
     if (store.ytPlayer) {
@@ -267,6 +320,20 @@ export function ensureMediaLoaded(room) {
 
     const vid = $("native-video");
     if (!vid) return;
+    if (type === "HLS" && !window.Hls?.isSupported?.()) {
+      store.loadedMediaKey = "";
+      ensureHlsLoaded().then((ok) => {
+        if (!store.activeRoom) return;
+        if (ok) {
+          ensureMediaLoaded(store.activeRoom);
+          return;
+        }
+        vid.src = safeUrl;
+        vid.classList.remove("hidden");
+        applyMediaVolume();
+      });
+      return;
+    }
     vid.classList.remove("hidden");
     if (store.hlsInstance) {
       store.hlsInstance.destroy();

@@ -527,7 +527,7 @@
   position: absolute;
   inset: 0;
   display: block;
-  background: url("../assets/cinema-screen.webp") center / cover no-repeat;
+  background: url("../assets/cinema-screen-640.webp") center / cover no-repeat;
   filter: brightness(0.8) saturate(1.05);
 }
 .nx-sync-play {
@@ -572,7 +572,7 @@
   box-shadow: 0 24px 46px rgba(0, 0, 0, 0.55);
   overflow: hidden;
 }
-.nx-sync-phone .nx-sync-scene { background-image: url("../assets/cinema-hero.webp"); filter: brightness(0.86); }
+.nx-sync-phone .nx-sync-scene { background-image: url("../assets/cinema-hero-800.webp"); filter: brightness(0.86); }
 .nx-sync-phone .nx-sync-progress { inset-inline: 7px; bottom: 7px; height: 3px; }
 .nx-sync-phone .nx-sync-progress i { animation-delay: 0s; }
 .nx-sync-ring { display: none; }
