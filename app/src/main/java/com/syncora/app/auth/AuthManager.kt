@@ -132,7 +132,10 @@ fun attemptAutoSignIn(
         onUnauthenticated()
         return
     }
-    val activeCredentialManager = CredentialManager.create(activity)
+    val activeCredentialManager = runCatching { CredentialManager.create(activity) }.getOrNull() ?: run {
+        onUnauthenticated()
+        return
+    }
     val clientId = try {
         context.getString(R.string.default_web_client_id)
     } catch (_: Exception) {
@@ -190,7 +193,10 @@ fun onGoogleSignInClicked(
         onAuthError(context.getString(R.string.auth_err_no_activity))
         return
     }
-    val activeCredentialManager = CredentialManager.create(activity)
+    val activeCredentialManager = runCatching { CredentialManager.create(activity) }.getOrNull() ?: run {
+        onAuthError(context.getString(R.string.auth_err_provider_unavailable))
+        return
+    }
     val clientId = try {
         context.getString(R.string.default_web_client_id)
     } catch (_: Exception) {
@@ -329,7 +335,7 @@ fun AuthScreen(
     val hostActivity = remember(context) { context.findActivity() }
     val scope = rememberCoroutineScope()
     val credentialManager = remember(hostActivity ?: context) {
-        CredentialManager.create(hostActivity ?: context)
+        runCatching { CredentialManager.create(hostActivity ?: context) }.getOrNull()
     }
 
     var isLoading by remember { mutableStateOf(false) }
@@ -350,9 +356,13 @@ fun AuthScreen(
     }
 
     LaunchedEffect(Unit) {
+        val cm = credentialManager
+        if (cm == null) {
+            return@LaunchedEffect
+        }
         attemptAutoSignIn(
             context = context,
-            credentialManager = credentialManager,
+            credentialManager = cm,
             onAuthSuccess = onAuthSuccess,
             onUnauthenticated = {},
             scope = scope
@@ -360,22 +370,27 @@ fun AuthScreen(
     }
 
     val startSignIn: () -> Unit = {
-        errorMessage = null
-        isLoading = true
-        onGoogleSignInClicked(
-            context = context,
-            credentialManager = credentialManager,
-            onAuthSuccess = {
-                isLoading = false
-                onAuthSuccess()
-            },
-            onAuthError = { msg ->
-                isLoading = false
-                errorMessage = msg
-            },
-            scope = scope,
-            onAuthCancelled = { isLoading = false }
-        )
+        val cm = credentialManager
+        if (cm == null) {
+            errorMessage = context.getString(R.string.auth_err_provider_unavailable)
+        } else {
+            errorMessage = null
+            isLoading = true
+            onGoogleSignInClicked(
+                context = context,
+                credentialManager = cm,
+                onAuthSuccess = {
+                    isLoading = false
+                    onAuthSuccess()
+                },
+                onAuthError = { msg ->
+                    isLoading = false
+                    errorMessage = msg
+                },
+                scope = scope,
+                onAuthCancelled = { isLoading = false }
+            )
+        }
     }
 
     val primaryColor = MaterialTheme.colorScheme.primary

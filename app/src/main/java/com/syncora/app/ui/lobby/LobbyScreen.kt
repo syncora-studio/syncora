@@ -118,7 +118,8 @@ fun LobbyScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context.findActivity() ?: context) }
+    // Credential Manager may be unavailable on some TV devices; guard creation.
+    val credentialManager = remember(context) { runCatching { CredentialManager.create(context.findActivity() ?: context) }.getOrNull() }
 
     val roomsState by viewModel.roomsState.collectAsStateWithLifecycle()
     val libraryItems by viewModel.libraryItems.collectAsStateWithLifecycle()
@@ -760,7 +761,7 @@ fun LobbyScreen(
             settings = settings,
             settingsStore = settingsStore,
             onDismiss = { showSettings = false },
-            onSignOut = { signOut(credentialManager, scope) }
+            onSignOut = { credentialManager?.let { signOut(it, scope) } ?: run { Firebase.auth.signOut() } }
         )
     }
 

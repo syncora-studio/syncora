@@ -40,8 +40,10 @@ sealed interface PlayUpdateState {
  */
 class PlayInAppUpdateManager(context: Context) {
 
-    private val appUpdateManager: AppUpdateManager =
-        AppUpdateManagerFactory.create(context.applicationContext)
+    // Play Core may be unavailable on devices without Google Play (e.g. Android TV sideloads),
+    // so creation is guarded to avoid crashing the whole UI on those devices.
+    private val appUpdateManager: AppUpdateManager? =
+        runCatching { AppUpdateManagerFactory.create(context.applicationContext) }.getOrNull()
 
     private val _state = MutableStateFlow<PlayUpdateState>(PlayUpdateState.Idle)
     val state: StateFlow<PlayUpdateState> = _state.asStateFlow()
@@ -76,30 +78,34 @@ class PlayInAppUpdateManager(context: Context) {
     }
 
     fun registerListener() {
+        val manager = appUpdateManager ?: return
         if (!listenerRegistered) {
-            runCatching { appUpdateManager.registerListener(installListener) }
+            runCatching { manager.registerListener(installListener) }
             listenerRegistered = true
         }
     }
 
     fun unregisterListener() {
+        val manager = appUpdateManager ?: return
         if (listenerRegistered) {
-            runCatching { appUpdateManager.unregisterListener(installListener) }
+            runCatching { manager.unregisterListener(installListener) }
             listenerRegistered = false
         }
     }
 
     fun checkForUpdate() {
+        val manager = appUpdateManager ?: return
         runCatching {
-            appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
+            manager.appUpdateInfo.addOnSuccessListener { info ->
                 handleAppUpdateInfo(info)
             }
         }
     }
 
     fun checkOnResume() {
+        val manager = appUpdateManager ?: return
         runCatching {
-            appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
+            manager.appUpdateInfo.addOnSuccessListener { info ->
                 if (info.installStatus() == InstallStatus.DOWNLOADED) {
                     _state.value = PlayUpdateState.Downloaded
                 } else {
@@ -127,9 +133,10 @@ class PlayInAppUpdateManager(context: Context) {
     }
 
     fun startFlexibleUpdate(launcher: ActivityResultLauncher<IntentSenderRequest>): Boolean {
+        val manager = appUpdateManager ?: return false
         val current = _state.value as? PlayUpdateState.Available ?: return false
         return runCatching {
-            appUpdateManager.startUpdateFlowForResult(
+            manager.startUpdateFlowForResult(
                 current.updateInfo,
                 launcher,
                 AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
@@ -138,8 +145,9 @@ class PlayInAppUpdateManager(context: Context) {
     }
 
     fun completeUpdate() {
+        val manager = appUpdateManager ?: return
         runCatching {
-            appUpdateManager.completeUpdate()
+            manager.completeUpdate()
         }
     }
 
