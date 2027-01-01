@@ -242,7 +242,9 @@ export function startPresence() {
   presenceLastActivity = Date.now();
   publishPresence();
   presenceTimer = setInterval(() => {
-    publishPresence();
+    // Hidden tabs do not write presence. The visibilitychange handler sends
+    // the afk/online state once, so this keeps Firestore writes low.
+    if (!document.hidden) publishPresence();
     updateFriendPresenceLabels();
   }, 60 * 1000);
 }

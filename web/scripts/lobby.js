@@ -495,7 +495,7 @@ export function enterRoom(roomCode) {
   const msgQ = query(
     collection(store.db, "rooms", roomCode, "messages"),
     orderBy("createdAt", "asc"),
-    limitToLast(150)
+    limitToLast(60)
   );
   store.roomUnsubs.push(
     onSnapshot(

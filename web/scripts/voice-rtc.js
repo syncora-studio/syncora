@@ -392,7 +392,7 @@ export class VoiceRtcManager {
           inVoice: true,
           micMuted: this.state.micMuted,
           deafened: nextDeafened,
-          speaking: this.state.localSpeaking,
+          speaking: false,
         })
       ).catch(() => {});
     }
@@ -561,18 +561,8 @@ export class VoiceRtcManager {
       const localLevel = this._measureLocalLevel();
       const localSpeaking = !this.state.micMuted && localLevel > LOCAL_SPEAKING_THRESHOLD;
 
-      if (localSpeaking !== this.lastSyncedSpeaking) {
-        this.lastSyncedSpeaking = localSpeaking;
-        Promise.resolve(
-          this.updateParticipant({
-            inVoice: true,
-            micMuted: this.state.micMuted,
-            deafened: this.state.deafened,
-            speaking: localSpeaking,
-          })
-        ).catch(() => {});
-      }
-
+      // Speaking is shown from local WebRTC audio levels. Do not write it to
+      // Firestore on every talk change: each write would be read by every peer.
       const now = Date.now();
       for (const [remoteUid, pc] of this.peers.entries()) {
         if (typeof pc.getStats !== "function") continue;
