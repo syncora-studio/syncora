@@ -317,7 +317,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-      - name: Build Signed Release APK (when release keystore secrets are configured)
+      - name: Build Release APK (release keystore, or debug keystore fallback)
         id: build_release
         env:
           APP_BUILD_NUMBER: ${{ steps.version_meta.outputs.build_number }}
@@ -331,18 +331,18 @@ jobs:
           ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
           ADMOB_BANNER_UNIT_ID: ${{ secrets.ADMOB_BANNER_UNIT_ID }}
         run: |
-          if [ -z "$RELEASE_KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "Release keystore secrets not configured; skipping Release APK."
-            echo "built=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          trap 'rm -f my-upload-key.jks' EXIT
-          python3 - <<'PY'
+          if [ -n "$RELEASE_KEYSTORE_B64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            trap 'rm -f my-upload-key.jks' EXIT
+            python3 - <<'PY'
           import base64, os
           from pathlib import Path
           Path("my-upload-key.jks").write_bytes(base64.b64decode("".join(os.environ["RELEASE_KEYSTORE_B64"].split())))
           PY
-          KEYSTORE_PATH="$PWD/my-upload-key.jks" ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache --stacktrace
+            KEYSTORE_PATH="$PWD/my-upload-key.jks" ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache --stacktrace
+          else
+            echo "Release keystore secrets are not configured; building the minified release APK signed with the existing debug keystore."
+            ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache --stacktrace
+          fi
           echo "built=true" >> "$GITHUB_OUTPUT"
 
       - name: Upload Syncora Release APK artifact
@@ -461,6 +461,14 @@ jobs:
       - name: Build web CSS bundle
         run: node tools/build_web_css.mjs
 
+      - name: Install extension obfuscator
+        run: npm install --no-save --no-audit --no-fund --prefix /tmp/ext-obf javascript-obfuscator@5.12.4
+
+      - name: Build obfuscated browser extension package
+        env:
+          EXT_OBFUSCATOR_PATH: /tmp/ext-obf/node_modules/javascript-obfuscator
+        run: node tools/build_extension_zip.mjs
+
       - name: Verify or enable GitHub Pages (GitHub Actions source)
         env:
           GH_API_TOKEN: ${{ secrets.PAGES_TOKEN || github.token }}
@@ -544,7 +552,7 @@ jobs:
           build_num = int(os.environ["RUN_NUMBER"])
           version = os.environ.get("VER_NAME") or (ref.lstrip("v") if ref.startswith("v") else f"1.0.{build_num}")
           repo = os.environ["REPO"]
-          apk_url = os.environ.get("APK_URL") or f"https://github.com/{repo}/releases/latest/download/Syncora-debug.apk"
+          apk_url = os.environ.get("APK_URL") or f"https://github.com/{repo}/releases/latest/download/Syncora-release.apk"
           release_url = os.environ.get("RELEASE_URL") or f"https://github.com/{repo}/releases/latest"
           updated_at = os.environ.get("UPDATED_AT") or datetime.datetime.now(datetime.timezone.utc).isoformat()
           payload = {

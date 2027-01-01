@@ -7,7 +7,7 @@ import { ADS_CONFIG } from "../config.js";
 import { t, applyTranslations } from "./i18n.js";
 import { store } from "./state.js";
 
-const APK_URL = "https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-debug.apk";
+const APK_URL = "https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-release.apk";
 
 const HOUSE_ADS = {
   landing: {

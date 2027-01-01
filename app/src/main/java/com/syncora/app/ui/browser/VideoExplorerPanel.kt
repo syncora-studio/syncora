@@ -107,7 +107,7 @@ fun VideoExplorerPanel(
     onOpenLog: () -> Unit,
     onWatchStream: (title: String, url: String, posterUrl: String, stream: DetectedStream) -> Unit,
     onExtractEmbed: (DetectedStream) -> Unit,
-    onSaveToLibrary: ((title: String, url: String, posterUrl: String) -> Unit)? = null,
+    onSaveToLibrary: ((title: String, url: String, posterUrl: String, onResult: (Boolean) -> Unit) -> Unit)? = null,
     onHideUrl: (String) -> Unit,
     onUnhideUrl: (String) -> Unit,
     onClose: () -> Unit = {},
@@ -360,8 +360,9 @@ fun VideoExplorerPanel(
                         },
                         onSave = onSaveToLibrary?.let { saveFn ->
                             { url, poster ->
-                                savedUrls[url] = true
-                                saveFn(group.primary.media.suggestedTitle.ifBlank { "Video" }.take(120), url, poster)
+                                saveFn(group.primary.media.suggestedTitle.ifBlank { "Video" }.take(120), url, poster) { ok ->
+                                    if (ok) savedUrls[url] = true
+                                }
                             }
                         },
                         onPrimaryAction = { url, poster ->
@@ -437,8 +438,9 @@ fun VideoExplorerPanel(
                                         },
                                         onSave = onSaveToLibrary?.let { saveFn ->
                                             { url, poster ->
-                                                savedUrls[url] = true
-                                                saveFn(group.primary.media.suggestedTitle.ifBlank { "Video" }.take(120), url, poster)
+                                                saveFn(group.primary.media.suggestedTitle.ifBlank { "Video" }.take(120), url, poster) { ok ->
+                                                    if (ok) savedUrls[url] = true
+                                                }
                                             }
                                         },
                                         onPrimaryAction = { url, poster ->

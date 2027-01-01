@@ -2,7 +2,7 @@
   "version": "1.0",
   "buildNumber": 0,
   "tag": "latest",
-  "apkUrl": "https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-debug.apk",
+  "apkUrl": "https://github.com/syncora-studio/syncora/releases/latest/download/Syncora-release.apk",
   "releaseUrl": "https://github.com/syncora-studio/syncora/releases/latest",
   "commit": "",
   "updatedAt": ""

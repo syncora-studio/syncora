@@ -55,100 +55,129 @@ export function decodeSyncoraImportHash() {
 export async function handleSyncoraImportHash() {
   const payload = decodeSyncoraImportHash();
   if (!payload || !store.currentUser) return false;
-  try { sessionStorage.removeItem(PENDING_IMPORT_KEY); } catch {}
-  if (location.hash.startsWith("#syncora_import=")) {
-    history.replaceState(null, "", location.pathname + location.search);
-  }
-  const { addDoc, collection, doc, getDoc, serverTimestamp, setDoc, updateDoc } = store.fsApi;
+  const { addDoc, collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } = store.fsApi;
+  let importOk = false;
   try {
     const parsed = parseMediaUrl(payload.url, payload.title);
     const title = (payload.title || parsed.suggestedTitle || "Video").trim().slice(0, 120) || "Video";
-    const posterUrl =
-      payload.poster ||
-      (parsed.youtubeId ? `https://img.youtube.com/vi/${parsed.youtubeId}/hqdefault.jpg` : "");
+    const posterUrl = (
+      safeHttpUrl(payload.poster) ||
+      (parsed.youtubeId ? `https://img.youtube.com/vi/${parsed.youtubeId}/hqdefault.jpg` : "")
+    ).slice(0, 1000);
 
     if (payload.action === "save") {
-      await addDoc(collection(store.db, "users", store.currentUser.uid, "library"), {
-        ownerUid: store.currentUser.uid,
-        title,
+      const libraryRef = collection(store.db, "users", store.currentUser.uid, "library");
+      // Reuse an existing entry for the same video instead of adding duplicates on repeat clicks.
+      let existing = (store.libraryItems || []).find((item) => item?.mediaUrl === parsed.normalizedUrl);
+      if (
+        !existing &&
+        typeof getDocs === "function" &&
+        typeof query === "function" &&
+        typeof where === "function"
+      ) {
+        try {
+          const dupSnap = await getDocs(query(libraryRef, where("mediaUrl", "==", parsed.normalizedUrl)));
+          const hit = dupSnap?.docs?.[0];
+          if (hit) existing = { id: hit.id, ...(hit.data?.() || {}) };
+        } catch {
+          // Fall back to a fresh entry when the duplicate lookup is unavailable.
+        }
+      }
+      if (existing?.id) {
+        await updateDoc(doc(store.db, "users", store.currentUser.uid, "library", existing.id), {
+          title,
+          posterUrl: posterUrl || safeHttpUrl(existing.posterUrl) || "",
+          updatedAt: serverTimestamp(),
+        });
+        showToast(`Updated "${title}" in Library`);
+      } else {
+        await addDoc(libraryRef, {
+          ownerUid: store.currentUser.uid,
+          title,
+          mediaUrl: parsed.normalizedUrl,
+          posterUrl,
+          mediaType: parsed.type,
+          youtubeId: parsed.youtubeId,
+          category: "VIDEO",
+          note: "Saved from browser extension",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        showToast(`Saved "${title}" to Library`);
+      }
+      actions.openLobby?.();
+      document.querySelector('.lobby-tab[data-lobby-tab="library"]')?.click();
+      importOk = true;
+    } else if (payload.roomCode.length === 6) {
+      await actions.joinAndOpenRoom?.(payload.roomCode);
+      if (store.activeRoomCode === payload.roomCode) {
+        const roomRef = doc(store.db, "rooms", payload.roomCode);
+        const snap = await getDoc(roomRef);
+        if (snap.exists()) {
+          const nextSeq = Math.min(100000000, Math.floor(Number(snap.data().syncSeq) || 0) + 1);
+          await updateDoc(roomRef, {
+            mediaUrl: parsed.normalizedUrl,
+            mediaTitle: title,
+            mediaType: parsed.type,
+            youtubeId: parsed.youtubeId,
+            posterUrl,
+            playing: true,
+            positionMs: 0,
+            playbackRate: 1.0,
+            syncSeq: nextSeq,
+            stateUpdatedBy: store.currentUser.uid,
+            stateUpdatedAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          await sendSystemMessage(payload.roomCode, `Loaded [${parsed.type}] ${title}`);
+          showToast(`Cast "${title}" to room ${payload.roomCode}`);
+        }
+      }
+      importOk = true;
+    } else if (store.activeRoomCode && store.activeRoom) {
+      await loadMediaLink(parsed.normalizedUrl, title, posterUrl);
+      showToast(`Cast "${title}" to room ${store.activeRoomCode}`);
+      importOk = true;
+    } else {
+      const code = await actions.allocateRoomCode();
+      await setDoc(doc(store.db, "rooms", code), {
+        hostUid: store.currentUser.uid,
+        title: title.slice(0, 80) || "Watch Room",
+        memberUids: [store.currentUser.uid],
         mediaUrl: parsed.normalizedUrl,
-        posterUrl,
+        mediaTitle: title,
         mediaType: parsed.type,
         youtubeId: parsed.youtubeId,
-        category: "VIDEO",
-        note: "Saved from browser extension",
+        posterUrl,
+        playing: true,
+        positionMs: 0,
+        playbackRate: 1.0,
+        syncSeq: 1,
+        stateUpdatedBy: store.currentUser.uid,
+        stateUpdatedAt: serverTimestamp(),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
-      actions.openLobby?.();
-      document.querySelector('.lobby-tab[data-lobby-tab="library"]')?.click();
-      showToast(`Saved "${title}" to Library`);
-      return true;
+      await sendSystemMessage(code, `Created room ${code}`);
+      await sendSystemMessage(code, `Loaded [${parsed.type}] ${title}`);
+      await actions.upsertUserProfile?.(code);
+      actions.enterRoom?.(code);
+      showToast(`Started room ${code} with "${title}"`);
+      importOk = true;
     }
-
-    if (payload.roomCode.length === 6) {
-      await actions.joinAndOpenRoom?.(payload.roomCode);
-      if (store.activeRoomCode !== payload.roomCode) return true;
-      const roomRef = doc(store.db, "rooms", payload.roomCode);
-      const snap = await getDoc(roomRef);
-      if (snap.exists()) {
-        const nextSeq = Math.min(100000000, Math.floor(Number(snap.data().syncSeq) || 0) + 1);
-        await updateDoc(roomRef, {
-          mediaUrl: parsed.normalizedUrl,
-          mediaTitle: title,
-          mediaType: parsed.type,
-          youtubeId: parsed.youtubeId,
-          posterUrl,
-          playing: true,
-          positionMs: 0,
-          playbackRate: 1.0,
-          syncSeq: nextSeq,
-          stateUpdatedBy: store.currentUser.uid,
-          stateUpdatedAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-        await sendSystemMessage(payload.roomCode, `Loaded [${parsed.type}] ${title}`);
-        showToast(`Cast "${title}" to room ${payload.roomCode}`);
-      }
-      return true;
-    }
-
-    if (store.activeRoomCode && store.activeRoom) {
-      await loadMediaLink(parsed.normalizedUrl, title, posterUrl);
-      showToast(`Cast "${title}" to room ${store.activeRoomCode}`);
-      return true;
-    }
-
-    const code = await actions.allocateRoomCode();
-    await setDoc(doc(store.db, "rooms", code), {
-      hostUid: store.currentUser.uid,
-      title: title.slice(0, 80) || "Watch Room",
-      memberUids: [store.currentUser.uid],
-      mediaUrl: parsed.normalizedUrl,
-      mediaTitle: title,
-      mediaType: parsed.type,
-      youtubeId: parsed.youtubeId,
-      posterUrl,
-      playing: true,
-      positionMs: 0,
-      playbackRate: 1.0,
-      syncSeq: 1,
-      stateUpdatedBy: store.currentUser.uid,
-      stateUpdatedAt: serverTimestamp(),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-    await sendSystemMessage(code, `Created room ${code}`);
-    await sendSystemMessage(code, `Loaded [${parsed.type}] ${title}`);
-    await actions.upsertUserProfile?.(code);
-    actions.enterRoom?.(code);
-    showToast(`Started room ${code} with "${title}"`);
-    return true;
   } catch (err) {
     actions.openLobby?.();
-    showToast(err?.message || "Unable to import video from extension.");
+    // Keep the pending import so a second click on the extension Save button can retry it.
+    showToast(err?.message || "Unable to save this video to Library. Click Save in the extension again to retry.");
     return true;
   }
+  if (importOk) {
+    try { sessionStorage.removeItem(PENDING_IMPORT_KEY); } catch {}
+    if (location.hash.startsWith("#syncora_import=")) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  }
+  return true;
 }
 
 export async function enqueueMediaLink(rawUrl, customTitle = "", customPoster = "") {
@@ -481,15 +510,17 @@ export function initLibraryBindings() {
     updateLibPosterPreview();
   });
 
-  $("lib-save-btn")?.addEventListener("click", async () => {
-    if (!store.currentUser) return;
+  const libSaveBtn = $("lib-save-btn");
+  libSaveBtn?.addEventListener("click", async () => {
+    if (!store.currentUser || libSaveBtn.disabled) return;
     showErrorBox("lib-error", "");
-    const { addDoc, collection, serverTimestamp } = store.fsApi;
+    const { addDoc, collection, doc, serverTimestamp, updateDoc } = store.fsApi;
+    libSaveBtn.disabled = true;
     try {
       const rawUrl = ($("lib-url-input")?.value || "").trim();
       const rawTitle = ($("lib-title-input")?.value || "").trim();
       const parsed = parseMediaUrl(rawUrl, rawTitle);
-      const title = (rawTitle || parsed.suggestedTitle).slice(0, 120);
+      const title = (rawTitle || parsed.suggestedTitle || "Video").trim().slice(0, 120) || "Video";
       const manualPoster = ($("lib-poster-input")?.value || "").trim();
       let posterUrl = "";
       if (manualPoster) {
@@ -500,24 +531,38 @@ export function initLibraryBindings() {
         posterUrl = `https://img.youtube.com/vi/${parsed.youtubeId}/hqdefault.jpg`;
       }
       const category = $("lib-category-select")?.value || "MOVIE";
-      const note = ($("lib-note-input")?.value || "").trim().slice(0, 200);
-
-      await addDoc(collection(store.db, "users", store.currentUser.uid, "library"), {
-        ownerUid: store.currentUser.uid,
-        title,
-        mediaUrl: parsed.normalizedUrl,
-        posterUrl,
-        mediaType: parsed.type,
-        youtubeId: parsed.youtubeId,
-        category,
-        note,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      const note = ($("lib-note-input")?.value || "").trim().slice(0, 300);
+      const libraryRef = collection(store.db, "users", store.currentUser.uid, "library");
+      const existing = (store.libraryItems || []).find((item) => item?.mediaUrl === parsed.normalizedUrl);
+      if (existing?.id) {
+        await updateDoc(doc(store.db, "users", store.currentUser.uid, "library", existing.id), {
+          title,
+          posterUrl: posterUrl || safeHttpUrl(existing.posterUrl) || "",
+          category,
+          note,
+          updatedAt: serverTimestamp(),
+        });
+        showToast(`Updated "${title}" in Library`);
+      } else {
+        await addDoc(libraryRef, {
+          ownerUid: store.currentUser.uid,
+          title,
+          mediaUrl: parsed.normalizedUrl,
+          posterUrl,
+          mediaType: parsed.type,
+          youtubeId: parsed.youtubeId,
+          category,
+          note,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        showToast(`Saved "${title}" to Library`);
+      }
       $("library-modal")?.classList.add("hidden");
-      showToast(`Saved "${title}" to Library`);
     } catch (err) {
       showErrorBox("lib-error", err?.message || "Failed to save item.");
+    } finally {
+      libSaveBtn.disabled = false;
     }
   });
 }

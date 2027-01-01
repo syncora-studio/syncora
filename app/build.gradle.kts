@@ -52,11 +52,27 @@ android {
   // and updating Android apps in AI Studio.
   signingConfigs {
     create("release") {
-      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
-      storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
-      keyPassword = System.getenv("KEY_PASSWORD")
+      val envKeystorePath = System.getenv("KEYSTORE_PATH")?.trim().orEmpty()
+      val envStorePassword = System.getenv("STORE_PASSWORD")?.trim().orEmpty()
+      val envKeyPassword = System.getenv("KEY_PASSWORD")?.trim().orEmpty()
+      val envKeyAlias = System.getenv("KEY_ALIAS")?.trim().orEmpty()
+      val defaultUploadJks = file("${rootDir}/my-upload-key.jks")
+      val debugJks = file("${rootDir}/debug.keystore")
+      val hasReleaseSecrets = envKeystorePath.isNotEmpty() && envStorePassword.isNotEmpty() && envKeyPassword.isNotEmpty()
+      // Without a dedicated release keystore, sign the release build with the debug keystore
+      // so release APKs can still be built and installed. Same key = upgrades keep working.
+      val useDebugKeystoreFallback = !hasReleaseSecrets && !defaultUploadJks.isFile && debugJks.isFile
+      if (useDebugKeystoreFallback) {
+        storeFile = debugJks
+        storePassword = "android"
+        keyAlias = "androiddebugkey"
+        keyPassword = "android"
+      } else {
+        storeFile = file(envKeystorePath.ifEmpty { defaultUploadJks.absolutePath })
+        storePassword = envStorePassword.ifEmpty { null }
+        keyAlias = envKeyAlias.ifEmpty { "upload" }
+        keyPassword = envKeyPassword.ifEmpty { null }
+      }
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")

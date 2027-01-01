@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import zlib from "node:zlib";
+import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 
 const ROOT = process.cwd();
@@ -313,6 +314,63 @@ function minifyHtml(src) {
     .trim();
 }
 
+// Real obfuscator (renames identifiers, encodes strings, flattens control flow).
+// Loaded only when installed (CI installs it in a temp dir and passes EXT_OBFUSCATOR_PATH).
+// Output stays MV3 CSP-safe: no eval, no remote code.
+const OBFUSCATOR_OPTIONS = {
+  compact: true,
+  target: "browser",
+  identifierNamesGenerator: "hexadecimal",
+  renameGlobals: false,
+  stringArray: true,
+  stringArrayEncoding: ["base64"],
+  stringArrayThreshold: 0.75,
+  stringArrayRotate: true,
+  stringArrayShuffle: true,
+  splitStrings: true,
+  splitStringsChunkLength: 6,
+  controlFlowFlattening: true,
+  controlFlowFlatteningThreshold: 0.4,
+  deadCodeInjection: false,
+  selfDefending: false,
+  debugProtection: false,
+  disableConsoleOutput: false,
+  unicodeEscapeSequence: false,
+};
+
+function loadJsObfuscator() {
+  const require = createRequire(import.meta.url);
+  const candidates = [];
+  const envPath = String(process.env.EXT_OBFUSCATOR_PATH || "").trim();
+  if (envPath) {
+    candidates.push(path.join(envPath, "dist", "index.js"), envPath);
+  }
+  candidates.push(path.join(ROOT, "node_modules", "javascript-obfuscator", "dist", "index.js"));
+  for (const candidate of candidates) {
+    try {
+      if (fs.existsSync(candidate)) return require(candidate);
+    } catch {
+      // Try the next candidate.
+    }
+  }
+  try {
+    return require("javascript-obfuscator");
+  } catch {
+    return null;
+  }
+}
+
+function obfuscateJs(raw, obfuscator) {
+  if (obfuscator && typeof obfuscator.obfuscate === "function") {
+    try {
+      return obfuscator.obfuscate(raw, OBFUSCATOR_OPTIONS).getObfuscatedCode();
+    } catch (err) {
+      console.warn(`javascript-obfuscator failed (${err?.message || err}); using built-in minifier.`);
+    }
+  }
+  return minifyAndObfuscateJs(raw, { obfuscateStrings: true });
+}
+
 function build() {
   fs.mkdirSync(ICONS_DIR, { recursive: true });
   for (const size of [16, 48, 128]) {
@@ -338,9 +396,18 @@ function build() {
     fs.writeFileSync(path.join(stage, "popup.css"), minifyCss(fs.readFileSync(path.join(SRC_DIR, "popup.css"), "utf8")));
 
     // Minify & obfuscate JS files + verify syntax
+    const obfuscator = loadJsObfuscator();
+    if (obfuscator) {
+      console.log("Obfuscating extension JS with javascript-obfuscator.");
+    } else {
+      console.warn("javascript-obfuscator not installed; using built-in minifier + string encoding only.");
+    }
     for (const file of ["background.js", "content.js", "popup.js"]) {
       const raw = fs.readFileSync(path.join(SRC_DIR, file), "utf8");
-      const out = minifyAndObfuscateJs(raw, { obfuscateStrings: true });
+      const out = obfuscateJs(raw, obfuscator);
+      if (/\beval\s*\(|\bnew\s+Function\s*\(/.test(out)) {
+        throw new Error(`Obfuscated ${file} uses eval/Function, which MV3 CSP blocks.`);
+      }
       const dest = path.join(stage, file);
       fs.writeFileSync(dest, out, "utf8");
       execFileSync(process.execPath, ["--check", dest], { stdio: "inherit" });

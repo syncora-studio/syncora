@@ -624,13 +624,14 @@ fun LobbyScreen(
                                         onCreated = onOpenRoom
                                     )
                                 },
-                                onSaveToLibrary = { title, url, posterUrl ->
+                                onSaveToLibrary = { title, url, posterUrl, onResult ->
                                     viewModel.addLibraryItem(
                                         title = title.ifBlank { defaultRoomTitle },
                                         url = url,
                                         posterUrl = posterUrl,
                                         category = LibraryCategory.VIDEO,
-                                        note = ""
+                                        note = "",
+                                        onResult = onResult
                                     )
                                 },
                                 modifier = Modifier.weight(1f).fillMaxWidth()

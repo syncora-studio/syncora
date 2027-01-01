@@ -154,7 +154,7 @@ fun MediaBrowserScreen(
     isShortLandscape: Boolean = false,
     onToggleAdShield: (Boolean) -> Unit,
     onWatchWithFriends: (title: String, url: String, posterUrl: String) -> Unit,
-    onSaveToLibrary: ((title: String, url: String, posterUrl: String) -> Unit)? = null,
+    onSaveToLibrary: ((title: String, url: String, posterUrl: String, onResult: (Boolean) -> Unit) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current

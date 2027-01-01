@@ -344,11 +344,14 @@ class LobbyViewModel(
         url: String,
         posterUrl: String,
         category: LibraryCategory,
-        note: String
+        note: String,
+        onResult: ((Boolean) -> Unit)? = null
     ) {
         viewModelScope.launch {
             repository.addLibraryItem(title, url, posterUrl, category, note)
+                .onSuccess { onResult?.invoke(true) }
                 .onFailure { err ->
+                    onResult?.invoke(false)
                     _errorBanner.value = extractFirestoreMessage(err, "Unable to save to library.")
                 }
         }
