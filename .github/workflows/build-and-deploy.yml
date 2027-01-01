@@ -366,14 +366,12 @@ jobs:
         run: |
           APK_SRC=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
           cp "$APK_SRC" Syncora-debug.apk
-          cp "$APK_SRC" PhaseSync-debug.apk
-          ASSETS="Syncora-debug.apk PhaseSync-debug.apk"
+          ASSETS="Syncora-debug.apk"
           PREFERRED_APK="Syncora-debug.apk"
           if [ "$REL_BUILT" = "true" ] && ls app/build/outputs/apk/release/*.apk >/dev/null 2>&1; then
             REL_SRC=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
             cp "$REL_SRC" Syncora-release.apk
-            cp "$REL_SRC" PhaseSync-release.apk
-            ASSETS="$ASSETS Syncora-release.apk PhaseSync-release.apk"
+            ASSETS="$ASSETS Syncora-release.apk"
             PREFERRED_APK="Syncora-release.apk"
           fi
           export PREFERRED_APK

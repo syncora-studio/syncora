@@ -1,6 +1,0 @@
-{
-  "name": "Syncora",
-  "description": "Synchronized watch parties with real-time telemetry, live chat, and voice intercom across Web, Android, and TV.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
