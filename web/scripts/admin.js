@@ -42,6 +42,7 @@ const state = {
   libCat: "ALL",
   chartMetric: "users",
   lastSync: 0,
+  loading: false,
 };
 
 function el(tag, className, text) {
@@ -55,6 +56,20 @@ function svg(tag, attrs = {}) {
   const node = document.createElementNS(SVG_NS, tag);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
   return node;
+}
+
+function authErrorMessage(err) {
+  const code = String(err?.code || "").toLowerCase();
+  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return "أُغلقت نافذة تسجيل الدخول قبل إكمالها. حاول مرة أخرى.";
+  if (code === "auth/unauthorized-domain") return "هذا النطاق غير مسموح به في إعدادات Firebase Authentication.";
+  if (code === "auth/network-request-failed") return "تعذّر الاتصال بالشبكة. تحقق من اتصالك وحاول مرة أخرى.";
+  if (code === "auth/too-many-requests") return "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.";
+  return err?.message || "تعذّر تسجيل الدخول.";
+}
+
+function setGateReady() {
+  $("admin-gate-loading")?.classList.add("hidden");
+  $("admin-gate-actions")?.classList.remove("hidden");
 }
 
 function toast(text) {
@@ -196,7 +211,7 @@ async function startSignIn() {
       throw err;
     }
   } catch (err) {
-    errBox.textContent = err?.message || "تعذّر تسجيل الدخول.";
+    errBox.textContent = authErrorMessage(err);
     errBox.classList.remove("hidden");
   }
 }
@@ -209,6 +224,7 @@ async function startSignOut() {
 }
 
 async function onAuthChanged(user) {
+  setGateReady();
   state.user = user;
   setAuthUi(user);
   $("admin-gate").classList.toggle("hidden", Boolean(user));
@@ -234,8 +250,12 @@ function sortNewestFirst(list) {
 }
 
 async function loadAll() {
+  if (state.loading) return;
+  state.loading = true;
   showError("");
   $("admin-loading").classList.remove("hidden");
+  const refreshBtn = $("admin-refresh-btn");
+  if (refreshBtn) refreshBtn.disabled = true;
   try {
     const [users, rooms, friendCodes] = await Promise.all([
       getCollectionDocs(["users"]),
@@ -278,7 +298,9 @@ async function loadAll() {
   } catch (err) {
     showError(err?.message || "تعذّر تحميل البيانات. تأكد من نشر قواعد firestore.rules الجديدة.");
   } finally {
+    state.loading = false;
     $("admin-loading").classList.add("hidden");
+    if (refreshBtn) refreshBtn.disabled = false;
   }
 }
 
@@ -297,8 +319,8 @@ function buildPresenceMap(codes) {
 
 function presenceForUser(u) {
   const p = state.presences[u.id];
-  const seenMs = toMs(p?.updatedAt) || toMs(u.updatedAt) || toMs(u.createdAt);
-  const stateName = presenceLabel(p?.state, toMs(p?.updatedAt));
+  const fallbackMs = toMs(u.updatedAt) || toMs(u.createdAt);
+  const stateName = p ? presenceLabel(p.state, toMs(p.updatedAt)) : fallbackMs ? "offline" : "unknown";
   return { state: stateName, lastActive: toMs(p?.updatedAt) || toMs(u.updatedAt) || 0 };
 }
 
@@ -324,6 +346,7 @@ function renderSideMeta() {
     ? "الوضع التجريبي: هذه البيانات محلية على هذا الجهاز فقط."
     : "متصل مباشرة بقاعدة بيانات Syncora.";
   $("admin-demo-exit").classList.toggle("hidden", !state.demo);
+  $("admin-env-badge").classList.toggle("hidden", !state.demo);
   $("nav-users-count").textContent = String(state.users.length);
   $("nav-rooms-count").textContent = String(state.rooms.length);
 }
@@ -542,6 +565,7 @@ function renderUsers() {
     const td = el("td");
     const btn = el("button", "adm-btn adm-btn-danger", "حذف البيانات");
     btn.type = "button";
+    btn.setAttribute("aria-label", `حذف بيانات ${name}`);
     btn.addEventListener("click", () => deleteUser(u));
     td.appendChild(btn);
     tr.appendChild(td);
@@ -558,7 +582,7 @@ function renderRooms() {
     if (!q) return true;
     return [r.id, r.title, r.hostUid, r.mediaTitle].some((v) => String(v || "").toLowerCase().includes(q));
   });
-  $("admin-rooms-count").textContent = `${rows.length} ${rows.length === 1 ? "غرفة" : "غرفة"}${q ? ` من ${state.rooms.length}` : ""}`;
+  $("admin-rooms-count").textContent = `${rows.length} ${rows.length === 1 ? "غرفة" : "غرف"}${q ? ` من ${state.rooms.length}` : ""}`;
   if (!rows.length) {
     emptyRow(tbody, 8, q ? "لا توجد نتائج مطابقة." : "لا توجد غرف.");
     return;
@@ -578,6 +602,7 @@ function renderRooms() {
     const td = el("td");
     const btn = el("button", "adm-btn adm-btn-danger", "إغلاق الغرفة");
     btn.type = "button";
+    btn.setAttribute("aria-label", `إغلاق الغرفة ${r.id}`);
     btn.addEventListener("click", () => deleteRoom(r));
     td.appendChild(btn);
     tr.appendChild(td);
@@ -624,6 +649,7 @@ function renderLibrary() {
     const td = el("td");
     const btn = el("button", "adm-btn adm-btn-danger", "حذف");
     btn.type = "button";
+    btn.setAttribute("aria-label", `حذف ${item.title || "العنصر"} من المكتبة`);
     btn.addEventListener("click", () => deleteLibraryItem(item));
     td.appendChild(btn);
     tr.appendChild(td);
@@ -783,6 +809,29 @@ function renderSettings() {
   $("settings-uid").textContent = user ? user.uid : "—";
   const admins = [...(ADMIN_EMAILS || []), ...(ADMIN_UIDS || []).map((uid) => `UID: ${uid}`)];
   $("settings-admins").textContent = admins.length ? admins.join(" · ") : "—";
+  renderSecurity();
+}
+
+function renderSecurity() {
+  const list = $("admin-security-list");
+  if (!list) return;
+  const httpsOk = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  const noindexOk = String(document.querySelector('meta[name="robots"]')?.content || "").includes("noindex");
+  const adminsOk = (ADMIN_EMAILS || []).length > 0 || (ADMIN_UIDS || []).length > 0;
+  const liveOk = !state.demo;
+  const checks = [
+    [httpsOk, "الاتصال مشفّر عبر HTTPS.", "الاتصال غير مشفّر. افتح الصفحة عبر HTTPS."],
+    [noindexOk, "الصفحة تمنع الفهرسة في محركات البحث (noindex).", "وسم noindex غير موجود في الصفحة."],
+    [adminsOk, "قائمة المدراء محددة، والباقي يُرفض.", "لم يُضف أي مدير في web/config.js."],
+    [liveOk, "البيانات الحقيقية محمية بقواعد Firestore للمدير فقط.", "وضع تجريبي: بيانات محلية فقط، والقواعد الحقيقية غير مستخدمة."],
+  ];
+  list.replaceChildren();
+  for (const [ok, good, bad] of checks) {
+    const li = el("li", `adm-security-item ${ok ? "ok" : "warn"}`);
+    li.appendChild(el("span", "adm-security-dot"));
+    li.appendChild(el("span", "", ok ? good : bad));
+    list.appendChild(li);
+  }
 }
 
 // ---------- Delete actions ----------
@@ -1030,6 +1079,7 @@ async function boot() {
   try {
     state.services = state.demo ? createDemoServices() : await loadFirebaseServices();
   } catch (err) {
+    setGateReady();
     const box = $("admin-gate-error");
     box.textContent = err?.message || "تعذّر الاتصال بخدمات Syncora.";
     box.classList.remove("hidden");

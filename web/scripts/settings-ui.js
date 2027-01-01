@@ -1,5 +1,4 @@
 import { store } from "./state.js";
-import { ADMIN_EMAILS, ADMIN_UIDS } from "../config.js";
 import { $, showToast } from "./dom.js";
 import { applyLanguage, t } from "./i18n.js";
 import { updateShieldUi } from "./media-shield.js";
@@ -82,17 +81,6 @@ function syncSettingsModalControls() {
   if ($("settings-version-val")) {
     $("settings-version-val").textContent = $("web-version-chip")?.textContent || "v1.0";
   }
-  const admin = isAdminUser();
-  $("admin-settings-section")?.classList.toggle("hidden", !admin);
-  $("admin-link")?.classList.toggle("hidden", !admin);
-}
-
-function isAdminUser() {
-  const user = store.currentUser;
-  if (!user) return false;
-  const email = String(user.email || "").toLowerCase();
-  const emails = (ADMIN_EMAILS || []).map((e) => String(e).toLowerCase());
-  return (ADMIN_UIDS || []).includes(user.uid) || emails.includes(email);
 }
 
 export function openSettingsModal() {

@@ -561,7 +561,7 @@ service cloud.firestore {
           incoming().keys().hasOnly(['senderUid', 'senderName', 'senderPhotoUrl', 'text', 'kind', 'stickerId', 'audioData', 'audioDurationMs', 'replyToId', 'replyToSender', 'replyToText', 'hasTimestamp', 'videoPositionMs', 'createdAt']) &&
           isValidMessage(incoming());
         allow update: if false;
-        allow delete: if isValidRoomCode(roomCode) && isValidId(messageId) && isAdmin() ||
+        allow delete: if (isValidRoomCode(roomCode) && isValidId(messageId) && isAdmin()) ||
           (isValidRoomCode(roomCode) && isValidId(messageId) && isRoomMember(roomCode) &&
           (existing().senderUid == request.auth.uid || isRoomHost(roomCode)));
       }
@@ -603,7 +603,7 @@ service cloud.firestore {
           incoming().keys().hasOnly(['addedByUid', 'addedByName', 'mediaUrl', 'mediaTitle', 'mediaType', 'youtubeId', 'posterUrl', 'createdAt']) &&
           isValidQueueItem(incoming());
         allow update: if false;
-        allow delete: if isValidRoomCode(roomCode) && isValidId(itemId) && isAdmin() ||
+        allow delete: if (isValidRoomCode(roomCode) && isValidId(itemId) && isAdmin()) ||
           (isValidRoomCode(roomCode) && isValidId(itemId) && isRoomMember(roomCode) &&
           (existing().addedByUid == request.auth.uid || isRoomHost(roomCode)));
       }
@@ -623,7 +623,7 @@ service cloud.firestore {
           incoming().keys().hasOnly(['fromUid', 'toUid', 'signalType', 'sdp', 'candidate', 'candidateMid', 'candidateIndex', 'createdAt']) &&
           isValidSignal(incoming());
         allow update: if false;
-        allow delete: if isValidRoomCode(roomCode) && isValidId(signalId) && isAdmin() ||
+        allow delete: if (isValidRoomCode(roomCode) && isValidId(signalId) && isAdmin()) ||
           (isValidRoomCode(roomCode) && isValidId(signalId) && isRoomMember(roomCode) &&
           (existing().toUid == request.auth.uid || existing().fromUid == request.auth.uid));
       }
@@ -640,7 +640,7 @@ service cloud.firestore {
           incoming().keys().hasOnly(['senderUid', 'senderName', 'emoji', 'label', 'mediaUrl', 'videoPositionMs', 'createdAt']) &&
           isValidRoomMoment(incoming());
         allow update: if false;
-        allow delete: if isValidRoomCode(roomCode) && isValidId(momentId) && isAdmin() ||
+        allow delete: if (isValidRoomCode(roomCode) && isValidId(momentId) && isAdmin()) ||
           (isValidRoomCode(roomCode) && isValidId(momentId) && isRoomMember(roomCode) &&
           (existing().senderUid == request.auth.uid || isRoomHost(roomCode)));
       }

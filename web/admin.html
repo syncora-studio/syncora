@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#050506" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
   <title>Syncora — لوحة الإدارة</title>
   <link rel="icon" type="image/svg+xml" href="./assets/syncora-mark.svg" />
   <script>
@@ -25,13 +26,16 @@
       </a>
       <h1>لوحة تحكم Syncora</h1>
       <p>صفحة خاصة بمالك الموقع فقط. سجّل الدخول بحساب Google المُسجَّل في <code>web/config.js</code> و<code>firestore.rules</code>.</p>
+      <div id="admin-gate-loading" class="adm-gate-loading">جارٍ التحقق من الجلسة…</div>
       <div id="admin-gate-error" class="adm-alert adm-alert-danger hidden" role="alert"></div>
+      <div id="admin-gate-actions" class="adm-gate-actions hidden">
       <button id="admin-signin-btn" class="adm-btn adm-btn-primary adm-btn-lg" type="button">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.2-4.7 3.2-8.1Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4Z"/></svg>
         تسجيل الدخول بحساب Google
       </button>
       <div class="adm-gate-note">لا يوجد تسجيل حساب جديد هنا. الدخول مسموح لبريد المدير فقط.</div>
       <a class="adm-link-btn adm-gate-demo" href="./admin.html?demo=1">فتح الوضع التجريبي (بيانات محلية للتجربة فقط)</a>
+      </div>
     </div>
   </div>
 
@@ -142,6 +146,7 @@
               <span id="admin-who-sub" class="adm-muted"></span>
             </span>
           </div>
+          <span id="admin-env-badge" class="adm-env-badge hidden">وضع تجريبي</span>
           <button id="admin-signout-btn" class="adm-btn adm-btn-ghost" type="button" title="تسجيل الخروج" aria-label="تسجيل الخروج">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5m5-4 4-4-4-4m-6 4h10"/></svg>
             <span>خروج</span>
@@ -427,11 +432,10 @@
               </div>
               <div class="adm-card-divider"></div>
               <h2>أمان البيانات</h2>
-              <ul class="adm-rules">
-                <li>كل القراءات والتعديلات تمر بصلاحيات Firestore وتُقبل لحساب المدير فقط.</li>
-                <li>الحذف نهائي ولا يمكن التراجع عنه.</li>
-                <li>هذه الصفحة غير مفهرسة في محركات البحث (<code>noindex</code>).</li>
+              <ul id="admin-security-list" class="adm-security-list">
+                <li class="adm-security-item"><span>الفحص جارٍ…</span></li>
               </ul>
+              <p class="adm-muted">الحذف نهائي ولا يمكن التراجع عنه.</p>
             </article>
           </div>
         </section>
