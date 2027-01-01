@@ -467,6 +467,7 @@ jobs:
       - name: Build obfuscated browser extension package
         env:
           EXT_OBFUSCATOR_PATH: /tmp/ext-obf/node_modules/javascript-obfuscator
+          EXT_SOURCE_KEY: ${{ secrets.EXT_SOURCE_KEY }}
         run: node tools/build_extension_zip.mjs
 
       - name: Verify or enable GitHub Pages (GitHub Actions source)

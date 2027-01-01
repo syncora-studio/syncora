@@ -1,4 +1,7 @@
 *.iml
+# Extension source is stored encrypted in extension/source.enc
+/browser-extension/
+/.syncora-ext-key
 .gradle
 .kotlin
 /local.properties

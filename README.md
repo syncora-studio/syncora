@@ -62,11 +62,18 @@ Requirements: Android Studio, the SDK version declared in `app/build.gradle.kts`
 
 ### Browser extension (Chrome · Edge · Brave)
 
-1. Open `chrome://extensions` or `edge://extensions`.
-2. Enable **Developer mode**.
-3. Click **Load unpacked** and select `browser-extension/`.
+1. Download `web/browser-extension.zip` (or the button on the website) and unzip it.
+2. Open `chrome://extensions` or `edge://extensions`.
+3. Enable **Developer mode**, click **Load unpacked** and select the unzipped folder.
 
-See the [extension guide](./browser-extension/README.md).
+The extension source is **not public**. The repository stores only the encrypted bundle `extension/source.enc`; CI decrypts it with the `EXT_SOURCE_KEY` secret and publishes an obfuscated build. To work on it locally:
+
+```bash
+export EXT_SOURCE_KEY=<secret>
+node tools/extension_source_crypto.mjs unpack   # writes browser-extension/ (git-ignored)
+node tools/build_extension_zip.mjs              # rebuilds web/browser-extension.zip
+node tools/extension_source_crypto.mjs pack     # re-encrypt after edits
+```
 
 ### Admin console (`/admin.html`)
 
@@ -111,7 +118,8 @@ Adds video metadata, stream probing and short-lived TURN credentials. Setup is i
 ```text
 app/                 Android client (Kotlin, Compose, Media3)
 web/                 Static web app: scripts, styles, assets, tests, video lab
-browser-extension/   Manifest V3 video explorer
+browser-extension/   Manifest V3 source (local only, git-ignored; encrypted in extension/source.enc)
+extension/           Encrypted extension source bundle
 cloudflare-worker/   Optional metadata and TURN service
 docs/                Architecture, design system, blueprint
 assets/brand/        Logo and banner

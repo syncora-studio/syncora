@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Zero-dependency builder for Syncora Video Explorer (MV3 Chrome/Edge extension).
-// 1. Generates crisp PNG icons (16/48/128) in browser-extension/icons/
-// 2. Minifies & applies MV3-compliant safe obfuscation (comment/whitespace stripping
-//    + hex/unicode string literal encoding — no eval, no remote code, store-safe)
-// 3. Verifies every generated JS file with `node --check`
-// 4. Packages files with manifest.json at ZIP ROOT into web/browser-extension.zip
+// Builder for Syncora Video Explorer (MV3 Chrome/Edge extension).
+// 1. Reads the extension source from EXT_SRC_DIR, or a local browser-extension/
+//    folder, or the encrypted bundle extension/source.enc (EXT_SOURCE_KEY).
+// 2. Generates crisp PNG icons (16/48/128)
+// 3. Obfuscates all JS with javascript-obfuscator (no eval, no remote code)
+// 4. Verifies every generated JS file with `node --check`
+// 5. Packages files with manifest.json at ZIP ROOT into web/browser-extension.zip
 
 import fs from "node:fs";
 import path from "node:path";
@@ -12,11 +13,25 @@ import os from "node:os";
 import zlib from "node:zlib";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
+import { unpackToDir } from "./extension_source_crypto.mjs";
 
 const ROOT = process.cwd();
-const SRC_DIR = path.join(ROOT, "browser-extension");
-const ICONS_DIR = path.join(SRC_DIR, "icons");
+const LOCAL_SRC_DIR = path.join(ROOT, "browser-extension");
+const ENC_SOURCE = path.join(ROOT, "extension", "source.enc");
 const OUT_ZIP = path.join(ROOT, "web", "browser-extension.zip");
+
+function resolveSourceDir() {
+  const envDir = String(process.env.EXT_SRC_DIR || "").trim();
+  if (envDir) return { dir: path.resolve(envDir), cleanup: null };
+  if (fs.existsSync(path.join(LOCAL_SRC_DIR, "manifest.json"))) return { dir: LOCAL_SRC_DIR, cleanup: null };
+  if (fs.existsSync(ENC_SOURCE)) {
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), "syncora-src-"));
+    unpackToDir(ENC_SOURCE, temp);
+    console.log("Decrypted extension source from extension/source.enc.");
+    return { dir: temp, cleanup: () => fs.rmSync(temp, { recursive: true, force: true }) };
+  }
+  throw new Error("Extension source not found. Add browser-extension/ locally or set EXT_SOURCE_KEY for the encrypted bundle.");
+}
 
 // --- Pure Node PNG generator (Syncora dark glass + glowing emerald play mark) ---
 function crc32(buf) {
@@ -323,18 +338,27 @@ const OBFUSCATOR_OPTIONS = {
   identifierNamesGenerator: "hexadecimal",
   renameGlobals: false,
   stringArray: true,
-  stringArrayEncoding: ["base64"],
-  stringArrayThreshold: 0.75,
+  stringArrayEncoding: ["rc4"],
+  stringArrayThreshold: 0.95,
   stringArrayRotate: true,
   stringArrayShuffle: true,
+  stringArrayIndexShift: true,
+  stringArrayWrappersCount: 3,
+  stringArrayWrappersType: "function",
+  stringArrayCallsTransform: true,
+  stringArrayCallsTransformThreshold: 0.8,
+  stringArrayWrappersChainedCalls: true,
   splitStrings: true,
-  splitStringsChunkLength: 6,
+  splitStringsChunkLength: 4,
   controlFlowFlattening: true,
-  controlFlowFlatteningThreshold: 0.4,
-  deadCodeInjection: false,
-  selfDefending: false,
+  controlFlowFlatteningThreshold: 0.7,
+  deadCodeInjection: true,
+  deadCodeInjectionThreshold: 0.35,
+  numbersToExpressions: true,
+  transformObjectKeys: true,
+  selfDefending: true,
   debugProtection: false,
-  disableConsoleOutput: false,
+  disableConsoleOutput: true,
   unicodeEscapeSequence: false,
 };
 
@@ -372,19 +396,13 @@ function obfuscateJs(raw, obfuscator) {
 }
 
 function build() {
-  fs.mkdirSync(ICONS_DIR, { recursive: true });
-  for (const size of [16, 48, 128]) {
-    fs.writeFileSync(path.join(ICONS_DIR, `icon${size}.png`), renderIconPng(size));
-  }
-
   const stage = fs.mkdtempSync(path.join(os.tmpdir(), "syncora-ext-"));
+  const source = resolveSourceDir();
+  const SRC_DIR = source.dir;
   try {
     fs.mkdirSync(path.join(stage, "icons"), { recursive: true });
     for (const size of [16, 48, 128]) {
-      fs.copyFileSync(
-        path.join(ICONS_DIR, `icon${size}.png`),
-        path.join(stage, "icons", `icon${size}.png`)
-      );
+      fs.writeFileSync(path.join(stage, "icons", `icon${size}.png`), renderIconPng(size));
     }
 
     // Minify manifest JSON
@@ -423,6 +441,7 @@ function build() {
     console.log(`Built ${path.relative(ROOT, OUT_ZIP)} (${stat.size} bytes)`);
   } finally {
     fs.rmSync(stage, { recursive: true, force: true });
+    if (source.cleanup) source.cleanup();
   }
 }
 
