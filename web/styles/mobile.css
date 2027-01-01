@@ -1,4 +1,10 @@
 .mobile-nav { display: none; }
+@media (max-width: 700px) {
+  /* Light phone layout for old and small devices: remove decorative previews. */
+  #auth-view .nx-hero-screen,
+  #auth-view .nx-visual { display: none !important; }
+  #auth-view .nx-hero-inner { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 960px) {
   .mobile-nav { display: block; position: relative; }
   .mobile-nav summary {

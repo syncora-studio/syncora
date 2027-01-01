@@ -1,0 +1,48 @@
+/* Syncora — light TV mode (html[data-tv-mode="true"]) and low-end device trims.
+ * Keeps every feature (sign in, lobby, rooms, player) and removes heavy decoration. */
+
+/* TV: hide marketing sections and decorative art; keep the app core. */
+html[data-tv-mode="true"] #auth-view #features,
+html[data-tv-mode="true"] #auth-view #experience,
+html[data-tv-mode="true"] #auth-view #download,
+html[data-tv-mode="true"] #auth-view .nx-hero-screen,
+html[data-tv-mode="true"] .ad-slot,
+html[data-tv-mode="true"] .studio-footer {
+  display: none !important;
+}
+
+html[data-tv-mode="true"] #auth-view .nx-hero {
+  min-height: calc(100vh - 88px);
+  min-height: calc(100dvh - 88px);
+}
+
+html[data-tv-mode="true"] *,
+html[data-tv-mode="true"] *::before,
+html[data-tv-mode="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-tv-mode="true"] .cp-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Skip heavy glass blur and big shadows on TV boxes (slow GPUs). */
+html[data-tv-mode="true"] .studio-header,
+html[data-tv-mode="true"] .topbar,
+html[data-tv-mode="true"] .modal-card,
+html[data-tv-mode="true"] .room-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+/* Below-the-fold landing sections do not block first paint. */
+#auth-view #features,
+#auth-view #experience,
+#auth-view #download {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}

@@ -10,44 +10,8 @@
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // 1. Cold-boot animated splash reveal
-  function runSplash() {
-    const splash = document.getElementById("cp-splash");
-    if (!splash) return;
-
-    let seen = false;
-    try {
-      seen = window.sessionStorage.getItem("syncora_splash_seen") === "1";
-    } catch (_) {}
-
-    if (prefersReduced || seen) {
-      splash.remove();
-      document.documentElement.classList.add("cp-ready");
-      return;
-    }
-    try {
-      window.sessionStorage.setItem("syncora_splash_seen", "1");
-    } catch (_) {}
-
-    let dismissed = false;
-    const dismiss = () => {
-      if (dismissed) return;
-      dismissed = true;
-      splash.classList.add("cp-splash-exit");
-      document.documentElement.classList.add("cp-ready");
-      window.setTimeout(() => splash.remove(), 420);
-    };
-
-    const timer = window.setTimeout(dismiss, 850);
-    const skip = () => {
-      window.clearTimeout(timer);
-      dismiss();
-    };
-    splash.addEventListener("click", skip, { once: true });
-    splash.addEventListener("touchend", skip, { once: true, passive: true });
-    splash.addEventListener("wheel", skip, { once: true, passive: true });
-    document.addEventListener("keydown", skip, { once: true });
-  }
+  // 1. Brand entrance flag (no blocking splash overlay).
+  document.documentElement.classList.add("cp-ready");
 
   // 2. Staggered IntersectionObserver reveals for landing sections & room cards
   function setupReveals() {
@@ -162,7 +126,6 @@
     activate(defaultDevice);
   }
 
-  runSplash();
   const boot = () => {
     setupReveals();
     setupHeroPreviewClock();

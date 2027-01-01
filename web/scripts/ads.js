@@ -194,7 +194,7 @@ function renderAds(config) {
       return;
     }
     const slotId = String(slots[placement] || "").trim();
-    if (client && slotId && adsConsent() !== "denied") {
+    if (client && slotId && adsConsent() === "granted") {
       mountAdsense(slot, client, slotId);
     } else if (config.houseAds !== false) {
       mountHouseAd(slot, placement);

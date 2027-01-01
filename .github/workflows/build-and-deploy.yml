@@ -24,6 +24,9 @@ jobs:
         with:
           node-version: "24"
 
+      - name: Build web CSS bundle
+        run: node tools/build_web_css.mjs
+
       - name: Validate JavaScript module syntax
         run: |
           while IFS= read -r -d '' f; do
@@ -456,6 +459,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+
+      - name: Build web CSS bundle
+        run: node tools/build_web_css.mjs
 
       - name: Verify or enable GitHub Pages (GitHub Actions source)
         env:
