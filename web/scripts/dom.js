@@ -213,7 +213,7 @@ export function compressAvatarFileToDataUrl(file) {
       const img = new Image();
       img.onerror = () => reject(new Error("Invalid image file."));
       img.onload = () => {
-        const size = 128;
+        const size = 112;
         const canvas = document.createElement("canvas");
         canvas.width = size;
         canvas.height = size;
@@ -222,8 +222,8 @@ export function compressAvatarFileToDataUrl(file) {
         const sx = (img.width - minDim) / 2;
         const sy = (img.height - minDim) / 2;
         ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.76);
-        if (dataUrl.length > 135000) {
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+        if (dataUrl.length > 45000) {
           reject(new Error("Image too large. Choose a smaller photo."));
           return;
         }

@@ -179,10 +179,14 @@ export async function upsertUserProfile(lastRoomCode = null) {
 
 async function saveUserProfile({ displayNameRaw, bioRaw, usernameRaw, photoRaw, tiktokRaw, youtubeRaw, instagramRaw, completed = true }) {
   if (!store.currentUser) return;
-  const { doc, serverTimestamp, updateDoc } = store.fsApi;
+  const { doc, serverTimestamp, setDoc, updateDoc } = store.fsApi;
   const nextName = String(displayNameRaw || "").trim().slice(0, 60);
   const nextBio = String(bioRaw || "").trim().slice(0, 160);
-  const nextUsername = sanitizeUsernameValue(usernameRaw);
+  const rawUsername = String(usernameRaw || "").trim().replace(/^@+/, "");
+  if (rawUsername && !/^[a-z0-9._]{3,30}$/i.test(rawUsername)) {
+    throw new Error("Username must be 3-30 characters: letters, numbers, dot or underscore.");
+  }
+  const nextUsername = sanitizeUsernameValue(rawUsername);
   const nextPhoto = sanitizeAvatarValue(photoRaw ?? store.userProfile?.photoUrl ?? photoUrl());
   const nextTiktok = String(tiktokRaw || "").trim().slice(0, 120);
   const nextYoutube = String(youtubeRaw || "").trim().slice(0, 120);
@@ -202,7 +206,14 @@ async function saveUserProfile({ displayNameRaw, bioRaw, usernameRaw, photoRaw, 
     friendCode,
     updatedAt: serverTimestamp(),
   };
-  await updateDoc(ref, payload);
+  try {
+    await updateDoc(ref, payload);
+  } catch (err) {
+    // The profile document can be missing when the first sync failed.
+    if (!String(err?.code || "").includes("not-found")) throw err;
+    const created = { userId: store.currentUser.uid, ...payload, createdAt: serverTimestamp() };
+    await setDoc(ref, created);
+  }
   store.userProfile = { ...(store.userProfile || {}), ...payload };
   await syncFriendCodeEntry(
     friendCode, nextName, nextPhoto, nextBio,
@@ -280,8 +291,49 @@ function updateFriendPresenceLabels() {
   });
 }
 
+// Friends keep a copy of the profile at add time. The presence listener already
+// reads the friendCodes document, so use it to refresh stale names and photos.
+function syncFriendProfileFromCode(code, data) {
+  if (!store.currentUser || !data) return;
+  const next = {
+    displayName: String(data.displayName || "").trim().slice(0, 60),
+    photoUrl: sanitizeAvatarValue(data.photoUrl || ""),
+    bio: String(data.bio || "").trim().slice(0, 160),
+    username: sanitizeUsernameValue(data.username || ""),
+    tiktok: String(data.tiktok || "").trim().slice(0, 120),
+    youtube: String(data.youtube || "").trim().slice(0, 120),
+    instagram: String(data.instagram || "").trim().slice(0, 120),
+  };
+  if (!next.displayName) delete next.displayName;
+  let changed = false;
+  const { doc, updateDoc, serverTimestamp } = store.fsApi;
+  for (const friend of store.friendsList) {
+    if (normalizeFriendCode(friend.friendCode || "") !== code) continue;
+    if (data.userId && friend.friendUid && data.userId !== friend.friendUid) continue;
+    const patch = {};
+    for (const [key, value] of Object.entries(next)) {
+      if (String(friend[key] || "") !== value) patch[key] = value;
+    }
+    if (!Object.keys(patch).length) continue;
+    Object.assign(friend, patch);
+    changed = true;
+    Promise.resolve(
+      updateDoc(doc(store.db, "users", store.currentUser.uid, "friends", friend.friendUid), {
+        ...patch,
+        updatedAt: serverTimestamp(),
+      })
+    ).catch(() => {});
+  }
+  if (!changed) return;
+  renderFriendsList();
+  if (friendSheetUid && !$("friend-profile-modal")?.classList.contains("hidden")) {
+    openFriendProfile(friendSheetUid);
+  }
+}
+
 export function syncFriendPresence() {
-  if (store.lobbyTab !== "friends" || !store.currentUser || !store.db) {
+  const lobbyVisible = !$("lobby-view")?.classList.contains("hidden");
+  if (!lobbyVisible || !store.currentUser || !store.db) {
     clearFriendPresence();
     return;
   }
@@ -300,6 +352,7 @@ export function syncFriendPresence() {
     if (presenceSubscriptions.has(code)) continue;
     const unsubscribe = onSnapshot(doc(store.db, "friendCodes", code), (snap) => {
       const data = snap.data() || {};
+      syncFriendProfileFromCode(code, data);
       friendPresence.set(code, {
         state: data.presenceState,
         updatedAt: data.presenceUpdatedAt?.toMillis?.() || 0,
@@ -498,9 +551,21 @@ export function openFriendProfile(friendUid) {
   $("friend-profile-done-btn")?.focus({ preventScroll: true });
 }
 
+let addFriendInFlight = false;
+
 async function addFriendByCode(rawCode) {
+  if (addFriendInFlight) return;
   showErrorBox("friends-error", "");
   if (!store.currentUser) return;
+  addFriendInFlight = true;
+  try {
+    await addFriendByCodeInner(rawCode);
+  } finally {
+    addFriendInFlight = false;
+  }
+}
+
+async function addFriendByCodeInner(rawCode) {
   const { doc, getDoc, serverTimestamp, setDoc, updateDoc } = store.fsApi;
   const code = normalizeFriendCode(rawCode);
   if (code.length < 6 || code.length > 8) {
@@ -525,9 +590,9 @@ async function addFriendByCode(rawCode) {
   const fSnap = await getDoc(fRef);
   const basePayload = {
     friendCode: code,
-    displayName: String(entry.displayName || "Friend").slice(0, 60),
+    displayName: String(entry.displayName || "Friend").trim().slice(0, 60) || "Friend",
     photoUrl: sanitizeAvatarValue(entry.photoUrl || ""),
-    bio: String(entry.bio || "").slice(0, 160),
+    bio: String(entry.bio || "").trim().slice(0, 160),
     username: sanitizeUsernameValue(entry.username || ""),
     tiktok: String(entry.tiktok || "").trim().slice(0, 120),
     youtube: String(entry.youtube || "").trim().slice(0, 120),
@@ -817,6 +882,7 @@ export function initFriendsProfileBindings() {
   $("profile-photo-file")?.addEventListener("change", async (e) => {
     const file = e.target?.files?.[0];
     if (!file) return;
+    e.target.value = "";
     showErrorBox("profile-error", "");
     try {
       pendingProfilePhoto = await compressAvatarFileToDataUrl(file);
@@ -861,6 +927,9 @@ export function initFriendsProfileBindings() {
     }
   });
   $("profile-save-btn")?.addEventListener("click", async () => {
+    const saveBtn = $("profile-save-btn");
+    if (saveBtn?.disabled) return;
+    if (saveBtn) saveBtn.disabled = true;
     showErrorBox("profile-error", "");
     try {
       await saveUserProfile({
@@ -878,6 +947,8 @@ export function initFriendsProfileBindings() {
       showToast("Profile saved");
     } catch (err) {
       showErrorBox("profile-error", err?.message || "Unable to save profile.");
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
     }
   });
   $("add-friend-btn")?.addEventListener("click", () => {

@@ -56,11 +56,11 @@ function getTutorialSteps() {
 }
 
 export function showView(view) {
-  if (view !== "lobby") clearFriendPresence();
-  else syncFriendPresence();
   $("auth-view")?.classList.toggle("hidden", view !== "auth");
   $("lobby-view")?.classList.toggle("hidden", view !== "lobby");
   $("room-view")?.classList.toggle("hidden", view !== "room");
+  if (view !== "lobby") clearFriendPresence();
+  else syncFriendPresence();
   document.body.classList.toggle("in-room-view", view === "room");
   window.dispatchEvent(new CustomEvent("phasesync:viewchange", { detail: { view } }));
 }
