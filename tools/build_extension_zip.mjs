@@ -334,7 +334,10 @@ function minifyHtml(src) {
 // Output stays MV3 CSP-safe: no eval, no remote code.
 const OBFUSCATOR_OPTIONS = {
   compact: true,
-  target: "browser",
+  // "browser" injects Function("return this") with a `window` fallback. MV3 CSP
+  // blocks Function in the service worker, and `window` is undefined there, so
+  // background.js crashed on load. "browser-no-eval" avoids the eval entirely.
+  target: "browser-no-eval",
   identifierNamesGenerator: "hexadecimal",
   renameGlobals: false,
   stringArray: true,
