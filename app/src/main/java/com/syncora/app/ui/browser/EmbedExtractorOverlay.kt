@@ -44,6 +44,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -152,11 +153,10 @@ fun EmbedExtractorOverlay(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(420.dp)
                 .liquidGlass(RoundedCornerShape(24.dp), elevated = true)
                 .testTag("embed_extractor_overlay")
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -232,11 +232,11 @@ fun EmbedExtractorOverlay(
                     )
                 }
 
+                // Hidden off-layout WebView: runs the player and sniffer without a black panel.
                 Box(
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .background(Color.Black)
+                        .size(1.dp)
+                        .alpha(0f)
                 ) {
                     AndroidView(
                         factory = { ctx ->
@@ -444,14 +444,14 @@ fun EmbedExtractorOverlay(
                                         view?.postDelayed({
                                             view.evaluateJavascript("if(typeof window.__syncoraTriggerEmbedPlay==='function')window.__syncoraTriggerEmbedPlay();", null)
                                             view.evaluateJavascript("if(typeof window.__syncoraForceScan==='function')window.__syncoraForceScan();", null)
-                                        }, 700L)
+                                        }, 200L)
                                         view?.postDelayed({
                                             view.evaluateJavascript("if(typeof window.__syncoraTriggerEmbedPlay==='function')window.__syncoraTriggerEmbedPlay();", null)
                                             view.evaluateJavascript("if(typeof window.__syncoraForceScan==='function')window.__syncoraForceScan();", null)
                                             if (!extractedOnce.get()) {
                                                 statusText = "Tap Play inside player if needed"
                                             }
-                                        }, 2200L)
+                                        }, 900L)
                                     }
                                 }
 
