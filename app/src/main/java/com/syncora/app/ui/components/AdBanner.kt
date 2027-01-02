@@ -38,21 +38,30 @@ fun LobbyAdBanner(
 
     val context = LocalContext.current
     val adView = remember(unitId) {
-        MobileAds.initialize(context) {}
-        AdView(context).apply {
-            adUnitId = unitId
-            setAdSize(AdSize.BANNER)
-            loadAd(AdRequest.Builder().build())
-        }
-    }
+        // AdMob / Google Play Services may be missing (e.g. some TV boxes and
+        // de-Googled phones). Never let ad setup crash the lobby.
+        runCatching {
+            MobileAds.initialize(context) {}
+            AdView(context).apply {
+                adUnitId = unitId
+                setAdSize(AdSize.BANNER)
+                loadAd(AdRequest.Builder().build())
+            }
+        }.getOrNull()
+    } ?: return
     DisposableEffect(adView) {
-        onDispose { adView.destroy() }
+        onDispose { runCatching { adView.destroy() } }
     }
     AndroidView(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(14.dp)),
-        factory = { ctx -> FrameLayout(ctx).apply { addView(adView) } }
+        factory = { ctx ->
+            FrameLayout(ctx).apply {
+                (adView.parent as? android.view.ViewGroup)?.removeView(adView)
+                addView(adView)
+            }
+        }
     )
 }
