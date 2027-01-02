@@ -53,6 +53,7 @@ import coil.compose.AsyncImage
 import com.syncora.app.R
 import com.syncora.app.data.MediaUrlParser
 import com.syncora.app.data.QueueItem
+import com.syncora.app.ui.components.PosterImage
 import com.syncora.app.ui.components.StatusPill
 import com.syncora.app.ui.theme.MonoMicroLabel
 import com.syncora.app.ui.theme.MonoReadoutSmall
@@ -134,7 +135,7 @@ fun QueuePanel(
                         contentAlignment = Alignment.Center
                     ) {
                         if (thumb != null) {
-                            AsyncImage(
+                            PosterImage(
                                 model = thumb,
                                 contentDescription = item.mediaTitle,
                                 contentScale = ContentScale.Crop,

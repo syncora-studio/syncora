@@ -80,6 +80,7 @@ import coil.compose.AsyncImage
 import com.syncora.app.R
 import com.syncora.app.data.MediaSourceType
 import com.syncora.app.data.MediaUrlParser
+import com.syncora.app.ui.components.PosterImage
 import com.syncora.app.ui.components.liquidGlass
 import com.syncora.app.ui.components.tvFocusHalo
 import com.syncora.app.ui.theme.DiscordGreen
@@ -556,7 +557,7 @@ private fun VideoExplorerCard(
                 contentAlignment = Alignment.Center
             ) {
                 if (posterUrl.isNotBlank()) {
-                    AsyncImage(
+                    PosterImage(
                         model = posterUrl,
                         contentDescription = stream.media.suggestedTitle,
                         contentScale = ContentScale.Crop,

@@ -5,6 +5,7 @@ import {
   $,
   el,
   resolvedPosterUrl,
+  safePosterUrl,
   formatTimecode,
   normalizeFriendCode,
   generateFriendCode,
@@ -674,7 +675,7 @@ export async function recordWatchHistory(room) {
     const hRef = doc(store.db, "users", store.currentUser.uid, "history", entryId);
     const snap = await getDoc(hRef);
     const poster = resolvedPosterUrl(room);
-    const safePoster = poster && poster.length >= 8 ? poster.slice(0, 1000) : "";
+    const safePoster = safePosterUrl(poster);
     const pos = Math.max(0, Math.min(86400000, Math.round(Number(room.positionMs) || 0)));
     const mutablePayload = {
       title: String(room.mediaTitle || room.title || "Watch Party").slice(0, 120),

@@ -45,17 +45,8 @@ internal class RepositorySupport(val db: FirebaseFirestore) {
     fun normalizeFriendCode(raw: String): String =
         raw.trim().uppercase(Locale.ROOT).filter { it in 'A'..'Z' || it in '0'..'9' }.take(8)
 
-    fun sanitizePosterUrl(rawPoster: String, parsed: ParsedMedia): String {
-        val trimmed = rawPoster.trim()
-        if (trimmed.isNotEmpty() && (trimmed.startsWith("https://") || trimmed.startsWith("http://"))) {
-            return trimmed.take(1000)
-        }
-        return if (parsed.type == MediaSourceType.YOUTUBE && parsed.youtubeId.isNotBlank()) {
-            MediaUrlParser.youtubeThumbnailUrl(parsed.youtubeId).orEmpty().take(1000)
-        } else {
-            ""
-        }
-    }
+    fun sanitizePosterUrl(rawPoster: String, parsed: ParsedMedia): String =
+        SmartPoster.sanitize(rawPoster, parsed)
 
     fun logStreamErrorIfActive(
         error: Throwable,

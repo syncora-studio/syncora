@@ -1,7 +1,8 @@
 import { store, actions, displayName, photoUrl } from "./state.js";
 import { parseRoomInvite } from "./invite-code.js";
 import { QUICK_PRESETS } from "./content.js";
-import { $, el, resolvedPosterUrl, normalizeCode, generateRoomCode, safeHttpUrl, showToast, showErrorBox } from "./dom.js";
+import { $, el, resolvedPosterUrl, normalizeCode, generateRoomCode, safeHttpUrl, safePosterUrl, showToast, showErrorBox } from "./dom.js";
+import { resolveSmartPoster } from "./poster-capture.js";
 import { t } from "./i18n.js";
 import { parseMediaUrl } from "./media-shield.js";
 import { clearVoiceBlobCache, cancelVoiceNoteRecording, stopVoiceNotePlayback } from "./voice-notes.js";
@@ -879,7 +880,10 @@ export function initLobbyAndRoomBindings() {
       const rawUrl = ($("create-url-input")?.value || "").trim();
       const rawPoster = ($("create-poster-input")?.value || "").trim();
       const parsed = rawUrl ? parseMediaUrl(rawUrl) : null;
-      const posterUrl = safeHttpUrl(rawPoster) || (parsed?.youtubeId ? `https://img.youtube.com/vi/${parsed.youtubeId}/hqdefault.jpg` : "");
+      let posterUrl = safePosterUrl(rawPoster) || (parsed?.youtubeId ? `https://img.youtube.com/vi/${parsed.youtubeId}/hqdefault.jpg` : "");
+      if (!posterUrl && parsed) {
+        posterUrl = await resolveSmartPoster({ title, mediaUrl: parsed.normalizedUrl });
+      }
       const code = await allocateRoomCode();
 
       await setDoc(doc(store.db, "rooms", code), {
@@ -890,7 +894,7 @@ export function initLobbyAndRoomBindings() {
         mediaTitle: parsed ? parsed.suggestedTitle : "",
         mediaType: parsed ? parsed.type : "NONE",
         youtubeId: parsed ? parsed.youtubeId : "",
-        posterUrl: posterUrl.slice(0, 1000),
+        posterUrl,
         playing: false,
         positionMs: 0,
         playbackRate: 1.0,

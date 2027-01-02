@@ -77,8 +77,24 @@ export function extractYouTubeIdFromUrl(raw) {
   return "";
 }
 
+export const POSTER_DATA_URL_MAX = 140000;
+
+export function isPosterDataUrl(raw) {
+  const s = String(raw || "").trim();
+  return s.length > 0 && s.length <= POSTER_DATA_URL_MAX &&
+    /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+}
+
+// Poster/cover value: an http(s) URL (max 1000 chars) or a small compressed data URL.
+export function safePosterUrl(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (isPosterDataUrl(s)) return s;
+  return safeHttpUrl(s).slice(0, 1000);
+}
+
 export function resolvedPosterUrl(item) {
-  const explicit = safeHttpUrl(item?.posterUrl || "");
+  const explicit = safePosterUrl(item?.posterUrl || "");
   if (explicit) return explicit;
   const ytId = /^[a-zA-Z0-9_-]{11}$/.test(item?.youtubeId || "")
     ? item.youtubeId

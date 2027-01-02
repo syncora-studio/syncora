@@ -55,6 +55,7 @@ import com.syncora.app.ui.components.CoordinateGridOverlay
 import com.syncora.app.ui.components.EmbedRoomWebViewPlayer
 import com.syncora.app.ui.components.ExoSyncPlayer
 import com.syncora.app.ui.components.PlayerCommand
+import com.syncora.app.ui.components.PosterImage
 import com.syncora.app.ui.components.StatusPill
 import com.syncora.app.ui.components.YouTubeSyncPlayer
 import com.syncora.app.ui.components.liquidGlass
@@ -184,7 +185,7 @@ internal fun VideoStage(
                     Box(modifier = emptyMod, contentAlignment = Alignment.Center) {
                         val poster = room?.resolvedPosterUrl.orEmpty()
                         if (poster.isNotBlank()) {
-                            AsyncImage(
+                            PosterImage(
                                 model = poster,
                                 contentDescription = room?.mediaTitle,
                                 contentScale = ContentScale.Crop,

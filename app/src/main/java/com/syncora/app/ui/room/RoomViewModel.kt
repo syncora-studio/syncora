@@ -17,6 +17,7 @@ import com.syncora.app.data.QueueItem
 import com.syncora.app.data.RoomMessage
 import com.syncora.app.data.RoomMoment
 import com.syncora.app.data.RoomRepository
+import com.syncora.app.data.SmartPoster
 import com.syncora.app.data.SyncDiagnosticsRecorder
 import com.syncora.app.data.SyncDiagnosticsSnapshot
 import com.syncora.app.data.SyncLockStatus
@@ -534,7 +535,12 @@ class RoomViewModel(
         lastAppliedSeq = nextSeq
         isNudgingRate = false
         viewModelScope.launch {
-            val res = repository.loadMedia(roomCode, parsed, nextSeq, autoPlay = true, posterUrl = posterUrl)
+            val resolvedPoster = SmartPoster.resolve(
+                customTitle.ifBlank { parsed.suggestedTitle },
+                parsed.normalizedUrl,
+                posterUrl
+            )
+            val res = repository.loadMedia(roomCode, parsed, nextSeq, autoPlay = true, posterUrl = resolvedPoster)
             onResult(res)
             res.onSuccess {
                 _toastMessage.value = "Loaded ${parsed.suggestedTitle}"
@@ -544,7 +550,7 @@ class RoomViewModel(
                     mediaTitle = parsed.suggestedTitle,
                     mediaType = parsed.type.wire,
                     youtubeId = parsed.youtubeId,
-                    posterUrl = posterUrl
+                    posterUrl = resolvedPoster
                 )
                 lastRecordedHistoryKey = "${parsed.type.wire}|${parsed.youtubeId}|${parsed.normalizedUrl}"
                 repository.recordWatchHistory(snapshotRoom, 0L)
@@ -567,7 +573,12 @@ class RoomViewModel(
             return
         }
         viewModelScope.launch {
-            val res = repository.addToQueue(roomCode, parsed, posterUrl)
+            val resolvedPoster = SmartPoster.resolve(
+                customTitle.ifBlank { parsed.suggestedTitle },
+                parsed.normalizedUrl,
+                posterUrl
+            )
+            val res = repository.addToQueue(roomCode, parsed, resolvedPoster)
             onResult(res)
             res.onSuccess {
                 _toastMessage.value = "Queued ${parsed.suggestedTitle}"
@@ -593,7 +604,8 @@ class RoomViewModel(
         note: String
     ) {
         viewModelScope.launch {
-            repository.addLibraryItem(title, url, posterUrl, category, note)
+            val resolvedPoster = SmartPoster.resolve(title, url, posterUrl)
+            repository.addLibraryItem(title, url, resolvedPoster, category, note)
                 .onSuccess { _toastMessage.value = "Saved to Library" }
                 .onFailure { err ->
                     _toastMessage.value = extractFirestoreMessage(err, "Failed to save to library.")

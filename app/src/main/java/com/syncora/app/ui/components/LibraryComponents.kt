@@ -339,7 +339,7 @@ private fun LibraryPosterCard(
                 contentAlignment = Alignment.Center
             ) {
                 if (poster.isNotBlank()) {
-                    AsyncImage(
+                    PosterImage(
                         model = poster,
                         contentDescription = item.title,
                         contentScale = ContentScale.Crop,

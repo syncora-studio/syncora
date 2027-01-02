@@ -127,6 +127,7 @@ import com.syncora.app.auth.findActivity
 import com.syncora.app.data.MediaSourceType
 import com.syncora.app.data.MediaUrlParser
 import com.syncora.app.data.ParsedMedia
+import com.syncora.app.data.SmartPoster
 import com.syncora.app.ui.components.liquidGlass
 import com.syncora.app.ui.components.tvFocusHalo
 import com.syncora.app.ui.theme.DiscordGreen
@@ -135,6 +136,8 @@ import com.syncora.app.ui.theme.GlassDarkSurface
 import androidx.compose.runtime.derivedStateOf
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
@@ -188,6 +191,41 @@ fun MediaBrowserScreen(
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var webViewGeneration by remember { mutableIntStateOf(0) }
     val diagEntries by BrowserDiagnosticLog.entries.collectAsStateWithLifecycle()
+
+    // Grabs the current frame of the page's video as a compressed JPEG data URL.
+    val captureVideoFrame: suspend () -> String = {
+        val wv = webViewRef
+        if (wv == null) "" else suspendCancellableCoroutine { cont ->
+            runCatching {
+                wv.evaluateJavascript(VIDEO_FRAME_CAPTURE_JS) { raw ->
+                    val decoded = runCatching {
+                        val t = raw?.trim().orEmpty()
+                        if (t.isEmpty() || t == "null") "" else if (t.startsWith("\"") && t.endsWith("\"")) {
+                            org.json.JSONTokener(t).nextValue() as? String ?: ""
+                        } else t
+                    }.getOrDefault("")
+                    if (cont.isActive) cont.resume(decoded)
+                }
+            }.onFailure { if (cont.isActive) cont.resume("") }
+        }
+    }
+    // Smart cover: keep an existing poster, otherwise anime cover by title, then a captured frame.
+    val smartPosterFor: suspend (String, String, String) -> String = { title, url, poster ->
+        if (poster.isNotBlank()) {
+            poster
+        } else {
+            val frame = runCatching { captureVideoFrame() }.getOrNull().orEmpty()
+            SmartPoster.resolve(title, url, "") { frame.ifBlank { null } }
+        }
+    }
+    val saveToLibrarySmart: ((String, String, String, (Boolean) -> Unit) -> Unit)? = onSaveToLibrary?.let { saveFn ->
+        { title, url, poster, onResult ->
+            scope.launch {
+                val finalPoster = runCatching { smartPosterFor(title, url, poster) }.getOrDefault(poster)
+                saveFn(title, url, finalPoster, onResult)
+            }
+        }
+    }
 
     val prefs = remember(context) {
         context.getSharedPreferences("syncora_browser_prefs", android.content.Context.MODE_PRIVATE)
@@ -685,42 +723,46 @@ fun MediaBrowserScreen(
     val hasDiagError = diagEntries.any { it.level == DiagLevel.ERROR }
 
     val launchWatchAndPauseSniffer: (String, String, String) -> Unit = { title, url, poster ->
-        val pageRef = currentUrlRef.get()
-        val ua = BrowserDiagnosticLog.lastUserAgent
-        val baseHeaders = buildMap {
-            if (pageRef.startsWith("http", ignoreCase = true)) {
-                put("Referer", pageRef)
-                val origin = com.syncora.app.data.StreamFallbackRegistry.originFromHttpUrl(pageRef)
-                if (origin.isNotBlank()) put("Origin", origin)
+        scope.launch {
+            // Capture the frame (or anime cover) before the WebView is paused.
+            val finalPoster = runCatching { smartPosterFor(title, url, poster) }.getOrDefault(poster)
+            val pageRef = currentUrlRef.get()
+            val ua = BrowserDiagnosticLog.lastUserAgent
+            val baseHeaders = buildMap {
+                if (pageRef.startsWith("http", ignoreCase = true)) {
+                    put("Referer", pageRef)
+                    val origin = com.syncora.app.data.StreamFallbackRegistry.originFromHttpUrl(pageRef)
+                    if (origin.isNotBlank()) put("Origin", origin)
+                }
+                if (ua.isNotBlank()) put("User-Agent", ua)
             }
-            if (ua.isNotBlank()) put("User-Agent", ua)
-        }
-        if (pageRef.startsWith("http", ignoreCase = true)) {
-            com.syncora.app.data.StreamFallbackRegistry.recordContext(
-                streamUrl = url,
-                sourcePageUrl = pageRef,
-                headers = baseHeaders
-            )
-            detectedStreams.filter { !it.isEmbedPage }.forEach { ds ->
-                com.syncora.app.data.StreamFallbackRegistry.recordCandidate(
+            if (pageRef.startsWith("http", ignoreCase = true)) {
+                com.syncora.app.data.StreamFallbackRegistry.recordContext(
+                    streamUrl = url,
                     sourcePageUrl = pageRef,
-                    streamUrl = ds.media.normalizedUrl,
-                    score = ds.score,
                     headers = baseHeaders
                 )
-                ds.variants.forEachIndexed { idx, v ->
+                detectedStreams.filter { !it.isEmbedPage }.forEach { ds ->
                     com.syncora.app.data.StreamFallbackRegistry.recordCandidate(
                         sourcePageUrl = pageRef,
-                        streamUrl = v.url,
-                        score = (ds.score - 5 - idx).coerceAtLeast(1),
+                        streamUrl = ds.media.normalizedUrl,
+                        score = ds.score,
                         headers = baseHeaders
                     )
+                    ds.variants.forEachIndexed { idx, v ->
+                        com.syncora.app.data.StreamFallbackRegistry.recordCandidate(
+                            sourcePageUrl = pageRef,
+                            streamUrl = v.url,
+                            score = (ds.score - 5 - idx).coerceAtLeast(1),
+                            headers = baseHeaders
+                        )
+                    }
                 }
             }
+            webViewRef?.evaluateJavascript("if(typeof window.__syncoraSetPaused==='function')window.__syncoraSetPaused(true);", null)
+            webViewRef?.onPause()
+            onWatchWithFriends(title, url, finalPoster)
         }
-        webViewRef?.evaluateJavascript("if(typeof window.__syncoraSetPaused==='function')window.__syncoraSetPaused(true);", null)
-        webViewRef?.onPause()
-        onWatchWithFriends(title, url, poster)
     }
 
     // Pause only this WebView instance + JS sniffer when idle on Start Page (never call global pauseTimers()).
@@ -1389,7 +1431,7 @@ fun MediaBrowserScreen(
                                 showStreamsSheet = false
                                 extractingEmbed = stream
                             },
-                            onSaveToLibrary = onSaveToLibrary,
+                            onSaveToLibrary = saveToLibrarySmart,
                             onHideUrl = { url -> if (url !in userHiddenUrls) userHiddenUrls.add(url) },
                             onUnhideUrl = { url -> userHiddenUrls.remove(url) },
                             onClose = { showStreamsSheet = false }
@@ -1440,7 +1482,7 @@ fun MediaBrowserScreen(
                         showStreamsSheet = false
                         extractingEmbed = stream
                     },
-                    onSaveToLibrary = onSaveToLibrary,
+                    onSaveToLibrary = saveToLibrarySmart,
                     onHideUrl = { url -> if (url !in userHiddenUrls) userHiddenUrls.add(url) },
                     onUnhideUrl = { url -> userHiddenUrls.remove(url) }
                 )

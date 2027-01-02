@@ -8,6 +8,7 @@ import com.syncora.app.data.LibraryCategory
 import com.syncora.app.data.LibraryItem
 import com.syncora.app.data.RoomInvite
 import com.syncora.app.data.RoomRepository
+import com.syncora.app.data.SmartPoster
 import com.syncora.app.data.TvPairing
 import com.syncora.app.data.TvPairingStore
 import com.syncora.app.data.UiState
@@ -320,7 +321,8 @@ class LobbyViewModel(
         _busy.value = true
         _errorBanner.value = null
         viewModelScope.launch {
-            val result = repository.createRoom(title, initialMediaUrl, initialPosterUrl)
+            val resolvedPoster = SmartPoster.resolve(title, initialMediaUrl, initialPosterUrl)
+            val result = repository.createRoom(title, initialMediaUrl, resolvedPoster)
             _busy.value = false
             result.onSuccess { code ->
                 onCreated(code)
@@ -348,7 +350,8 @@ class LobbyViewModel(
         onResult: ((Boolean) -> Unit)? = null
     ) {
         viewModelScope.launch {
-            repository.addLibraryItem(title, url, posterUrl, category, note)
+            val resolvedPoster = SmartPoster.resolve(title, url, posterUrl)
+            repository.addLibraryItem(title, url, resolvedPoster, category, note)
                 .onSuccess { onResult?.invoke(true) }
                 .onFailure { err ->
                     onResult?.invoke(false)

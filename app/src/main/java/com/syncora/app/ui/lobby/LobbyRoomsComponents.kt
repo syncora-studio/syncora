@@ -63,6 +63,7 @@ import coil.compose.AsyncImage
 import com.syncora.app.R
 import com.syncora.app.data.MediaSourceType
 import com.syncora.app.data.WatchRoom
+import com.syncora.app.ui.components.PosterImage
 import com.syncora.app.ui.components.StatusPill
 import com.syncora.app.ui.components.matteSurface
 import com.syncora.app.ui.components.tvFocusHalo
@@ -308,7 +309,7 @@ internal fun FeaturedRoomBanner(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (thumbUrl != null) {
-                AsyncImage(
+                PosterImage(
                     model = thumbUrl,
                     contentDescription = room.mediaTitle.ifBlank { room.title },
                     contentScale = ContentScale.Crop,
@@ -467,7 +468,7 @@ internal fun RoomCard(
                     .background(cinemaFallbackBrush(room.roomCode))
             ) {
                 if (thumbUrl != null) {
-                    AsyncImage(
+                    PosterImage(
                         model = thumbUrl,
                         contentDescription = room.mediaTitle,
                         contentScale = ContentScale.Crop,

@@ -406,6 +406,20 @@ test("Personal movie/video library is strictly owner-isolated", async () => {
       posterUrl: "javascript:alert(1)",
     })
   );
+  // Compressed JPEG cover (data URL) is allowed; other data URLs are rejected.
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE).collection("library").doc("lib_data_poster").set({
+      ...validItem,
+      title: "Black Clover 2nd Season",
+      posterUrl: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/",
+    })
+  );
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE).collection("library").doc("lib_data_bad").set({
+      ...validItem,
+      posterUrl: "data:text/html;base64,PHNjcmlwdD4=",
+    })
+  );
 });
 
 test("Hardened rules: leave room, URL schemes, message payload bounds, signal targets, deletes", async () => {

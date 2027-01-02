@@ -132,7 +132,7 @@ fun HistoryPanel(
                             contentAlignment = Alignment.Center
                         ) {
                             if (poster.isNotBlank()) {
-                                AsyncImage(
+                                PosterImage(
                                     model = poster,
                                     contentDescription = entry.title,
                                     contentScale = ContentScale.Crop,

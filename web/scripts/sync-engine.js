@@ -1,5 +1,5 @@
 import { store, actions } from "./state.js";
-import { $, el, SVG_ICONS, setBtnSvg, setSliderPct, safeHttpUrl, formatTimecode, formatDrift, formatShortSec, showToast } from "./dom.js";
+import { $, el, SVG_ICONS, setBtnSvg, setSliderPct, safeHttpUrl, safePosterUrl, formatTimecode, formatDrift, formatShortSec, showToast } from "./dom.js";
 import { t } from "./i18n.js";
 import { computeExpectedPositionMs, evaluateSyncTick, clampPlaybackRate } from "./sync-core.js";
 import { isEmbedFrameUrl } from "./video-explorer.js";
@@ -910,7 +910,7 @@ function previewStillUrl(room, ms, durMs) {
     return `https://i.ytimg.com/vi/${room.youtubeId}/hq${n}.jpg`;
   }
   if (room.mediaType === "DIRECT" || room.mediaType === "HLS") {
-    return room.posterUrl ? safeHttpUrl(room.posterUrl) : "";
+    return room.posterUrl ? safePosterUrl(room.posterUrl) : "";
   }
   return "";
 }

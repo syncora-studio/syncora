@@ -964,3 +964,26 @@ const val DEEP_MEDIA_SNIFFER_JS: String = """
   }
 })();
 """
+
+/**
+ * Captures the current frame of the largest ready <video> on the page as a
+ * compressed JPEG data URL. Returns an empty string when there is no frame,
+ * the canvas is blocked by CORS, or the frame is almost black.
+ */
+const val VIDEO_FRAME_CAPTURE_JS: String = """
+(function(){try{
+  var vs=document.querySelectorAll('video');var best=null;
+  for(var i=0;i<vs.length;i++){var v=vs[i];if(v.readyState>=2&&v.videoWidth>0&&(!best||v.videoWidth*v.videoHeight>best.videoWidth*best.videoHeight))best=v;}
+  if(!best)return '';
+  var w=400;var h=Math.max(2,Math.round(w*best.videoHeight/best.videoWidth));
+  var c=document.createElement('canvas');c.width=w;c.height=h;
+  var x=c.getContext('2d');if(!x)return '';
+  x.drawImage(best,0,0,w,h);
+  var d=x.getImageData(0,0,w,h).data;var total=0;var n=0;
+  var sx=Math.max(1,Math.floor(w/12));var sy=Math.max(1,Math.floor(h/12));
+  for(var y=0;y<h;y+=sy){for(var z=0;z<w;z+=sx){var k=(y*w+z)*4;total+=0.2126*d[k]+0.7152*d[k+1]+0.0722*d[k+2];n++;}}
+  if(!n||total/n<16)return '';
+  var q=[0.7,0.58,0.48];for(var j=0;j<q.length;j++){var u=c.toDataURL('image/jpeg',q[j]);if(u.length<=45000)return u;}
+  return '';
+}catch(e){return '';}})()
+"""

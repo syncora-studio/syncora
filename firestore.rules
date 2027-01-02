@@ -72,6 +72,15 @@ service cloud.firestore {
       return url is string && (url.size() == 0 || isValidHttpUrl(url, maxLen));
     }
 
+    // Poster/cover: empty, an http(s) URL (max 1000), or a compressed image data URL.
+    function isValidPosterUrl(url) {
+      return url is string && (
+        url.size() == 0 ||
+        isValidHttpUrl(url, 1000) ||
+        (url.size() <= 140000 && url.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+      );
+    }
+
     function isValidAvatarUrl(url) {
       return url is string && (
         url.size() == 0 ||
@@ -143,7 +152,7 @@ service cloud.firestore {
       return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
         data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
         isValidHttpUrl(data.mediaUrl, 2048) &&
-        isOptionalHttpUrl(data.posterUrl, 1000) &&
+        isValidPosterUrl(data.posterUrl) &&
         data.mediaType in ['YOUTUBE', 'DIRECT', 'HLS'] &&
         data.youtubeId is string && data.youtubeId.size() <= 32 &&
         data.roomCode is string && (data.roomCode.size() == 0 || isValidRoomCode(data.roomCode)) &&
@@ -156,7 +165,7 @@ service cloud.firestore {
       return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
         data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
         isValidHttpUrl(data.mediaUrl, 2048) &&
-        isOptionalHttpUrl(data.posterUrl, 1000) &&
+        isValidPosterUrl(data.posterUrl) &&
         data.mediaType in ['YOUTUBE', 'DIRECT', 'HLS'] &&
         data.youtubeId is string && data.youtubeId.size() <= 32 &&
         data.category in ['MOVIE', 'SERIES', 'VIDEO', 'STREAM'] &&
@@ -175,7 +184,7 @@ service cloud.firestore {
         data.mediaTitle is string && data.mediaTitle.size() <= 120 &&
         data.mediaType in ['NONE', 'YOUTUBE', 'DIRECT', 'HLS'] &&
         data.youtubeId is string && data.youtubeId.size() <= 32 &&
-        (!('posterUrl' in data) || isOptionalHttpUrl(data.posterUrl, 1000)) &&
+        (!('posterUrl' in data) || isValidPosterUrl(data.posterUrl)) &&
         data.playing is bool &&
         data.positionMs is int && data.positionMs >= 0 && data.positionMs <= 86400000 &&
         data.playbackRate is number && data.playbackRate >= 0.25 && data.playbackRate <= 4.0 &&
@@ -259,7 +268,7 @@ service cloud.firestore {
         data.mediaTitle is string && data.mediaTitle.size() >= 1 && data.mediaTitle.size() <= 120 &&
         data.mediaType in ['YOUTUBE', 'DIRECT', 'HLS'] &&
         data.youtubeId is string && data.youtubeId.size() <= 32 &&
-        (!('posterUrl' in data) || isOptionalHttpUrl(data.posterUrl, 1000)) &&
+        (!('posterUrl' in data) || isValidPosterUrl(data.posterUrl)) &&
         isPastOrNow(data.createdAt);
     }
 

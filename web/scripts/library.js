@@ -1,6 +1,7 @@
 import { store, actions, displayName } from "./state.js";
 import { LIBRARY_CATEGORIES } from "./content.js";
-import { $, el, SVG_ICONS, setBtnSvg, safeHttpUrl, resolvedPosterUrl, normalizeCode, showToast, showErrorBox } from "./dom.js";
+import { $, el, SVG_ICONS, setBtnSvg, safeHttpUrl, safePosterUrl, resolvedPosterUrl, normalizeCode, showToast, showErrorBox } from "./dom.js";
+import { resolveSmartPoster } from "./poster-capture.js";
 import { t } from "./i18n.js";
 import { extractYoutubeId, parseMediaUrl } from "./media-shield.js";
 import { sendSystemMessage } from "./chat.js";
@@ -60,10 +61,12 @@ export async function handleSyncoraImportHash() {
   try {
     const parsed = parseMediaUrl(payload.url, payload.title);
     const title = (payload.title || parsed.suggestedTitle || "Video").trim().slice(0, 120) || "Video";
-    const posterUrl = (
-      safeHttpUrl(payload.poster) ||
-      (parsed.youtubeId ? `https://img.youtube.com/vi/${parsed.youtubeId}/hqdefault.jpg` : "")
-    ).slice(0, 1000);
+    let posterUrl =
+      safePosterUrl(payload.poster) ||
+      (parsed.youtubeId ? `https://img.youtube.com/vi/${parsed.youtubeId}/hqdefault.jpg` : "");
+    if (!posterUrl) {
+      posterUrl = await resolveSmartPoster({ title, mediaUrl: parsed.normalizedUrl });
+    }
 
     if (payload.action === "save") {
       const libraryRef = collection(store.db, "users", store.currentUser.uid, "library");
@@ -86,7 +89,7 @@ export async function handleSyncoraImportHash() {
       if (existing?.id) {
         await updateDoc(doc(store.db, "users", store.currentUser.uid, "library", existing.id), {
           title,
-          posterUrl: posterUrl || safeHttpUrl(existing.posterUrl) || "",
+          posterUrl: posterUrl || safePosterUrl(existing.posterUrl) || "",
           updatedAt: serverTimestamp(),
         });
         showToast(`Updated "${title}" in Library`);
@@ -184,7 +187,13 @@ export async function enqueueMediaLink(rawUrl, customTitle = "", customPoster = 
   if (!store.activeRoomCode || !store.currentUser) return;
   const { addDoc, collection, serverTimestamp } = store.fsApi;
   const parsed = parseMediaUrl(rawUrl, customTitle);
-  const posterUrl = safeHttpUrl(customPoster) || (parsed.youtubeId ? `https://img.youtube.com/vi/${parsed.youtubeId}/hqdefault.jpg` : "");
+  let posterUrl = safePosterUrl(customPoster) || (parsed.youtubeId ? `https://img.youtube.com/vi/${parsed.youtubeId}/hqdefault.jpg` : "");
+  if (!posterUrl) {
+    posterUrl = await resolveSmartPoster({
+      title: (customTitle || parsed.suggestedTitle || "").trim(),
+      mediaUrl: parsed.normalizedUrl,
+    });
+  }
   await addDoc(collection(store.db, "rooms", store.activeRoomCode, "queue"), {
     addedByUid: store.currentUser.uid,
     addedByName: displayName(),
@@ -192,7 +201,7 @@ export async function enqueueMediaLink(rawUrl, customTitle = "", customPoster = 
     mediaTitle: parsed.suggestedTitle,
     mediaType: parsed.type,
     youtubeId: parsed.youtubeId,
-    posterUrl: posterUrl.slice(0, 1000),
+    posterUrl,
     createdAt: serverTimestamp(),
   });
   showToast(`Queued ${parsed.suggestedTitle}`);
@@ -202,7 +211,13 @@ export async function loadMediaLink(rawUrl, customTitle = "", customPoster = "")
   if (!store.activeRoomCode || !store.activeRoom || !store.currentUser) return;
   const { doc, serverTimestamp, updateDoc } = store.fsApi;
   const parsed = parseMediaUrl(rawUrl, customTitle);
-  const posterUrl = safeHttpUrl(customPoster) || (parsed.youtubeId ? `https://img.youtube.com/vi/${parsed.youtubeId}/hqdefault.jpg` : "");
+  let posterUrl = safePosterUrl(customPoster) || (parsed.youtubeId ? `https://img.youtube.com/vi/${parsed.youtubeId}/hqdefault.jpg` : "");
+  if (!posterUrl) {
+    posterUrl = await resolveSmartPoster({
+      title: (customTitle || parsed.suggestedTitle || "").trim(),
+      mediaUrl: parsed.normalizedUrl,
+    });
+  }
   const nextSeq = Math.floor(Number(store.activeRoom.syncSeq) || 0) + 1;
   store.lastAppliedSeq = nextSeq;
   const sendStartMs = Date.now();
@@ -211,7 +226,7 @@ export async function loadMediaLink(rawUrl, customTitle = "", customPoster = "")
     mediaTitle: parsed.suggestedTitle,
     mediaType: parsed.type,
     youtubeId: parsed.youtubeId,
-    posterUrl: posterUrl.slice(0, 1000),
+    posterUrl,
     playing: true,
     positionMs: 0,
     playbackRate: 1.0,
@@ -438,7 +453,7 @@ async function launchRoomFromLibrary(item) {
       mediaTitle: (item.title || parsed.suggestedTitle).slice(0, 120),
       mediaType: parsed.type,
       youtubeId: parsed.youtubeId,
-      posterUrl: poster.slice(0, 1000),
+      posterUrl: poster,
       playing: false,
       positionMs: 0,
       playbackRate: 1.0,
@@ -524,11 +539,14 @@ export function initLibraryBindings() {
       const manualPoster = ($("lib-poster-input")?.value || "").trim();
       let posterUrl = "";
       if (manualPoster) {
-        const safeP = safeHttpUrl(manualPoster);
+        const safeP = safePosterUrl(manualPoster);
         if (!safeP) throw new Error("Poster URL must start with http:// or https://");
-        posterUrl = safeP.slice(0, 1000);
+        posterUrl = safeP;
       } else if (parsed.youtubeId) {
         posterUrl = `https://img.youtube.com/vi/${parsed.youtubeId}/hqdefault.jpg`;
+      }
+      if (!posterUrl) {
+        posterUrl = await resolveSmartPoster({ title, mediaUrl: parsed.normalizedUrl });
       }
       const category = $("lib-category-select")?.value || "MOVIE";
       const note = ($("lib-note-input")?.value || "").trim().slice(0, 300);
@@ -537,7 +555,7 @@ export function initLibraryBindings() {
       if (existing?.id) {
         await updateDoc(doc(store.db, "users", store.currentUser.uid, "library", existing.id), {
           title,
-          posterUrl: posterUrl || safeHttpUrl(existing.posterUrl) || "",
+          posterUrl: posterUrl || safePosterUrl(existing.posterUrl) || "",
           category,
           note,
           updatedAt: serverTimestamp(),
